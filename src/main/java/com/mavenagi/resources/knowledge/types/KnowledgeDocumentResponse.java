@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.commons.types.AttachmentResponse;
+import com.mavenagi.resources.commons.types.ChangeAuthor;
 import com.mavenagi.resources.commons.types.EntityId;
 import com.mavenagi.resources.commons.types.LlmInclusionStatus;
 import com.mavenagi.resources.commons.types.ScopedEntity;
@@ -45,6 +46,10 @@ public final class KnowledgeDocumentResponse implements IKnowledgeDocumentSearch
 
     private final OffsetDateTime updatedAt;
 
+    private final Optional<ChangeAuthor> createdBy;
+
+    private final Optional<ChangeAuthor> updatedBy;
+
     private final Set<ScopedEntity> relevantEntities;
 
     private final Optional<String> url;
@@ -72,6 +77,8 @@ public final class KnowledgeDocumentResponse implements IKnowledgeDocumentSearch
             LlmInclusionStatus knowledgeBaseLlmInclusionStatus,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
+            Optional<ChangeAuthor> createdBy,
+            Optional<ChangeAuthor> updatedBy,
             Set<ScopedEntity> relevantEntities,
             Optional<String> url,
             Optional<String> language,
@@ -89,6 +96,8 @@ public final class KnowledgeDocumentResponse implements IKnowledgeDocumentSearch
         this.knowledgeBaseLlmInclusionStatus = knowledgeBaseLlmInclusionStatus;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.relevantEntities = relevantEntities;
         this.url = url;
         this.language = language;
@@ -171,6 +180,24 @@ public final class KnowledgeDocumentResponse implements IKnowledgeDocumentSearch
     @java.lang.Override
     public OffsetDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    /**
+     * @return Who wrote this version of the document to Maven. Absent when no one was recorded. This is Maven's own record, not the source's <code>author</code>, so a document an app syncs on its own names the app.
+     */
+    @JsonProperty("createdBy")
+    @java.lang.Override
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
+     * @return Who last changed this version of the document in Maven, including Maven's own processing of it, such as indexing it for search. Absent when no one was recorded.
+     */
+    @JsonProperty("updatedBy")
+    @java.lang.Override
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
     }
 
     /**
@@ -262,6 +289,8 @@ public final class KnowledgeDocumentResponse implements IKnowledgeDocumentSearch
                 && knowledgeBaseLlmInclusionStatus.equals(other.knowledgeBaseLlmInclusionStatus)
                 && createdAt.equals(other.createdAt)
                 && updatedAt.equals(other.updatedAt)
+                && createdBy.equals(other.createdBy)
+                && updatedBy.equals(other.updatedBy)
                 && relevantEntities.equals(other.relevantEntities)
                 && url.equals(other.url)
                 && language.equals(other.language)
@@ -283,6 +312,8 @@ public final class KnowledgeDocumentResponse implements IKnowledgeDocumentSearch
                 this.knowledgeBaseLlmInclusionStatus,
                 this.createdAt,
                 this.updatedAt,
+                this.createdBy,
+                this.updatedBy,
                 this.relevantEntities,
                 this.url,
                 this.language,
@@ -363,6 +394,20 @@ public final class KnowledgeDocumentResponse implements IKnowledgeDocumentSearch
         _FinalStage title(Optional<String> title);
 
         _FinalStage title(String title);
+
+        /**
+         * <p>Who wrote this version of the document to Maven. Absent when no one was recorded. This is Maven's own record, not the source's <code>author</code>, so a document an app syncs on its own names the app.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
+         * <p>Who last changed this version of the document in Maven, including Maven's own processing of it, such as indexing it for search. Absent when no one was recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
 
         /**
          * <p>The entities this document is narrowed to. Empty for a document that is part of the
@@ -463,6 +508,10 @@ public final class KnowledgeDocumentResponse implements IKnowledgeDocumentSearch
 
         private Set<ScopedEntity> relevantEntities = new LinkedHashSet<>();
 
+        private Optional<ChangeAuthor> updatedBy = Optional.empty();
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
+
         private Optional<String> title = Optional.empty();
 
         private Optional<EntityId> knowledgeBaseVersionId = Optional.empty();
@@ -482,6 +531,8 @@ public final class KnowledgeDocumentResponse implements IKnowledgeDocumentSearch
             knowledgeBaseLlmInclusionStatus(other.getKnowledgeBaseLlmInclusionStatus());
             createdAt(other.getCreatedAt());
             updatedAt(other.getUpdatedAt());
+            createdBy(other.getCreatedBy());
+            updatedBy(other.getUpdatedBy());
             relevantEntities(other.getRelevantEntities());
             url(other.getUrl());
             language(other.getLanguage());
@@ -762,6 +813,46 @@ public final class KnowledgeDocumentResponse implements IKnowledgeDocumentSearch
         }
 
         /**
+         * <p>Who last changed this version of the document in Maven, including Maven's own processing of it, such as indexing it for search. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed this version of the document in Maven, including Maven's own processing of it, such as indexing it for search. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>Who wrote this version of the document to Maven. Absent when no one was recorded. This is Maven's own record, not the source's <code>author</code>, so a document an app syncs on its own names the app.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who wrote this version of the document to Maven. Absent when no one was recorded. This is Maven's own record, not the source's <code>author</code>, so a document an app syncs on its own names the app.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
+            return this;
+        }
+
+        /**
          * <p>The title of the document. Will be shown as part of answers. May be missing on legacy documents.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -814,6 +905,8 @@ public final class KnowledgeDocumentResponse implements IKnowledgeDocumentSearch
                     knowledgeBaseLlmInclusionStatus,
                     createdAt,
                     updatedAt,
+                    createdBy,
+                    updatedBy,
                     relevantEntities,
                     url,
                     language,

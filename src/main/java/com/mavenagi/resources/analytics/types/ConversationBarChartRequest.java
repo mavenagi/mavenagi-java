@@ -51,6 +51,9 @@ public final class ConversationBarChartRequest implements IConversationAnalytics
 
     /**
      * @return Optional filter applied to refine the conversation data before processing.
+     * <p>The filter's defaults apply even when it is omitted: simulations and conversations that
+     * aren't eligible for billing are left out. To count every conversation, set
+     * <code>simulationFilter</code> to <code>ALL</code> and list every billing status in <code>billable</code>.</p>
      */
     @JsonProperty("conversationFilter")
     @java.lang.Override
@@ -193,6 +196,9 @@ public final class ConversationBarChartRequest implements IConversationAnalytics
 
         /**
          * <p>Optional filter applied to refine the conversation data before processing.</p>
+         * <p>The filter's defaults apply even when it is omitted: simulations and conversations that
+         * aren't eligible for billing are left out. To count every conversation, set
+         * <code>simulationFilter</code> to <code>ALL</code> and list every billing status in <code>billable</code>.</p>
          */
         _FinalStage conversationFilter(Optional<ConversationFilter> conversationFilter);
 
@@ -387,6 +393,9 @@ public final class ConversationBarChartRequest implements IConversationAnalytics
 
         /**
          * <p>Optional filter applied to refine the conversation data before processing.</p>
+         * <p>The filter's defaults apply even when it is omitted: simulations and conversations that
+         * aren't eligible for billing are left out. To count every conversation, set
+         * <code>simulationFilter</code> to <code>ALL</code> and list every billing status in <code>billable</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -397,6 +406,9 @@ public final class ConversationBarChartRequest implements IConversationAnalytics
 
         /**
          * <p>Optional filter applied to refine the conversation data before processing.</p>
+         * <p>The filter's defaults apply even when it is omitted: simulations and conversations that
+         * aren't eligible for billing are left out. To count every conversation, set
+         * <code>simulationFilter</code> to <code>ALL</code> and list every billing status in <code>billable</code>.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "conversationFilter", nulls = Nulls.SKIP)

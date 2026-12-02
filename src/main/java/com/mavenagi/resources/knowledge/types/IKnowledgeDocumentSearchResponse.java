@@ -3,6 +3,7 @@
  */
 package com.mavenagi.resources.knowledge.types;
 
+import com.mavenagi.resources.commons.types.ChangeAuthor;
 import com.mavenagi.resources.commons.types.EntityId;
 import com.mavenagi.resources.commons.types.LlmInclusionStatus;
 import com.mavenagi.resources.commons.types.ScopedEntity;
@@ -26,6 +27,10 @@ public interface IKnowledgeDocumentSearchResponse extends IBaseKnowledgeDocument
     OffsetDateTime getCreatedAt();
 
     OffsetDateTime getUpdatedAt();
+
+    Optional<ChangeAuthor> getCreatedBy();
+
+    Optional<ChangeAuthor> getUpdatedBy();
 
     Set<ScopedEntity> getRelevantEntities();
 }

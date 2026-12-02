@@ -35,7 +35,7 @@ public final class EventGroupBy implements IGroupByBase {
     }
 
     /**
-     * @return Limits the number of groups returned (defaults to 100 if omitted).
+     * @return Limits the number of groups returned. Must be between 1 and 10,000; defaults to 100 if omitted.
      */
     @JsonProperty("limit")
     @java.lang.Override
@@ -93,7 +93,7 @@ public final class EventGroupBy implements IGroupByBase {
         EventGroupBy build();
 
         /**
-         * <p>Limits the number of groups returned (defaults to 100 if omitted).</p>
+         * <p>Limits the number of groups returned. Must be between 1 and 10,000; defaults to 100 if omitted.</p>
          */
         _FinalStage limit(Optional<Integer> limit);
 
@@ -131,7 +131,7 @@ public final class EventGroupBy implements IGroupByBase {
         }
 
         /**
-         * <p>Limits the number of groups returned (defaults to 100 if omitted).</p>
+         * <p>Limits the number of groups returned. Must be between 1 and 10,000; defaults to 100 if omitted.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -141,7 +141,7 @@ public final class EventGroupBy implements IGroupByBase {
         }
 
         /**
-         * <p>Limits the number of groups returned (defaults to 100 if omitted).</p>
+         * <p>Limits the number of groups returned. Must be between 1 and 10,000; defaults to 100 if omitted.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "limit", nulls = Nulls.SKIP)

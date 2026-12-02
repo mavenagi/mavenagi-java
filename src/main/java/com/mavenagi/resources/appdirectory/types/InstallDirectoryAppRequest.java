@@ -32,9 +32,27 @@ public final class InstallDirectoryAppRequest {
      * <p>The keys and accepted values are defined by the app itself: fetch the app with
      * <code>get</code> and read its <code>settingsSchema</code>, where every entry carries a <code>key</code>, a <code>type</code>, and
      * whether it is <code>required</code>. Values are merged into the installation's existing settings:
-     * keys you omit keep their stored value, and the server does not currently reject an unknown
-     * key or require an entry the schema marks <code>required</code>. Sending an empty object installs an
-     * app that declares no settings.</p>
+     * keys you omit keep their stored value. The server does not currently reject an unknown key.</p>
+     * <p>After the merge, the settings must satisfy the schema, or the request fails with a 400 and
+     * nothing is saved. The error lists every problem as <code>&lt;path&gt;: &lt;message&gt;</code> (for example
+     * <code>Invalid settings: apiKey: required; auth.region: Must be us or eu</code>), with each entry
+     * named by its path (<code>apiKey</code>, <code>auth.region</code>, <code>rules[0].team</code>), so one corrected request
+     * can fix them all. The checks are:</p>
+     * <ul>
+     * <li>Every entry marked <code>required</code> has a value. <code>null</code>, <code>&quot;&quot;</code> and <code>[]</code> count as missing. An
+     * entry you leave out that has a <code>defaultValue</code> counts as set, but sending it empty does
+     * not. <code>oauth</code> and <code>image</code> entries are never required here, because they are set up
+     * apart from this request.</li>
+     * <li>Every value matches each of its entry's <code>validations</code> patterns. The message is the
+     * pattern's <code>errorMessage</code>. For an <code>array</code>, each item is checked. Patterns run with RE2
+     * syntax, so one that uses a lookaround or a backreference is not checked here.</li>
+     * <li>A <code>jsonSchema</code> entry's value is valid against the entry's <code>jsonSchema</code>. A schema that
+     * uses <code>pattern</code> or <code>patternProperties</code> anywhere is not checked here.</li>
+     * <li>A <code>oneOf</code> value's <code>type</code> names one of the entry's options. The message lists them.</li>
+     * </ul>
+     * <p>Inside a <code>oneOf</code>, only the fields of the option its <code>type</code> selects are checked, and inside
+     * a <code>complexarray</code> each item's fields are. Sending an empty object installs an app with no
+     * required settings.</p>
      * <p>Sensitive entries are returned redacted by <code>get</code>, and sending one back unchanged here is a
      * no-op that keeps the stored value, so a settings object can be read, edited and written
      * back whole. See <code>MarketplaceAppDetail.settings</code> for what is redacted and how.</p>
@@ -47,10 +65,13 @@ public final class InstallDirectoryAppRequest {
      * | <code>array</code> | list of strings |
      * | <code>complexarray</code> | list of objects |
      * | <code>oneOf</code>, <code>jsonSchema</code> | object matching the entry's schema |
-     * | <code>image</code> | omitted — see below |</p>
+     * | <code>section</code> | object keyed by the section's field keys |
+     * | <code>oauth</code>, <code>image</code> | omitted (see below) |</p>
      * <p><code>image</code> entries are file settings. Do not send their bytes here: upload them first with
      * <code>getSettingUploadUrl</code> using the same setting key, and the stored file is picked up
-     * automatically. <code>section</code> entries are layout only and take no value.</p>
+     * automatically. To remove an image, send an empty string for its key. A URL string sent for
+     * an <code>image</code> key is stored, but the next read replaces it with a link to a file that was never
+     * uploaded, so the image appears broken. A person connects <code>oauth</code> entries after install.</p>
      * <pre><code class="language-json">{
      *   &quot;settings&quot;: {
      *     &quot;acme.api.key&quot;: &quot;sk-live-...&quot;,
@@ -101,9 +122,27 @@ public final class InstallDirectoryAppRequest {
          * <p>The keys and accepted values are defined by the app itself: fetch the app with
          * <code>get</code> and read its <code>settingsSchema</code>, where every entry carries a <code>key</code>, a <code>type</code>, and
          * whether it is <code>required</code>. Values are merged into the installation's existing settings:
-         * keys you omit keep their stored value, and the server does not currently reject an unknown
-         * key or require an entry the schema marks <code>required</code>. Sending an empty object installs an
-         * app that declares no settings.</p>
+         * keys you omit keep their stored value. The server does not currently reject an unknown key.</p>
+         * <p>After the merge, the settings must satisfy the schema, or the request fails with a 400 and
+         * nothing is saved. The error lists every problem as <code>&lt;path&gt;: &lt;message&gt;</code> (for example
+         * <code>Invalid settings: apiKey: required; auth.region: Must be us or eu</code>), with each entry
+         * named by its path (<code>apiKey</code>, <code>auth.region</code>, <code>rules[0].team</code>), so one corrected request
+         * can fix them all. The checks are:</p>
+         * <ul>
+         * <li>Every entry marked <code>required</code> has a value. <code>null</code>, <code>&quot;&quot;</code> and <code>[]</code> count as missing. An
+         * entry you leave out that has a <code>defaultValue</code> counts as set, but sending it empty does
+         * not. <code>oauth</code> and <code>image</code> entries are never required here, because they are set up
+         * apart from this request.</li>
+         * <li>Every value matches each of its entry's <code>validations</code> patterns. The message is the
+         * pattern's <code>errorMessage</code>. For an <code>array</code>, each item is checked. Patterns run with RE2
+         * syntax, so one that uses a lookaround or a backreference is not checked here.</li>
+         * <li>A <code>jsonSchema</code> entry's value is valid against the entry's <code>jsonSchema</code>. A schema that
+         * uses <code>pattern</code> or <code>patternProperties</code> anywhere is not checked here.</li>
+         * <li>A <code>oneOf</code> value's <code>type</code> names one of the entry's options. The message lists them.</li>
+         * </ul>
+         * <p>Inside a <code>oneOf</code>, only the fields of the option its <code>type</code> selects are checked, and inside
+         * a <code>complexarray</code> each item's fields are. Sending an empty object installs an app with no
+         * required settings.</p>
          * <p>Sensitive entries are returned redacted by <code>get</code>, and sending one back unchanged here is a
          * no-op that keeps the stored value, so a settings object can be read, edited and written
          * back whole. See <code>MarketplaceAppDetail.settings</code> for what is redacted and how.</p>
@@ -116,10 +155,13 @@ public final class InstallDirectoryAppRequest {
          * | <code>array</code> | list of strings |
          * | <code>complexarray</code> | list of objects |
          * | <code>oneOf</code>, <code>jsonSchema</code> | object matching the entry's schema |
-         * | <code>image</code> | omitted — see below |</p>
+         * | <code>section</code> | object keyed by the section's field keys |
+         * | <code>oauth</code>, <code>image</code> | omitted (see below) |</p>
          * <p><code>image</code> entries are file settings. Do not send their bytes here: upload them first with
          * <code>getSettingUploadUrl</code> using the same setting key, and the stored file is picked up
-         * automatically. <code>section</code> entries are layout only and take no value.</p>
+         * automatically. To remove an image, send an empty string for its key. A URL string sent for
+         * an <code>image</code> key is stored, but the next read replaces it with a link to a file that was never
+         * uploaded, so the image appears broken. A person connects <code>oauth</code> entries after install.</p>
          * <pre><code class="language-json">{
          *   &quot;settings&quot;: {
          *     &quot;acme.api.key&quot;: &quot;sk-live-...&quot;,
@@ -159,9 +201,27 @@ public final class InstallDirectoryAppRequest {
          * <p>The keys and accepted values are defined by the app itself: fetch the app with
          * <code>get</code> and read its <code>settingsSchema</code>, where every entry carries a <code>key</code>, a <code>type</code>, and
          * whether it is <code>required</code>. Values are merged into the installation's existing settings:
-         * keys you omit keep their stored value, and the server does not currently reject an unknown
-         * key or require an entry the schema marks <code>required</code>. Sending an empty object installs an
-         * app that declares no settings.</p>
+         * keys you omit keep their stored value. The server does not currently reject an unknown key.</p>
+         * <p>After the merge, the settings must satisfy the schema, or the request fails with a 400 and
+         * nothing is saved. The error lists every problem as <code>&lt;path&gt;: &lt;message&gt;</code> (for example
+         * <code>Invalid settings: apiKey: required; auth.region: Must be us or eu</code>), with each entry
+         * named by its path (<code>apiKey</code>, <code>auth.region</code>, <code>rules[0].team</code>), so one corrected request
+         * can fix them all. The checks are:</p>
+         * <ul>
+         * <li>Every entry marked <code>required</code> has a value. <code>null</code>, <code>&quot;&quot;</code> and <code>[]</code> count as missing. An
+         * entry you leave out that has a <code>defaultValue</code> counts as set, but sending it empty does
+         * not. <code>oauth</code> and <code>image</code> entries are never required here, because they are set up
+         * apart from this request.</li>
+         * <li>Every value matches each of its entry's <code>validations</code> patterns. The message is the
+         * pattern's <code>errorMessage</code>. For an <code>array</code>, each item is checked. Patterns run with RE2
+         * syntax, so one that uses a lookaround or a backreference is not checked here.</li>
+         * <li>A <code>jsonSchema</code> entry's value is valid against the entry's <code>jsonSchema</code>. A schema that
+         * uses <code>pattern</code> or <code>patternProperties</code> anywhere is not checked here.</li>
+         * <li>A <code>oneOf</code> value's <code>type</code> names one of the entry's options. The message lists them.</li>
+         * </ul>
+         * <p>Inside a <code>oneOf</code>, only the fields of the option its <code>type</code> selects are checked, and inside
+         * a <code>complexarray</code> each item's fields are. Sending an empty object installs an app with no
+         * required settings.</p>
          * <p>Sensitive entries are returned redacted by <code>get</code>, and sending one back unchanged here is a
          * no-op that keeps the stored value, so a settings object can be read, edited and written
          * back whole. See <code>MarketplaceAppDetail.settings</code> for what is redacted and how.</p>
@@ -174,10 +234,13 @@ public final class InstallDirectoryAppRequest {
          * | <code>array</code> | list of strings |
          * | <code>complexarray</code> | list of objects |
          * | <code>oneOf</code>, <code>jsonSchema</code> | object matching the entry's schema |
-         * | <code>image</code> | omitted — see below |</p>
+         * | <code>section</code> | object keyed by the section's field keys |
+         * | <code>oauth</code>, <code>image</code> | omitted (see below) |</p>
          * <p><code>image</code> entries are file settings. Do not send their bytes here: upload them first with
          * <code>getSettingUploadUrl</code> using the same setting key, and the stored file is picked up
-         * automatically. <code>section</code> entries are layout only and take no value.</p>
+         * automatically. To remove an image, send an empty string for its key. A URL string sent for
+         * an <code>image</code> key is stored, but the next read replaces it with a link to a file that was never
+         * uploaded, so the image appears broken. A person connects <code>oauth</code> entries after install.</p>
          * <pre><code class="language-json">{
          *   &quot;settings&quot;: {
          *     &quot;acme.api.key&quot;: &quot;sk-live-...&quot;,
@@ -191,9 +254,27 @@ public final class InstallDirectoryAppRequest {
          * <p>The keys and accepted values are defined by the app itself: fetch the app with
          * <code>get</code> and read its <code>settingsSchema</code>, where every entry carries a <code>key</code>, a <code>type</code>, and
          * whether it is <code>required</code>. Values are merged into the installation's existing settings:
-         * keys you omit keep their stored value, and the server does not currently reject an unknown
-         * key or require an entry the schema marks <code>required</code>. Sending an empty object installs an
-         * app that declares no settings.</p>
+         * keys you omit keep their stored value. The server does not currently reject an unknown key.</p>
+         * <p>After the merge, the settings must satisfy the schema, or the request fails with a 400 and
+         * nothing is saved. The error lists every problem as <code>&lt;path&gt;: &lt;message&gt;</code> (for example
+         * <code>Invalid settings: apiKey: required; auth.region: Must be us or eu</code>), with each entry
+         * named by its path (<code>apiKey</code>, <code>auth.region</code>, <code>rules[0].team</code>), so one corrected request
+         * can fix them all. The checks are:</p>
+         * <ul>
+         * <li>Every entry marked <code>required</code> has a value. <code>null</code>, <code>&quot;&quot;</code> and <code>[]</code> count as missing. An
+         * entry you leave out that has a <code>defaultValue</code> counts as set, but sending it empty does
+         * not. <code>oauth</code> and <code>image</code> entries are never required here, because they are set up
+         * apart from this request.</li>
+         * <li>Every value matches each of its entry's <code>validations</code> patterns. The message is the
+         * pattern's <code>errorMessage</code>. For an <code>array</code>, each item is checked. Patterns run with RE2
+         * syntax, so one that uses a lookaround or a backreference is not checked here.</li>
+         * <li>A <code>jsonSchema</code> entry's value is valid against the entry's <code>jsonSchema</code>. A schema that
+         * uses <code>pattern</code> or <code>patternProperties</code> anywhere is not checked here.</li>
+         * <li>A <code>oneOf</code> value's <code>type</code> names one of the entry's options. The message lists them.</li>
+         * </ul>
+         * <p>Inside a <code>oneOf</code>, only the fields of the option its <code>type</code> selects are checked, and inside
+         * a <code>complexarray</code> each item's fields are. Sending an empty object installs an app with no
+         * required settings.</p>
          * <p>Sensitive entries are returned redacted by <code>get</code>, and sending one back unchanged here is a
          * no-op that keeps the stored value, so a settings object can be read, edited and written
          * back whole. See <code>MarketplaceAppDetail.settings</code> for what is redacted and how.</p>
@@ -206,10 +287,13 @@ public final class InstallDirectoryAppRequest {
          * | <code>array</code> | list of strings |
          * | <code>complexarray</code> | list of objects |
          * | <code>oneOf</code>, <code>jsonSchema</code> | object matching the entry's schema |
-         * | <code>image</code> | omitted — see below |</p>
+         * | <code>section</code> | object keyed by the section's field keys |
+         * | <code>oauth</code>, <code>image</code> | omitted (see below) |</p>
          * <p><code>image</code> entries are file settings. Do not send their bytes here: upload them first with
          * <code>getSettingUploadUrl</code> using the same setting key, and the stored file is picked up
-         * automatically. <code>section</code> entries are layout only and take no value.</p>
+         * automatically. To remove an image, send an empty string for its key. A URL string sent for
+         * an <code>image</code> key is stored, but the next read replaces it with a link to a file that was never
+         * uploaded, so the image appears broken. A person connects <code>oauth</code> entries after install.</p>
          * <pre><code class="language-json">{
          *   &quot;settings&quot;: {
          *     &quot;acme.api.key&quot;: &quot;sk-live-...&quot;,

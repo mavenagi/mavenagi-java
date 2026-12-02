@@ -129,7 +129,8 @@ public final class ConversationRequest implements IConversationSetupFields {
     /**
      * @return Additional context used for simulation runs. When provided, this conversation will be treated as a simulation and
      * may only be created by apps with the appropriate permission. Simulation conversations are excluded from normal
-     * search results unless explicitly included via the <code>simulationFilter</code> field.
+     * search results unless explicitly included via the <code>simulationFilter</code> field. It applies only when the conversation
+     * is created: initializing an existing conversation with it does not turn that conversation into a simulation.
      */
     @JsonProperty("simulationContext")
     public Optional<SimulationContext> getSimulationContext() {
@@ -298,7 +299,8 @@ public final class ConversationRequest implements IConversationSetupFields {
         /**
          * <p>Additional context used for simulation runs. When provided, this conversation will be treated as a simulation and
          * may only be created by apps with the appropriate permission. Simulation conversations are excluded from normal
-         * search results unless explicitly included via the <code>simulationFilter</code> field.</p>
+         * search results unless explicitly included via the <code>simulationFilter</code> field. It applies only when the conversation
+         * is created: initializing an existing conversation with it does not turn that conversation into a simulation.</p>
          */
         _FinalStage simulationContext(Optional<SimulationContext> simulationContext);
 
@@ -613,7 +615,8 @@ public final class ConversationRequest implements IConversationSetupFields {
         /**
          * <p>Additional context used for simulation runs. When provided, this conversation will be treated as a simulation and
          * may only be created by apps with the appropriate permission. Simulation conversations are excluded from normal
-         * search results unless explicitly included via the <code>simulationFilter</code> field.</p>
+         * search results unless explicitly included via the <code>simulationFilter</code> field. It applies only when the conversation
+         * is created: initializing an existing conversation with it does not turn that conversation into a simulation.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -625,7 +628,8 @@ public final class ConversationRequest implements IConversationSetupFields {
         /**
          * <p>Additional context used for simulation runs. When provided, this conversation will be treated as a simulation and
          * may only be created by apps with the appropriate permission. Simulation conversations are excluded from normal
-         * search results unless explicitly included via the <code>simulationFilter</code> field.</p>
+         * search results unless explicitly included via the <code>simulationFilter</code> field. It applies only when the conversation
+         * is created: initializing an existing conversation with it does not turn that conversation into a simulation.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "simulationContext", nulls = Nulls.SKIP)

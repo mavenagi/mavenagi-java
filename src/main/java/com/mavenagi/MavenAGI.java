@@ -7,6 +7,7 @@ import com.mavenagi.core.ClientOptions;
 import com.mavenagi.core.Suppliers;
 import com.mavenagi.resources.actions.ActionsClient;
 import com.mavenagi.resources.agents.AgentsClient;
+import com.mavenagi.resources.agentvariants.AgentVariantsClient;
 import com.mavenagi.resources.analytics.AnalyticsClient;
 import com.mavenagi.resources.appdirectory.AppDirectoryClient;
 import com.mavenagi.resources.appsettings.AppSettingsClient;
@@ -33,6 +34,8 @@ public class MavenAGI {
     protected final ClientOptions clientOptions;
 
     protected final Supplier<ActionsClient> actionsClient;
+
+    protected final Supplier<AgentVariantsClient> agentVariantsClient;
 
     protected final Supplier<AgentsClient> agentsClient;
 
@@ -79,6 +82,7 @@ public class MavenAGI {
     public MavenAGI(ClientOptions clientOptions) {
         this.clientOptions = clientOptions;
         this.actionsClient = Suppliers.memoize(() -> new ActionsClient(clientOptions));
+        this.agentVariantsClient = Suppliers.memoize(() -> new AgentVariantsClient(clientOptions));
         this.agentsClient = Suppliers.memoize(() -> new AgentsClient(clientOptions));
         this.analyticsClient = Suppliers.memoize(() -> new AnalyticsClient(clientOptions));
         this.appDirectoryClient = Suppliers.memoize(() -> new AppDirectoryClient(clientOptions));
@@ -104,6 +108,10 @@ public class MavenAGI {
 
     public ActionsClient actions() {
         return this.actionsClient.get();
+    }
+
+    public AgentVariantsClient agentVariants() {
+        return this.agentVariantsClient.get();
     }
 
     public AgentsClient agents() {

@@ -7,6 +7,14 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class NumericConversationField {
+    public static final NumericConversationField USER_MESSAGE_COUNT =
+            new NumericConversationField(Value.USER_MESSAGE_COUNT, "UserMessageCount");
+
+    public static final NumericConversationField FIRST_RESPONSE_TIME =
+            new NumericConversationField(Value.FIRST_RESPONSE_TIME, "FirstResponseTime");
+
+    public static final NumericConversationField CSAT = new NumericConversationField(Value.CSAT, "Csat");
+
     public static final NumericConversationField THUMBS_DOWN_COUNT =
             new NumericConversationField(Value.THUMBS_DOWN_COUNT, "ThumbsDownCount");
 
@@ -16,20 +24,17 @@ public final class NumericConversationField {
     public static final NumericConversationField ACTION_EXECUTION_COUNT =
             new NumericConversationField(Value.ACTION_EXECUTION_COUNT, "ActionExecutionCount");
 
-    public static final NumericConversationField USER_MESSAGE_COUNT =
-            new NumericConversationField(Value.USER_MESSAGE_COUNT, "UserMessageCount");
-
     public static final NumericConversationField HANDLE_TIME =
             new NumericConversationField(Value.HANDLE_TIME, "HandleTime");
-
-    public static final NumericConversationField FIRST_RESPONSE_TIME =
-            new NumericConversationField(Value.FIRST_RESPONSE_TIME, "FirstResponseTime");
 
     public static final NumericConversationField INSERT_COUNT =
             new NumericConversationField(Value.INSERT_COUNT, "InsertCount");
 
     public static final NumericConversationField PREDICTED_NPS =
             new NumericConversationField(Value.PREDICTED_NPS, "PredictedNPS");
+
+    public static final NumericConversationField ACTION_DURATION =
+            new NumericConversationField(Value.ACTION_DURATION, "ActionDuration");
 
     public static final NumericConversationField BOT_MESSAGE_COUNT =
             new NumericConversationField(Value.BOT_MESSAGE_COUNT, "BotMessageCount");
@@ -39,8 +44,6 @@ public final class NumericConversationField {
 
     public static final NumericConversationField INTELLIGENT_FIELD =
             new NumericConversationField(Value.INTELLIGENT_FIELD, "IntelligentField");
-
-    public static final NumericConversationField CSAT = new NumericConversationField(Value.CSAT, "Csat");
 
     private final Value value;
 
@@ -75,30 +78,32 @@ public final class NumericConversationField {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
+            case USER_MESSAGE_COUNT:
+                return visitor.visitUserMessageCount();
+            case FIRST_RESPONSE_TIME:
+                return visitor.visitFirstResponseTime();
+            case CSAT:
+                return visitor.visitCsat();
             case THUMBS_DOWN_COUNT:
                 return visitor.visitThumbsDownCount();
             case THUMBS_UP_COUNT:
                 return visitor.visitThumbsUpCount();
             case ACTION_EXECUTION_COUNT:
                 return visitor.visitActionExecutionCount();
-            case USER_MESSAGE_COUNT:
-                return visitor.visitUserMessageCount();
             case HANDLE_TIME:
                 return visitor.visitHandleTime();
-            case FIRST_RESPONSE_TIME:
-                return visitor.visitFirstResponseTime();
             case INSERT_COUNT:
                 return visitor.visitInsertCount();
             case PREDICTED_NPS:
                 return visitor.visitPredictedNps();
+            case ACTION_DURATION:
+                return visitor.visitActionDuration();
             case BOT_MESSAGE_COUNT:
                 return visitor.visitBotMessageCount();
             case ACTION_ERROR_COUNT:
                 return visitor.visitActionErrorCount();
             case INTELLIGENT_FIELD:
                 return visitor.visitIntelligentField();
-            case CSAT:
-                return visitor.visitCsat();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -108,30 +113,32 @@ public final class NumericConversationField {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static NumericConversationField valueOf(String value) {
         switch (value) {
+            case "UserMessageCount":
+                return USER_MESSAGE_COUNT;
+            case "FirstResponseTime":
+                return FIRST_RESPONSE_TIME;
+            case "Csat":
+                return CSAT;
             case "ThumbsDownCount":
                 return THUMBS_DOWN_COUNT;
             case "ThumbsUpCount":
                 return THUMBS_UP_COUNT;
             case "ActionExecutionCount":
                 return ACTION_EXECUTION_COUNT;
-            case "UserMessageCount":
-                return USER_MESSAGE_COUNT;
             case "HandleTime":
                 return HANDLE_TIME;
-            case "FirstResponseTime":
-                return FIRST_RESPONSE_TIME;
             case "InsertCount":
                 return INSERT_COUNT;
             case "PredictedNPS":
                 return PREDICTED_NPS;
+            case "ActionDuration":
+                return ACTION_DURATION;
             case "BotMessageCount":
                 return BOT_MESSAGE_COUNT;
             case "ActionErrorCount":
                 return ACTION_ERROR_COUNT;
             case "IntelligentField":
                 return INTELLIGENT_FIELD;
-            case "Csat":
-                return CSAT;
             default:
                 return new NumericConversationField(Value.UNKNOWN, value);
         }
@@ -160,6 +167,8 @@ public final class NumericConversationField {
 
         ACTION_ERROR_COUNT,
 
+        ACTION_DURATION,
+
         INTELLIGENT_FIELD,
 
         UNKNOWN
@@ -187,6 +196,8 @@ public final class NumericConversationField {
         T visitActionExecutionCount();
 
         T visitActionErrorCount();
+
+        T visitActionDuration();
 
         T visitIntelligentField();
 

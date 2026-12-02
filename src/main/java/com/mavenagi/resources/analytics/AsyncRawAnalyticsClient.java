@@ -251,7 +251,7 @@ public class AsyncRawAnalyticsClient {
 
     /**
      * Export the conversation analytics table to a CSV file.
-     * <p>This outputs the current table view defined by the request. For most programmatic use cases, prefer <code>getConversationTable</code> and format client-side. The CSV format may change and should not be relied upon by code consumers. A maximum of 10,000 rows can be exported at a time.</p>
+     * <p>This outputs the current table view defined by the request. For most programmatic use cases, prefer <code>getConversationTable</code> and format client-side. The CSV format may change and should not be relied upon by code consumers.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:conversations</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<InputStream>> exportConversationTable(
@@ -261,7 +261,7 @@ public class AsyncRawAnalyticsClient {
 
     /**
      * Export the conversation analytics table to a CSV file.
-     * <p>This outputs the current table view defined by the request. For most programmatic use cases, prefer <code>getConversationTable</code> and format client-side. The CSV format may change and should not be relied upon by code consumers. A maximum of 10,000 rows can be exported at a time.</p>
+     * <p>This outputs the current table view defined by the request. For most programmatic use cases, prefer <code>getConversationTable</code> and format client-side. The CSV format may change and should not be relied upon by code consumers.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:conversations</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<InputStream>> exportConversationTable(

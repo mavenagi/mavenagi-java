@@ -38,6 +38,9 @@ public final class ConversationAnalyticsRequest implements IConversationAnalytic
 
     /**
      * @return Optional filter applied to refine the conversation data before processing.
+     * <p>The filter's defaults apply even when it is omitted: simulations and conversations that
+     * aren't eligible for billing are left out. To count every conversation, set
+     * <code>simulationFilter</code> to <code>ALL</code> and list every billing status in <code>billable</code>.</p>
      */
     @JsonProperty("conversationFilter")
     @java.lang.Override
@@ -104,6 +107,9 @@ public final class ConversationAnalyticsRequest implements IConversationAnalytic
 
         /**
          * <p>Optional filter applied to refine the conversation data before processing.</p>
+         * <p>The filter's defaults apply even when it is omitted: simulations and conversations that
+         * aren't eligible for billing are left out. To count every conversation, set
+         * <code>simulationFilter</code> to <code>ALL</code> and list every billing status in <code>billable</code>.</p>
          */
         @JsonSetter(value = "conversationFilter", nulls = Nulls.SKIP)
         public Builder conversationFilter(Optional<ConversationFilter> conversationFilter) {

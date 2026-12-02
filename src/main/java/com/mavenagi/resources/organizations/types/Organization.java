@@ -9,12 +9,16 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
+import com.mavenagi.resources.commons.types.ChangeAuthor;
 import com.mavenagi.resources.commons.types.EntityIdBase;
+import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
@@ -26,16 +30,32 @@ public final class Organization implements IBaseOrganization {
 
     private final EntityIdBase organizationId;
 
+    private final Optional<OffsetDateTime> createdAt;
+
+    private final Optional<OffsetDateTime> updatedAt;
+
+    private final Optional<ChangeAuthor> createdBy;
+
+    private final Optional<ChangeAuthor> updatedBy;
+
     private final Map<String, Object> additionalProperties;
 
     private Organization(
             String name,
             String defaultLanguage,
             EntityIdBase organizationId,
+            Optional<OffsetDateTime> createdAt,
+            Optional<OffsetDateTime> updatedAt,
+            Optional<ChangeAuthor> createdBy,
+            Optional<ChangeAuthor> updatedBy,
             Map<String, Object> additionalProperties) {
         this.name = name;
         this.defaultLanguage = defaultLanguage;
         this.organizationId = organizationId;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.additionalProperties = additionalProperties;
     }
 
@@ -65,6 +85,38 @@ public final class Organization implements IBaseOrganization {
         return organizationId;
     }
 
+    /**
+     * @return When the organization was created.
+     */
+    @JsonProperty("createdAt")
+    public Optional<OffsetDateTime> getCreatedAt() {
+        return createdAt;
+    }
+
+    /**
+     * @return When the organization was last changed, through <code>create</code> or <code>patch</code>. Maven's own upkeep of the organization, such as linking it to its sign-in provider, also moves it.
+     */
+    @JsonProperty("updatedAt")
+    public Optional<OffsetDateTime> getUpdatedAt() {
+        return updatedAt;
+    }
+
+    /**
+     * @return Who created the organization. Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
+     * @return Who last changed the organization, as <code>updatedAt</code> dates it. Absent when no one was recorded.
+     */
+    @JsonProperty("updatedBy")
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -79,12 +131,23 @@ public final class Organization implements IBaseOrganization {
     private boolean equalTo(Organization other) {
         return name.equals(other.name)
                 && defaultLanguage.equals(other.defaultLanguage)
-                && organizationId.equals(other.organizationId);
+                && organizationId.equals(other.organizationId)
+                && createdAt.equals(other.createdAt)
+                && updatedAt.equals(other.updatedAt)
+                && createdBy.equals(other.createdBy)
+                && updatedBy.equals(other.updatedBy);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.name, this.defaultLanguage, this.organizationId);
+        return Objects.hash(
+                this.name,
+                this.defaultLanguage,
+                this.organizationId,
+                this.createdAt,
+                this.updatedAt,
+                this.createdBy,
+                this.updatedBy);
     }
 
     @java.lang.Override
@@ -121,6 +184,34 @@ public final class Organization implements IBaseOrganization {
 
     public interface _FinalStage {
         Organization build();
+
+        /**
+         * <p>When the organization was created.</p>
+         */
+        _FinalStage createdAt(Optional<OffsetDateTime> createdAt);
+
+        _FinalStage createdAt(OffsetDateTime createdAt);
+
+        /**
+         * <p>When the organization was last changed, through <code>create</code> or <code>patch</code>. Maven's own upkeep of the organization, such as linking it to its sign-in provider, also moves it.</p>
+         */
+        _FinalStage updatedAt(Optional<OffsetDateTime> updatedAt);
+
+        _FinalStage updatedAt(OffsetDateTime updatedAt);
+
+        /**
+         * <p>Who created the organization. Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
+         * <p>Who last changed the organization, as <code>updatedAt</code> dates it. Absent when no one was recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -130,6 +221,14 @@ public final class Organization implements IBaseOrganization {
         private String defaultLanguage;
 
         private EntityIdBase organizationId;
+
+        private Optional<ChangeAuthor> updatedBy = Optional.empty();
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
+
+        private Optional<OffsetDateTime> updatedAt = Optional.empty();
+
+        private Optional<OffsetDateTime> createdAt = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -141,6 +240,10 @@ public final class Organization implements IBaseOrganization {
             name(other.getName());
             defaultLanguage(other.getDefaultLanguage());
             organizationId(other.getOrganizationId());
+            createdAt(other.getCreatedAt());
+            updatedAt(other.getUpdatedAt());
+            createdBy(other.getCreatedBy());
+            updatedBy(other.getUpdatedBy());
             return this;
         }
 
@@ -180,9 +283,97 @@ public final class Organization implements IBaseOrganization {
             return this;
         }
 
+        /**
+         * <p>Who last changed the organization, as <code>updatedAt</code> dates it. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed the organization, as <code>updatedAt</code> dates it. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>Who created the organization. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who created the organization. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
+            return this;
+        }
+
+        /**
+         * <p>When the organization was last changed, through <code>create</code> or <code>patch</code>. Maven's own upkeep of the organization, such as linking it to its sign-in provider, also moves it.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedAt(OffsetDateTime updatedAt) {
+            this.updatedAt = Optional.ofNullable(updatedAt);
+            return this;
+        }
+
+        /**
+         * <p>When the organization was last changed, through <code>create</code> or <code>patch</code>. Maven's own upkeep of the organization, such as linking it to its sign-in provider, also moves it.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedAt", nulls = Nulls.SKIP)
+        public _FinalStage updatedAt(Optional<OffsetDateTime> updatedAt) {
+            this.updatedAt = updatedAt;
+            return this;
+        }
+
+        /**
+         * <p>When the organization was created.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdAt(OffsetDateTime createdAt) {
+            this.createdAt = Optional.ofNullable(createdAt);
+            return this;
+        }
+
+        /**
+         * <p>When the organization was created.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdAt", nulls = Nulls.SKIP)
+        public _FinalStage createdAt(Optional<OffsetDateTime> createdAt) {
+            this.createdAt = createdAt;
+            return this;
+        }
+
         @java.lang.Override
         public Organization build() {
-            return new Organization(name, defaultLanguage, organizationId, additionalProperties);
+            return new Organization(
+                    name,
+                    defaultLanguage,
+                    organizationId,
+                    createdAt,
+                    updatedAt,
+                    createdBy,
+                    updatedBy,
+                    additionalProperties);
         }
     }
 }

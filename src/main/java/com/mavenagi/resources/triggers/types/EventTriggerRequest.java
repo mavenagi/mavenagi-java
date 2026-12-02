@@ -28,6 +28,12 @@ public final class EventTriggerRequest implements IEventTriggerBase {
 
     private final Optional<EventCondition> condition;
 
+    private final Optional<TriggerSchedule> schedule;
+
+    private final Optional<TriggerWait> wait;
+
+    private final Optional<TriggerRateLimit> rateLimit;
+
     private final Optional<String> name;
 
     private final String description;
@@ -39,12 +45,18 @@ public final class EventTriggerRequest implements IEventTriggerBase {
     private EventTriggerRequest(
             EventTriggerType type,
             Optional<EventCondition> condition,
+            Optional<TriggerSchedule> schedule,
+            Optional<TriggerWait> wait,
+            Optional<TriggerRateLimit> rateLimit,
             Optional<String> name,
             String description,
             EntityIdBase triggerId,
             Map<String, Object> additionalProperties) {
         this.type = type;
         this.condition = condition;
+        this.schedule = schedule;
+        this.wait = wait;
+        this.rateLimit = rateLimit;
         this.name = name;
         this.description = description;
         this.triggerId = triggerId;
@@ -75,6 +87,40 @@ public final class EventTriggerRequest implements IEventTriggerBase {
     @java.lang.Override
     public Optional<EventCondition> getCondition() {
         return condition;
+    }
+
+    /**
+     * @return Fires the trigger on a timer instead of on events. A scheduled trigger rejects
+     * <code>condition</code> and <code>wait</code>, since the schedule decides when it fires. Each fire saves a
+     * <code>TRIGGER_SCHEDULE_FIRED</code> system event referencing this trigger, and the trigger receives
+     * that event.
+     * <p>Only allowed on <code>EVENT_CREATED</code>.</p>
+     */
+    @JsonProperty("schedule")
+    @java.lang.Override
+    public Optional<TriggerSchedule> getSchedule() {
+        return schedule;
+    }
+
+    /**
+     * @return Fires the trigger some time after a matching event instead of immediately. Only allowed
+     * on <code>EVENT_CREATED</code>, and a scheduled trigger rejects it.
+     */
+    @JsonProperty("wait")
+    @java.lang.Override
+    public Optional<TriggerWait> getWait() {
+        return wait;
+    }
+
+    /**
+     * @return Caps how often the trigger is delivered. Deliveries over the limit are dropped, not
+     * queued or delayed, and each one is recorded as a <code>SUPPRESSED</code> trigger execution.
+     * <p>Only allowed on <code>EVENT_CREATED</code>.</p>
+     */
+    @JsonProperty("rateLimit")
+    @java.lang.Override
+    public Optional<TriggerRateLimit> getRateLimit() {
+        return rateLimit;
     }
 
     /**
@@ -115,6 +161,9 @@ public final class EventTriggerRequest implements IEventTriggerBase {
     private boolean equalTo(EventTriggerRequest other) {
         return type.equals(other.type)
                 && condition.equals(other.condition)
+                && schedule.equals(other.schedule)
+                && wait.equals(other.wait)
+                && rateLimit.equals(other.rateLimit)
                 && name.equals(other.name)
                 && description.equals(other.description)
                 && triggerId.equals(other.triggerId);
@@ -122,7 +171,15 @@ public final class EventTriggerRequest implements IEventTriggerBase {
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.type, this.condition, this.name, this.description, this.triggerId);
+        return Objects.hash(
+                this.type,
+                this.condition,
+                this.schedule,
+                this.wait,
+                this.rateLimit,
+                this.name,
+                this.description,
+                this.triggerId);
     }
 
     @java.lang.Override
@@ -176,6 +233,34 @@ public final class EventTriggerRequest implements IEventTriggerBase {
         _FinalStage condition(EventCondition condition);
 
         /**
+         * <p>Fires the trigger on a timer instead of on events. A scheduled trigger rejects
+         * <code>condition</code> and <code>wait</code>, since the schedule decides when it fires. Each fire saves a
+         * <code>TRIGGER_SCHEDULE_FIRED</code> system event referencing this trigger, and the trigger receives
+         * that event.</p>
+         * <p>Only allowed on <code>EVENT_CREATED</code>.</p>
+         */
+        _FinalStage schedule(Optional<TriggerSchedule> schedule);
+
+        _FinalStage schedule(TriggerSchedule schedule);
+
+        /**
+         * <p>Fires the trigger some time after a matching event instead of immediately. Only allowed
+         * on <code>EVENT_CREATED</code>, and a scheduled trigger rejects it.</p>
+         */
+        _FinalStage wait(Optional<TriggerWait> wait);
+
+        _FinalStage wait(TriggerWait wait);
+
+        /**
+         * <p>Caps how often the trigger is delivered. Deliveries over the limit are dropped, not
+         * queued or delayed, and each one is recorded as a <code>SUPPRESSED</code> trigger execution.</p>
+         * <p>Only allowed on <code>EVENT_CREATED</code>.</p>
+         */
+        _FinalStage rateLimit(Optional<TriggerRateLimit> rateLimit);
+
+        _FinalStage rateLimit(TriggerRateLimit rateLimit);
+
+        /**
          * <p>The name of the trigger, displayed to end users. If not set, a name is derived from the app ID and trigger type.</p>
          */
         _FinalStage name(Optional<String> name);
@@ -193,6 +278,12 @@ public final class EventTriggerRequest implements IEventTriggerBase {
 
         private Optional<String> name = Optional.empty();
 
+        private Optional<TriggerRateLimit> rateLimit = Optional.empty();
+
+        private Optional<TriggerWait> wait = Optional.empty();
+
+        private Optional<TriggerSchedule> schedule = Optional.empty();
+
         private Optional<EventCondition> condition = Optional.empty();
 
         @JsonAnySetter
@@ -204,6 +295,9 @@ public final class EventTriggerRequest implements IEventTriggerBase {
         public Builder from(EventTriggerRequest other) {
             type(other.getType());
             condition(other.getCondition());
+            schedule(other.getSchedule());
+            wait(other.getWait());
+            rateLimit(other.getRateLimit());
             name(other.getName());
             description(other.getDescription());
             triggerId(other.getTriggerId());
@@ -275,6 +369,80 @@ public final class EventTriggerRequest implements IEventTriggerBase {
         }
 
         /**
+         * <p>Caps how often the trigger is delivered. Deliveries over the limit are dropped, not
+         * queued or delayed, and each one is recorded as a <code>SUPPRESSED</code> trigger execution.</p>
+         * <p>Only allowed on <code>EVENT_CREATED</code>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage rateLimit(TriggerRateLimit rateLimit) {
+            this.rateLimit = Optional.ofNullable(rateLimit);
+            return this;
+        }
+
+        /**
+         * <p>Caps how often the trigger is delivered. Deliveries over the limit are dropped, not
+         * queued or delayed, and each one is recorded as a <code>SUPPRESSED</code> trigger execution.</p>
+         * <p>Only allowed on <code>EVENT_CREATED</code>.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "rateLimit", nulls = Nulls.SKIP)
+        public _FinalStage rateLimit(Optional<TriggerRateLimit> rateLimit) {
+            this.rateLimit = rateLimit;
+            return this;
+        }
+
+        /**
+         * <p>Fires the trigger some time after a matching event instead of immediately. Only allowed
+         * on <code>EVENT_CREATED</code>, and a scheduled trigger rejects it.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage wait(TriggerWait wait) {
+            this.wait = Optional.ofNullable(wait);
+            return this;
+        }
+
+        /**
+         * <p>Fires the trigger some time after a matching event instead of immediately. Only allowed
+         * on <code>EVENT_CREATED</code>, and a scheduled trigger rejects it.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "wait", nulls = Nulls.SKIP)
+        public _FinalStage wait(Optional<TriggerWait> wait) {
+            this.wait = wait;
+            return this;
+        }
+
+        /**
+         * <p>Fires the trigger on a timer instead of on events. A scheduled trigger rejects
+         * <code>condition</code> and <code>wait</code>, since the schedule decides when it fires. Each fire saves a
+         * <code>TRIGGER_SCHEDULE_FIRED</code> system event referencing this trigger, and the trigger receives
+         * that event.</p>
+         * <p>Only allowed on <code>EVENT_CREATED</code>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage schedule(TriggerSchedule schedule) {
+            this.schedule = Optional.ofNullable(schedule);
+            return this;
+        }
+
+        /**
+         * <p>Fires the trigger on a timer instead of on events. A scheduled trigger rejects
+         * <code>condition</code> and <code>wait</code>, since the schedule decides when it fires. Each fire saves a
+         * <code>TRIGGER_SCHEDULE_FIRED</code> system event referencing this trigger, and the trigger receives
+         * that event.</p>
+         * <p>Only allowed on <code>EVENT_CREATED</code>.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "schedule", nulls = Nulls.SKIP)
+        public _FinalStage schedule(Optional<TriggerSchedule> schedule) {
+            this.schedule = schedule;
+            return this;
+        }
+
+        /**
          * <p>Narrows which events fire this trigger. Without one the trigger fires for every event on
          * the agent. Re-registering writes whatever condition the request carries, so omitting it
          * removes one; PATCH changes or removes a condition without re-registering.</p>
@@ -304,7 +472,8 @@ public final class EventTriggerRequest implements IEventTriggerBase {
 
         @java.lang.Override
         public EventTriggerRequest build() {
-            return new EventTriggerRequest(type, condition, name, description, triggerId, additionalProperties);
+            return new EventTriggerRequest(
+                    type, condition, schedule, wait, rateLimit, name, description, triggerId, additionalProperties);
         }
     }
 }

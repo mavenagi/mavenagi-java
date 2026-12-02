@@ -165,7 +165,7 @@ public final class CharterRequest implements ICharterContent, ICharterBase {
     }
 
     /**
-     * @return Display name for this charter or group.
+     * @return Display name for this charter or group. At most 64 characters; a longer name is rejected with a 400.
      */
     @JsonProperty("name")
     @java.lang.Override
@@ -189,7 +189,7 @@ public final class CharterRequest implements ICharterContent, ICharterBase {
     }
 
     /**
-     * @return A plain text description of this charter. If not set, existing description is preserved if present.
+     * @return A plain text description of this charter, at most 1,024 characters. If not set, existing description is preserved if present.
      */
     @JsonProperty("description")
     @java.lang.Override
@@ -200,7 +200,9 @@ public final class CharterRequest implements ICharterContent, ICharterBase {
     /**
      * @return Optional additional natural language instruction text when this
      * charter matches. Manuals concatenate with ancestor charter manuals
-     * before delivery.
+     * before delivery. Its length is limited, and a longer manual is
+     * rejected with a 400 whose message gives the limit; split longer
+     * instructions across charters.
      * <p>If not set, existing manual is preserved if present.</p>
      * <p>Shown in Agent Designer as &quot;Manual&quot;, or &quot;Return text&quot; when <code>type</code> is <code>STRICT_RETURN</code>.</p>
      */
@@ -299,7 +301,7 @@ public final class CharterRequest implements ICharterContent, ICharterBase {
 
     public interface NameStage {
         /**
-         * <p>Display name for this charter or group.</p>
+         * <p>Display name for this charter or group. At most 64 characters; a longer name is rejected with a 400.</p>
          */
         CharterIdStage name(@NotNull String name);
     }
@@ -383,7 +385,7 @@ public final class CharterRequest implements ICharterContent, ICharterBase {
         _FinalStage variantId(EntityIdWithoutAgent variantId);
 
         /**
-         * <p>A plain text description of this charter. If not set, existing description is preserved if present.</p>
+         * <p>A plain text description of this charter, at most 1,024 characters. If not set, existing description is preserved if present.</p>
          */
         _FinalStage description(Optional<String> description);
 
@@ -392,7 +394,9 @@ public final class CharterRequest implements ICharterContent, ICharterBase {
         /**
          * <p>Optional additional natural language instruction text when this
          * charter matches. Manuals concatenate with ancestor charter manuals
-         * before delivery.</p>
+         * before delivery. Its length is limited, and a longer manual is
+         * rejected with a 400 whose message gives the limit; split longer
+         * instructions across charters.</p>
          * <p>If not set, existing manual is preserved if present.</p>
          * <p>Shown in Agent Designer as &quot;Manual&quot;, or &quot;Return text&quot; when <code>type</code> is <code>STRICT_RETURN</code>.</p>
          */
@@ -473,8 +477,8 @@ public final class CharterRequest implements ICharterContent, ICharterBase {
         }
 
         /**
-         * <p>Display name for this charter or group.</p>
-         * <p>Display name for this charter or group.</p>
+         * <p>Display name for this charter or group. At most 64 characters; a longer name is rejected with a 400.</p>
+         * <p>Display name for this charter or group. At most 64 characters; a longer name is rejected with a 400.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -499,7 +503,9 @@ public final class CharterRequest implements ICharterContent, ICharterBase {
         /**
          * <p>Optional additional natural language instruction text when this
          * charter matches. Manuals concatenate with ancestor charter manuals
-         * before delivery.</p>
+         * before delivery. Its length is limited, and a longer manual is
+         * rejected with a 400 whose message gives the limit; split longer
+         * instructions across charters.</p>
          * <p>If not set, existing manual is preserved if present.</p>
          * <p>Shown in Agent Designer as &quot;Manual&quot;, or &quot;Return text&quot; when <code>type</code> is <code>STRICT_RETURN</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
@@ -513,7 +519,9 @@ public final class CharterRequest implements ICharterContent, ICharterBase {
         /**
          * <p>Optional additional natural language instruction text when this
          * charter matches. Manuals concatenate with ancestor charter manuals
-         * before delivery.</p>
+         * before delivery. Its length is limited, and a longer manual is
+         * rejected with a 400 whose message gives the limit; split longer
+         * instructions across charters.</p>
          * <p>If not set, existing manual is preserved if present.</p>
          * <p>Shown in Agent Designer as &quot;Manual&quot;, or &quot;Return text&quot; when <code>type</code> is <code>STRICT_RETURN</code>.</p>
          */
@@ -525,7 +533,7 @@ public final class CharterRequest implements ICharterContent, ICharterBase {
         }
 
         /**
-         * <p>A plain text description of this charter. If not set, existing description is preserved if present.</p>
+         * <p>A plain text description of this charter, at most 1,024 characters. If not set, existing description is preserved if present.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -535,7 +543,7 @@ public final class CharterRequest implements ICharterContent, ICharterBase {
         }
 
         /**
-         * <p>A plain text description of this charter. If not set, existing description is preserved if present.</p>
+         * <p>A plain text description of this charter, at most 1,024 characters. If not set, existing description is preserved if present.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "description", nulls = Nulls.SKIP)

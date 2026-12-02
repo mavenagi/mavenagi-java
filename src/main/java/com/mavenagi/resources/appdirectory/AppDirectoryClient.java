@@ -53,6 +53,29 @@ public class AppDirectoryClient {
 
     /**
      * Gets an app and its installation status for the agent.
+     * <p>Before installing, read <code>installationInstructions</code> for what to gather and set up first, and
+     * <code>settingsSchema</code> for the settings <code>install</code> takes.</p>
+     * <p>Installing is often not the last step. Once the app is installed:</p>
+     * <ol>
+     * <li>Follow <code>instructions</code>, the app's post-install steps, filled in for this agent. They can
+     * name changes to make in the other system, such as a webhook to add.</li>
+     * <li>Each <code>settingsSchema</code> entry of type <code>oauth</code>, including one nested in a <code>section</code>, needs a
+     * person to sign in to the other system, which the API cannot do. Ask someone with access to
+     * it to open the agent in Agent Designer, go to <strong>Apps</strong>, open this app and click
+     * <strong>Connect</strong>. Its value sits at the same path in <code>settings</code> as the entry in the schema:
+     * <code>settings.&lt;key&gt;</code>, or <code>settings.&lt;section key&gt;.&lt;key&gt;</code> inside a section. It is connected once
+     * that value has an <code>accessToken</code> (returned redacted). <code>status.ok: false</code> means the
+     * connection failed and needs <strong>Reconnect</strong>; a missing value means it was never connected.
+     * Connecting re-runs the app's postInstall hook.</li>
+     * <li>An app that imports knowledge creates knowledge bases under its own <code>appId</code>, often only
+     * once its connection works. Find them with <code>knowledge.searchKnowledgeBases</code>, request body
+     * <code>{&quot;filter&quot;: {&quot;appIds&quot;: [appId]}}</code>. Check each import with
+     * <code>knowledge.listKnowledgeBaseVersions</code>: pass the returned <code>knowledgeBaseId.referenceId</code> as
+     * <code>knowledgeBaseReferenceId</code> and the same <code>appId</code>. <code>IN_PROGRESS</code> is still running,
+     * <code>SUCCEEDED</code> is done, <code>FAILED</code> needs a look, and <code>CANCELED</code> was stopped by a cancel request.
+     * Both calls need <code>read:agents</code>, which a caller holding only app permissions lacks.</li>
+     * </ol>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
      */
     public MarketplaceAppDetail get(String appId) {
         return this.rawClient.get(appId).body();
@@ -60,23 +83,59 @@ public class AppDirectoryClient {
 
     /**
      * Gets an app and its installation status for the agent.
+     * <p>Before installing, read <code>installationInstructions</code> for what to gather and set up first, and
+     * <code>settingsSchema</code> for the settings <code>install</code> takes.</p>
+     * <p>Installing is often not the last step. Once the app is installed:</p>
+     * <ol>
+     * <li>Follow <code>instructions</code>, the app's post-install steps, filled in for this agent. They can
+     * name changes to make in the other system, such as a webhook to add.</li>
+     * <li>Each <code>settingsSchema</code> entry of type <code>oauth</code>, including one nested in a <code>section</code>, needs a
+     * person to sign in to the other system, which the API cannot do. Ask someone with access to
+     * it to open the agent in Agent Designer, go to <strong>Apps</strong>, open this app and click
+     * <strong>Connect</strong>. Its value sits at the same path in <code>settings</code> as the entry in the schema:
+     * <code>settings.&lt;key&gt;</code>, or <code>settings.&lt;section key&gt;.&lt;key&gt;</code> inside a section. It is connected once
+     * that value has an <code>accessToken</code> (returned redacted). <code>status.ok: false</code> means the
+     * connection failed and needs <strong>Reconnect</strong>; a missing value means it was never connected.
+     * Connecting re-runs the app's postInstall hook.</li>
+     * <li>An app that imports knowledge creates knowledge bases under its own <code>appId</code>, often only
+     * once its connection works. Find them with <code>knowledge.searchKnowledgeBases</code>, request body
+     * <code>{&quot;filter&quot;: {&quot;appIds&quot;: [appId]}}</code>. Check each import with
+     * <code>knowledge.listKnowledgeBaseVersions</code>: pass the returned <code>knowledgeBaseId.referenceId</code> as
+     * <code>knowledgeBaseReferenceId</code> and the same <code>appId</code>. <code>IN_PROGRESS</code> is still running,
+     * <code>SUCCEEDED</code> is done, <code>FAILED</code> needs a look, and <code>CANCELED</code> was stopped by a cancel request.
+     * Both calls need <code>read:agents</code>, which a caller holding only app permissions lacks.</li>
+     * </ol>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
      */
     public MarketplaceAppDetail get(String appId, RequestOptions requestOptions) {
         return this.rawClient.get(appId, requestOptions).body();
     }
 
     /**
-     * Installs the app on the agent, or updates settings for an existing installation. Re-runs the postInstall lifecycle hook on each call.
+     * Installs the app on the agent, or updates settings for an existing installation. Re-runs the
+     * postInstall lifecycle hook on each call. Returns the app as <code>get</code> does once the install is
+     * done, with its settings and post-install <code>instructions</code> filled in for the agent.
+     * <p>The app may not work yet. Finish its setup as <code>get</code> describes: follow <code>instructions</code>, hand
+     * each <code>oauth</code> setting to a person to connect in Agent Designer, and check any knowledge
+     * import.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>install:apps</code>&lt;/Note&gt;</p>
      */
-    public void install(String appId, InstallDirectoryAppRequest request) {
-        this.rawClient.install(appId, request).body();
+    public MarketplaceAppDetail install(String appId, InstallDirectoryAppRequest request) {
+        return this.rawClient.install(appId, request).body();
     }
 
     /**
-     * Installs the app on the agent, or updates settings for an existing installation. Re-runs the postInstall lifecycle hook on each call.
+     * Installs the app on the agent, or updates settings for an existing installation. Re-runs the
+     * postInstall lifecycle hook on each call. Returns the app as <code>get</code> does once the install is
+     * done, with its settings and post-install <code>instructions</code> filled in for the agent.
+     * <p>The app may not work yet. Finish its setup as <code>get</code> describes: follow <code>instructions</code>, hand
+     * each <code>oauth</code> setting to a person to connect in Agent Designer, and check any knowledge
+     * import.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>install:apps</code>&lt;/Note&gt;</p>
      */
-    public void install(String appId, InstallDirectoryAppRequest request, RequestOptions requestOptions) {
-        this.rawClient.install(appId, request, requestOptions).body();
+    public MarketplaceAppDetail install(
+            String appId, InstallDirectoryAppRequest request, RequestOptions requestOptions) {
+        return this.rawClient.install(appId, request, requestOptions).body();
     }
 
     /**
@@ -114,6 +173,11 @@ public class AppDirectoryClient {
 
     /**
      * Gets a presigned url for uploading a file app setting before installation.
+     * Upload the file by sending its bytes in an HTTP PUT to the returned url.
+     * The file must be a PNG, JPEG or web font of at most 2 MB. Once uploaded, it is read back
+     * as the key's value, including for a key that was cleared.
+     * <p><code>settingsKey</code> is the setting's full path in the app's settings schema. For an image inside a
+     * <code>section</code>, join the section's key and the image's key with a dot, such as <code>branding.logo</code>.</p>
      */
     public GetDirectoryAppSettingUploadUrlResponse getSettingUploadUrl(
             String appId, String settingsKey, GetAppSettingUploadUrlRequest request) {
@@ -122,6 +186,11 @@ public class AppDirectoryClient {
 
     /**
      * Gets a presigned url for uploading a file app setting before installation.
+     * Upload the file by sending its bytes in an HTTP PUT to the returned url.
+     * The file must be a PNG, JPEG or web font of at most 2 MB. Once uploaded, it is read back
+     * as the key's value, including for a key that was cleared.
+     * <p><code>settingsKey</code> is the setting's full path in the app's settings schema. For an image inside a
+     * <code>section</code>, join the section's key and the image's key with a dot, such as <code>branding.logo</code>.</p>
      */
     public GetDirectoryAppSettingUploadUrlResponse getSettingUploadUrl(
             String appId, String settingsKey, GetAppSettingUploadUrlRequest request, RequestOptions requestOptions) {

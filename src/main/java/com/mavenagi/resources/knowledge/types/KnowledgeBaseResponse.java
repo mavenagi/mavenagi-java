@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
+import com.mavenagi.resources.commons.types.ChangeAuthor;
 import com.mavenagi.resources.commons.types.EntityId;
 import com.mavenagi.resources.commons.types.LlmInclusionStatus;
 import com.mavenagi.resources.commons.types.Precondition;
@@ -35,6 +36,10 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
     private final OffsetDateTime createdAt;
 
     private final OffsetDateTime updatedAt;
+
+    private final Optional<ChangeAuthor> createdBy;
+
+    private final Optional<ChangeAuthor> updatedBy;
 
     private final EntityId knowledgeBaseId;
 
@@ -69,6 +74,8 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
             Optional<Precondition> precondition,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
+            Optional<ChangeAuthor> createdBy,
+            Optional<ChangeAuthor> updatedBy,
             EntityId knowledgeBaseId,
             Optional<EntityId> activeVersionId,
             KnowledgeBaseVersionStatus mostRecentVersionStatus,
@@ -87,6 +94,8 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
         this.precondition = precondition;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.knowledgeBaseId = knowledgeBaseId;
         this.activeVersionId = activeVersionId;
         this.mostRecentVersionStatus = mostRecentVersionStatus;
@@ -136,6 +145,22 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
     @JsonProperty("updatedAt")
     public OffsetDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    /**
+     * @return Who created the knowledge base. Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
+     * @return Who last changed the knowledge base, as <code>updatedAt</code> dates it, including Maven's own changes such as publishing a new version. Absent when no one was recorded.
+     */
+    @JsonProperty("updatedBy")
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
     }
 
     /**
@@ -264,6 +289,8 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
                 && precondition.equals(other.precondition)
                 && createdAt.equals(other.createdAt)
                 && updatedAt.equals(other.updatedAt)
+                && createdBy.equals(other.createdBy)
+                && updatedBy.equals(other.updatedBy)
                 && knowledgeBaseId.equals(other.knowledgeBaseId)
                 && activeVersionId.equals(other.activeVersionId)
                 && mostRecentVersionStatus.equals(other.mostRecentVersionStatus)
@@ -286,6 +313,8 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
                 this.precondition,
                 this.createdAt,
                 this.updatedAt,
+                this.createdBy,
+                this.updatedBy,
                 this.knowledgeBaseId,
                 this.activeVersionId,
                 this.mostRecentVersionStatus,
@@ -380,6 +409,20 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
         _FinalStage precondition(Optional<Precondition> precondition);
 
         _FinalStage precondition(Precondition precondition);
+
+        /**
+         * <p>Who created the knowledge base. Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
+         * <p>Who last changed the knowledge base, as <code>updatedAt</code> dates it, including Maven's own changes such as publishing a new version. Absent when no one was recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
 
         /**
          * <p>ID of the knowledge base version that is currently active. Documents can be fetched using this version ID.</p>
@@ -491,6 +534,10 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
 
         private Optional<EntityId> activeVersionId = Optional.empty();
 
+        private Optional<ChangeAuthor> updatedBy = Optional.empty();
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
+
         private Optional<Precondition> precondition = Optional.empty();
 
         @JsonAnySetter
@@ -504,6 +551,8 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
             precondition(other.getPrecondition());
             createdAt(other.getCreatedAt());
             updatedAt(other.getUpdatedAt());
+            createdBy(other.getCreatedBy());
+            updatedBy(other.getUpdatedBy());
             knowledgeBaseId(other.getKnowledgeBaseId());
             activeVersionId(other.getActiveVersionId());
             mostRecentVersionStatus(other.getMostRecentVersionStatus());
@@ -837,6 +886,46 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
         }
 
         /**
+         * <p>Who last changed the knowledge base, as <code>updatedAt</code> dates it, including Maven's own changes such as publishing a new version. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed the knowledge base, as <code>updatedAt</code> dates it, including Maven's own changes such as publishing a new version. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>Who created the knowledge base. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who created the knowledge base. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
+            return this;
+        }
+
+        /**
          * <p>Deprecated. Superseded by charters, which determine when knowledge bases and actions apply. Has no effect for agents using charters.</p>
          * <p>The preconditions that must be met for a knowledge base to be relevant to a conversation.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
@@ -865,6 +954,8 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
                     precondition,
                     createdAt,
                     updatedAt,
+                    createdBy,
+                    updatedBy,
                     knowledgeBaseId,
                     activeVersionId,
                     mostRecentVersionStatus,

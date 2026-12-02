@@ -89,7 +89,7 @@ public final class CharterPatchRequest {
     }
 
     /**
-     * @return The display name of the charter.
+     * @return The display name of the charter. At most 64 characters.
      */
     @JsonProperty("name")
     public Optional<String> getName() {
@@ -97,7 +97,7 @@ public final class CharterPatchRequest {
     }
 
     /**
-     * @return A plain text description. Omit to leave unchanged.
+     * @return A plain text description, at most 1,024 characters. Omit to leave unchanged.
      */
     @JsonProperty("description")
     public Optional<String> getDescription() {
@@ -105,7 +105,7 @@ public final class CharterPatchRequest {
     }
 
     /**
-     * @return The instruction text. Omit to leave unchanged.
+     * @return The instruction text. Its length is limited; a longer manual is rejected with a 400 whose message gives the limit. Omit to leave unchanged.
      */
     @JsonProperty("manual")
     public Optional<String> getManual() {
@@ -140,7 +140,8 @@ public final class CharterPatchRequest {
     }
 
     /**
-     * @return The lifecycle status of this charter.
+     * @return The lifecycle status of this charter. A change to <code>ACTIVE</code> is rejected with a 400 once the
+     * agent has reached its limit of <code>ACTIVE</code> charters.
      */
     @JsonProperty("status")
     public Optional<CharterStatus> getStatus() {
@@ -310,7 +311,7 @@ public final class CharterPatchRequest {
         }
 
         /**
-         * <p>The display name of the charter.</p>
+         * <p>The display name of the charter. At most 64 characters.</p>
          */
         @JsonSetter(value = "name", nulls = Nulls.SKIP)
         public Builder name(Optional<String> name) {
@@ -324,7 +325,7 @@ public final class CharterPatchRequest {
         }
 
         /**
-         * <p>A plain text description. Omit to leave unchanged.</p>
+         * <p>A plain text description, at most 1,024 characters. Omit to leave unchanged.</p>
          */
         @JsonSetter(value = "description", nulls = Nulls.SKIP)
         public Builder description(Optional<String> description) {
@@ -338,7 +339,7 @@ public final class CharterPatchRequest {
         }
 
         /**
-         * <p>The instruction text. Omit to leave unchanged.</p>
+         * <p>The instruction text. Its length is limited; a longer manual is rejected with a 400 whose message gives the limit. Omit to leave unchanged.</p>
          */
         @JsonSetter(value = "manual", nulls = Nulls.SKIP)
         public Builder manual(Optional<String> manual) {
@@ -407,7 +408,8 @@ public final class CharterPatchRequest {
         }
 
         /**
-         * <p>The lifecycle status of this charter.</p>
+         * <p>The lifecycle status of this charter. A change to <code>ACTIVE</code> is rejected with a 400 once the
+         * agent has reached its limit of <code>ACTIVE</code> charters.</p>
          */
         @JsonSetter(value = "status", nulls = Nulls.SKIP)
         public Builder status(Optional<CharterStatus> status) {

@@ -53,7 +53,7 @@ public class OrganizationsWireTest {
     public void testCreate() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"organizationId\":{\"referenceId\":\"x\"},\"name\":\"name\",\"defaultLanguage\":\"defaultLanguage\"}"));
+            .setBody("{\"organizationId\":{\"referenceId\":\"x\"},\"createdAt\":\"2024-01-15T09:30:00Z\",\"updatedAt\":\"2024-01-15T09:30:00Z\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"name\":\"name\",\"defaultLanguage\":\"defaultLanguage\"}"));
         Organization response = client.organizations().create(
             "organizationReferenceId",
             CreateOrganizationRequest
@@ -103,6 +103,32 @@ public class OrganizationsWireTest {
             + "  \"organizationId\": {\n"
             + "    \"referenceId\": \"x\"\n"
             + "  },\n"
+            + "  \"createdAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "  \"updatedAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "  \"createdBy\": {\n"
+            + "    \"mavenUserId\": {\n"
+            + "      \"level\": \"AGENT\",\n"
+            + "      \"organizationId\": \"organizationId\",\n"
+            + "      \"agentId\": \"agentId\",\n"
+            + "      \"type\": \"AGENT\",\n"
+            + "      \"appId\": \"appId\",\n"
+            + "      \"referenceId\": \"x\"\n"
+            + "    },\n"
+            + "    \"name\": \"name\",\n"
+            + "    \"actingAppId\": \"actingAppId\"\n"
+            + "  },\n"
+            + "  \"updatedBy\": {\n"
+            + "    \"mavenUserId\": {\n"
+            + "      \"level\": \"AGENT\",\n"
+            + "      \"organizationId\": \"organizationId\",\n"
+            + "      \"agentId\": \"agentId\",\n"
+            + "      \"type\": \"AGENT\",\n"
+            + "      \"appId\": \"appId\",\n"
+            + "      \"referenceId\": \"x\"\n"
+            + "    },\n"
+            + "    \"name\": \"name\",\n"
+            + "    \"actingAppId\": \"actingAppId\"\n"
+            + "  },\n"
             + "  \"name\": \"name\",\n"
             + "  \"defaultLanguage\": \"defaultLanguage\"\n"
             + "}";
@@ -133,7 +159,7 @@ public class OrganizationsWireTest {
     public void testGet() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"organizationId\":{\"referenceId\":\"x\"},\"name\":\"name\",\"defaultLanguage\":\"defaultLanguage\"}"));
+            .setBody("{\"organizationId\":{\"referenceId\":\"x\"},\"createdAt\":\"2024-01-15T09:30:00Z\",\"updatedAt\":\"2024-01-15T09:30:00Z\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"name\":\"name\",\"defaultLanguage\":\"defaultLanguage\"}"));
         Organization response = client.organizations().get("organizationReferenceId");
         RecordedRequest request = server.takeRequest();
         Assertions.assertNotNull(request);
@@ -146,6 +172,32 @@ public class OrganizationsWireTest {
             + "{\n"
             + "  \"organizationId\": {\n"
             + "    \"referenceId\": \"x\"\n"
+            + "  },\n"
+            + "  \"createdAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "  \"updatedAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "  \"createdBy\": {\n"
+            + "    \"mavenUserId\": {\n"
+            + "      \"level\": \"AGENT\",\n"
+            + "      \"organizationId\": \"organizationId\",\n"
+            + "      \"agentId\": \"agentId\",\n"
+            + "      \"type\": \"AGENT\",\n"
+            + "      \"appId\": \"appId\",\n"
+            + "      \"referenceId\": \"x\"\n"
+            + "    },\n"
+            + "    \"name\": \"name\",\n"
+            + "    \"actingAppId\": \"actingAppId\"\n"
+            + "  },\n"
+            + "  \"updatedBy\": {\n"
+            + "    \"mavenUserId\": {\n"
+            + "      \"level\": \"AGENT\",\n"
+            + "      \"organizationId\": \"organizationId\",\n"
+            + "      \"agentId\": \"agentId\",\n"
+            + "      \"type\": \"AGENT\",\n"
+            + "      \"appId\": \"appId\",\n"
+            + "      \"referenceId\": \"x\"\n"
+            + "    },\n"
+            + "    \"name\": \"name\",\n"
+            + "    \"actingAppId\": \"actingAppId\"\n"
             + "  },\n"
             + "  \"name\": \"name\",\n"
             + "  \"defaultLanguage\": \"defaultLanguage\"\n"
@@ -177,7 +229,7 @@ public class OrganizationsWireTest {
     public void testPatch() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"organizationId\":{\"referenceId\":\"x\"},\"name\":\"name\",\"defaultLanguage\":\"defaultLanguage\"}"));
+            .setBody("{\"organizationId\":{\"referenceId\":\"x\"},\"createdAt\":\"2024-01-15T09:30:00Z\",\"updatedAt\":\"2024-01-15T09:30:00Z\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"name\":\"name\",\"defaultLanguage\":\"defaultLanguage\"}"));
         Organization response = client.organizations().patch(
             "organizationReferenceId",
             OrganizationPatchRequest
@@ -221,6 +273,32 @@ public class OrganizationsWireTest {
             + "{\n"
             + "  \"organizationId\": {\n"
             + "    \"referenceId\": \"x\"\n"
+            + "  },\n"
+            + "  \"createdAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "  \"updatedAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "  \"createdBy\": {\n"
+            + "    \"mavenUserId\": {\n"
+            + "      \"level\": \"AGENT\",\n"
+            + "      \"organizationId\": \"organizationId\",\n"
+            + "      \"agentId\": \"agentId\",\n"
+            + "      \"type\": \"AGENT\",\n"
+            + "      \"appId\": \"appId\",\n"
+            + "      \"referenceId\": \"x\"\n"
+            + "    },\n"
+            + "    \"name\": \"name\",\n"
+            + "    \"actingAppId\": \"actingAppId\"\n"
+            + "  },\n"
+            + "  \"updatedBy\": {\n"
+            + "    \"mavenUserId\": {\n"
+            + "      \"level\": \"AGENT\",\n"
+            + "      \"organizationId\": \"organizationId\",\n"
+            + "      \"agentId\": \"agentId\",\n"
+            + "      \"type\": \"AGENT\",\n"
+            + "      \"appId\": \"appId\",\n"
+            + "      \"referenceId\": \"x\"\n"
+            + "    },\n"
+            + "    \"name\": \"name\",\n"
+            + "    \"actingAppId\": \"actingAppId\"\n"
             + "  },\n"
             + "  \"name\": \"name\",\n"
             + "  \"defaultLanguage\": \"defaultLanguage\"\n"

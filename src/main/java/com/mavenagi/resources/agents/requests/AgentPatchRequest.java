@@ -16,6 +16,7 @@ import com.mavenagi.core.Nullable;
 import com.mavenagi.core.NullableNonemptyFilter;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.agents.types.AgentEnvironment;
+import com.mavenagi.resources.agents.types.AgentMigrationsPatch;
 import com.mavenagi.resources.commons.types.EntityIdWithoutAgent;
 import com.mavenagi.resources.commons.types.LlmPersona;
 import com.mavenagi.resources.commons.types.PiiCategory;
@@ -35,6 +36,8 @@ public final class AgentPatchRequest {
     private final Optional<String> defaultTimezone;
 
     private final Optional<Set<PiiCategory>> enabledPiiCategories;
+
+    private final Optional<AgentMigrationsPatch> migrations;
 
     private final Optional<String> systemFallbackMessage;
 
@@ -57,6 +60,7 @@ public final class AgentPatchRequest {
             Optional<AgentEnvironment> environment,
             Optional<String> defaultTimezone,
             Optional<Set<PiiCategory>> enabledPiiCategories,
+            Optional<AgentMigrationsPatch> migrations,
             Optional<String> systemFallbackMessage,
             Optional<LlmPersona> persona,
             Optional<String> additionalPromptText,
@@ -69,6 +73,7 @@ public final class AgentPatchRequest {
         this.environment = environment;
         this.defaultTimezone = defaultTimezone;
         this.enabledPiiCategories = enabledPiiCategories;
+        this.migrations = migrations;
         this.systemFallbackMessage = systemFallbackMessage;
         this.persona = persona;
         this.additionalPromptText = additionalPromptText;
@@ -104,7 +109,8 @@ public final class AgentPatchRequest {
     }
 
     /**
-     * @return The PII categories that are enabled for the agent.
+     * @return The PII categories that are enabled for the agent. The set replaces the agent's
+     * current categories: to add one, read the agent and send its current set plus the new one.
      */
     @JsonProperty("enabledPiiCategories")
     public Optional<Set<PiiCategory>> getEnabledPiiCategories() {
@@ -112,8 +118,16 @@ public final class AgentPatchRequest {
     }
 
     /**
+     * @return Changes to where the agent stands in Maven's platform migrations. See <code>Agent.migrations</code>.
+     */
+    @JsonProperty("migrations")
+    public Optional<AgentMigrationsPatch> getMigrations() {
+        return migrations;
+    }
+
+    /**
      * @return The system fallback message.
-     * <p>Rejected with reason <code>VARIANT_REQUIRED</code> while <code>SYSTEM_FALLBACK_MESSAGE</code> is in <code>getVersionedEntityTypes</code>; set it through <code>patchVersionedSettings</code>.</p>
+     * <p>Rejected with reason <code>VARIANT_REQUIRED</code> while <code>SYSTEM_FALLBACK_MESSAGE</code> is in the agent's <code>migrations.versionedEntityTypes</code>; set it in an agent variant through <code>patchVersionedSettings</code>.</p>
      */
     @JsonIgnore
     public Optional<String> getSystemFallbackMessage() {
@@ -170,7 +184,7 @@ public final class AgentPatchRequest {
     /**
      * @return Instructions to an LLM that writes the reply when the user's message is blocked for harmful content (hate, self-harm, sexual or violence). The LLM sees only these instructions and the blocked message, not the agent's charters, knowledge or earlier messages. To send fixed wording, say so in the instructions, for example <code>Always reply with exactly: &quot;…&quot;</code>.
      * <p>A message flagged as a prompt attack always gets the default reply, even when it was also flagged for harmful content. So does every blocked message while this is not set.</p>
-     * <p>Rejected with reason <code>VARIANT_REQUIRED</code> while <code>CONTENT_SAFETY_VIOLATION_RESPONSE_PROMPT_TEXT</code> is in <code>getVersionedEntityTypes</code>; set it through <code>patchVersionedSettings</code>.</p>
+     * <p>Rejected with reason <code>VARIANT_REQUIRED</code> while <code>CONTENT_SAFETY_VIOLATION_RESPONSE_PROMPT_TEXT</code> is in the agent's <code>migrations.versionedEntityTypes</code>; set it in an agent variant through <code>patchVersionedSettings</code>.</p>
      */
     @JsonIgnore
     public Optional<String> getContentSafetyViolationResponsePromptText() {
@@ -235,6 +249,7 @@ public final class AgentPatchRequest {
                 && environment.equals(other.environment)
                 && defaultTimezone.equals(other.defaultTimezone)
                 && enabledPiiCategories.equals(other.enabledPiiCategories)
+                && migrations.equals(other.migrations)
                 && systemFallbackMessage.equals(other.systemFallbackMessage)
                 && persona.equals(other.persona)
                 && additionalPromptText.equals(other.additionalPromptText)
@@ -251,6 +266,7 @@ public final class AgentPatchRequest {
                 this.environment,
                 this.defaultTimezone,
                 this.enabledPiiCategories,
+                this.migrations,
                 this.systemFallbackMessage,
                 this.persona,
                 this.additionalPromptText,
@@ -279,6 +295,8 @@ public final class AgentPatchRequest {
 
         private Optional<Set<PiiCategory>> enabledPiiCategories = Optional.empty();
 
+        private Optional<AgentMigrationsPatch> migrations = Optional.empty();
+
         private Optional<String> systemFallbackMessage = Optional.empty();
 
         private Optional<LlmPersona> persona = Optional.empty();
@@ -303,6 +321,7 @@ public final class AgentPatchRequest {
             environment(other.getEnvironment());
             defaultTimezone(other.getDefaultTimezone());
             enabledPiiCategories(other.getEnabledPiiCategories());
+            migrations(other.getMigrations());
             systemFallbackMessage(other.getSystemFallbackMessage());
             persona(other.getPersona());
             additionalPromptText(other.getAdditionalPromptText());
@@ -356,7 +375,8 @@ public final class AgentPatchRequest {
         }
 
         /**
-         * <p>The PII categories that are enabled for the agent.</p>
+         * <p>The PII categories that are enabled for the agent. The set replaces the agent's
+         * current categories: to add one, read the agent and send its current set plus the new one.</p>
          */
         @JsonSetter(value = "enabledPiiCategories", nulls = Nulls.SKIP)
         public Builder enabledPiiCategories(Optional<Set<PiiCategory>> enabledPiiCategories) {
@@ -370,8 +390,22 @@ public final class AgentPatchRequest {
         }
 
         /**
+         * <p>Changes to where the agent stands in Maven's platform migrations. See <code>Agent.migrations</code>.</p>
+         */
+        @JsonSetter(value = "migrations", nulls = Nulls.SKIP)
+        public Builder migrations(Optional<AgentMigrationsPatch> migrations) {
+            this.migrations = migrations;
+            return this;
+        }
+
+        public Builder migrations(AgentMigrationsPatch migrations) {
+            this.migrations = Optional.ofNullable(migrations);
+            return this;
+        }
+
+        /**
          * <p>The system fallback message.</p>
-         * <p>Rejected with reason <code>VARIANT_REQUIRED</code> while <code>SYSTEM_FALLBACK_MESSAGE</code> is in <code>getVersionedEntityTypes</code>; set it through <code>patchVersionedSettings</code>.</p>
+         * <p>Rejected with reason <code>VARIANT_REQUIRED</code> while <code>SYSTEM_FALLBACK_MESSAGE</code> is in the agent's <code>migrations.versionedEntityTypes</code>; set it in an agent variant through <code>patchVersionedSettings</code>.</p>
          */
         @JsonSetter(value = "systemFallbackMessage", nulls = Nulls.SKIP)
         public Builder systemFallbackMessage(Optional<String> systemFallbackMessage) {
@@ -490,7 +524,7 @@ public final class AgentPatchRequest {
         /**
          * <p>Instructions to an LLM that writes the reply when the user's message is blocked for harmful content (hate, self-harm, sexual or violence). The LLM sees only these instructions and the blocked message, not the agent's charters, knowledge or earlier messages. To send fixed wording, say so in the instructions, for example <code>Always reply with exactly: &quot;…&quot;</code>.</p>
          * <p>A message flagged as a prompt attack always gets the default reply, even when it was also flagged for harmful content. So does every blocked message while this is not set.</p>
-         * <p>Rejected with reason <code>VARIANT_REQUIRED</code> while <code>CONTENT_SAFETY_VIOLATION_RESPONSE_PROMPT_TEXT</code> is in <code>getVersionedEntityTypes</code>; set it through <code>patchVersionedSettings</code>.</p>
+         * <p>Rejected with reason <code>VARIANT_REQUIRED</code> while <code>CONTENT_SAFETY_VIOLATION_RESPONSE_PROMPT_TEXT</code> is in the agent's <code>migrations.versionedEntityTypes</code>; set it in an agent variant through <code>patchVersionedSettings</code>.</p>
          */
         @JsonSetter(value = "contentSafetyViolationResponsePromptText", nulls = Nulls.SKIP)
         public Builder contentSafetyViolationResponsePromptText(
@@ -539,6 +573,7 @@ public final class AgentPatchRequest {
                     environment,
                     defaultTimezone,
                     enabledPiiCategories,
+                    migrations,
                     systemFallbackMessage,
                     persona,
                     additionalPromptText,

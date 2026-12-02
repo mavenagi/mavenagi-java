@@ -46,6 +46,10 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
 
     private final CapabilityStatus status;
 
+    private final Optional<ChangeAuthor> createdBy;
+
+    private final Optional<ChangeAuthor> updatedBy;
+
     private final EntityId actionId;
 
     private final Optional<String> instructions;
@@ -72,6 +76,8 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
             CapabilityStatus status,
+            Optional<ChangeAuthor> createdBy,
+            Optional<ChangeAuthor> updatedBy,
             EntityId actionId,
             Optional<String> instructions,
             LlmInclusionStatus llmInclusionStatus,
@@ -90,6 +96,8 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.status = status;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.actionId = actionId;
         this.instructions = instructions;
         this.llmInclusionStatus = llmInclusionStatus;
@@ -204,6 +212,24 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
     }
 
     /**
+     * @return Who created the capability. For an intelligent field, who wrote the version this response reads. Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    @java.lang.Override
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
+     * @return Who last changed the capability, as <code>updatedAt</code> dates it. For an intelligent field, who last changed this version. Absent when no one was recorded.
+     */
+    @JsonProperty("updatedBy")
+    @java.lang.Override
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
+    }
+
+    /**
      * @return ID that uniquely identifies this action
      */
     @JsonProperty("actionId")
@@ -283,6 +309,8 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
                 && createdAt.equals(other.createdAt)
                 && updatedAt.equals(other.updatedAt)
                 && status.equals(other.status)
+                && createdBy.equals(other.createdBy)
+                && updatedBy.equals(other.updatedBy)
                 && actionId.equals(other.actionId)
                 && instructions.equals(other.instructions)
                 && llmInclusionStatus.equals(other.llmInclusionStatus)
@@ -305,6 +333,8 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
                 this.createdAt,
                 this.updatedAt,
                 this.status,
+                this.createdBy,
+                this.updatedBy,
                 this.actionId,
                 this.instructions,
                 this.llmInclusionStatus,
@@ -440,6 +470,20 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
         _FinalStage description(String description);
 
         /**
+         * <p>Who created the capability. For an intelligent field, who wrote the version this response reads. Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
+         * <p>Who last changed the capability, as <code>updatedAt</code> dates it. For an intelligent field, who last changed this version. Absent when no one was recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
+
+        /**
          * <p>The instructions given to the LLM when determining whether to execute the action.
          * This field defaults to the <code>description</code> field if not provided. Use the <code>patch</code> API to update.</p>
          */
@@ -496,6 +540,10 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
 
         private Optional<String> instructions = Optional.empty();
 
+        private Optional<ChangeAuthor> updatedBy = Optional.empty();
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
+
         private Optional<String> description = Optional.empty();
 
         private Optional<SideEffects> sideEffects = Optional.empty();
@@ -526,6 +574,8 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
             createdAt(other.getCreatedAt());
             updatedAt(other.getUpdatedAt());
             status(other.getStatus());
+            createdBy(other.getCreatedBy());
+            updatedBy(other.getUpdatedBy());
             actionId(other.getActionId());
             instructions(other.getInstructions());
             llmInclusionStatus(other.getLlmInclusionStatus());
@@ -712,6 +762,46 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
         }
 
         /**
+         * <p>Who last changed the capability, as <code>updatedAt</code> dates it. For an intelligent field, who last changed this version. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed the capability, as <code>updatedAt</code> dates it. For an intelligent field, who last changed this version. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>Who created the capability. For an intelligent field, who wrote the version this response reads. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who created the capability. For an intelligent field, who wrote the version this response reads. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
+            return this;
+        }
+
+        /**
          * <p>What the capability does. Shown to whoever manages the agent, and for the types the LLM
          * can choose between, used to decide when the capability applies.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
@@ -868,6 +958,8 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
                     createdAt,
                     updatedAt,
                     status,
+                    createdBy,
+                    updatedBy,
                     actionId,
                     instructions,
                     llmInclusionStatus,

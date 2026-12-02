@@ -63,6 +63,11 @@ public class AsyncRawChartersClient {
      * for leaf charters as we enforce mutual exclusion among the leafs and
      * pick only the highest ranked (lowest numerical value) leaf to include in
      * the round. userRank may have gaps.</p>
+     * <p>A charter saved as <code>ACTIVE</code> applies to the agent's conversations from its next reply. Create a new
+     * charter <code>INACTIVE</code> and activate it with <code>patch</code> once its manual, precondition and references are
+     * complete. An agent has a limit on how many charters can be <code>ACTIVE</code> at once. A change into <code>ACTIVE</code>
+     * past that limit is rejected with a 400 whose message gives the limit; charters that are already
+     * <code>ACTIVE</code> stay editable. <code>childrenExclusionPolicy</code> is not part of this request; set it with <code>patch</code>.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<CharterResponse>> createOrUpdate(CharterRequest request) {
@@ -82,6 +87,11 @@ public class AsyncRawChartersClient {
      * for leaf charters as we enforce mutual exclusion among the leafs and
      * pick only the highest ranked (lowest numerical value) leaf to include in
      * the round. userRank may have gaps.</p>
+     * <p>A charter saved as <code>ACTIVE</code> applies to the agent's conversations from its next reply. Create a new
+     * charter <code>INACTIVE</code> and activate it with <code>patch</code> once its manual, precondition and references are
+     * complete. An agent has a limit on how many charters can be <code>ACTIVE</code> at once. A change into <code>ACTIVE</code>
+     * past that limit is rejected with a 400 whose message gives the limit; charters that are already
+     * <code>ACTIVE</code> stay editable. <code>childrenExclusionPolicy</code> is not part of this request; set it with <code>patch</code>.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<CharterResponse>> createOrUpdate(
@@ -568,7 +578,8 @@ public class AsyncRawChartersClient {
      * Search for charters matching the provided filters. Supports filtering by
      * referenced action IDs and knowledge base IDs to find charters that make
      * specific context items available.
-     * <p>Returns both ACTIVE and INACTIVE charters (DELETED charters are excluded).</p>
+     * <p>Returns both ACTIVE and INACTIVE charters (DELETED charters are excluded). Each result is a
+     * summary without <code>description</code>, <code>manual</code>, <code>references</code> or <code>userRank</code>; read those with <code>get</code>.</p>
      * <p>Results are ordered by the <code>sort</code> field (defaults to CreatedAt). Use <code>sortDesc</code>
      * to control direction (defaults to descending). An empty filter list is
      * equivalent to omitting the field (no filter applied).</p>
@@ -585,7 +596,8 @@ public class AsyncRawChartersClient {
      * Search for charters matching the provided filters. Supports filtering by
      * referenced action IDs and knowledge base IDs to find charters that make
      * specific context items available.
-     * <p>Returns both ACTIVE and INACTIVE charters (DELETED charters are excluded).</p>
+     * <p>Returns both ACTIVE and INACTIVE charters (DELETED charters are excluded). Each result is a
+     * summary without <code>description</code>, <code>manual</code>, <code>references</code> or <code>userRank</code>; read those with <code>get</code>.</p>
      * <p>Results are ordered by the <code>sort</code> field (defaults to CreatedAt). Use <code>sortDesc</code>
      * to control direction (defaults to descending). An empty filter list is
      * equivalent to omitting the field (no filter applied).</p>
@@ -602,7 +614,8 @@ public class AsyncRawChartersClient {
      * Search for charters matching the provided filters. Supports filtering by
      * referenced action IDs and knowledge base IDs to find charters that make
      * specific context items available.
-     * <p>Returns both ACTIVE and INACTIVE charters (DELETED charters are excluded).</p>
+     * <p>Returns both ACTIVE and INACTIVE charters (DELETED charters are excluded). Each result is a
+     * summary without <code>description</code>, <code>manual</code>, <code>references</code> or <code>userRank</code>; read those with <code>get</code>.</p>
      * <p>Results are ordered by the <code>sort</code> field (defaults to CreatedAt). Use <code>sortDesc</code>
      * to control direction (defaults to descending). An empty filter list is
      * equivalent to omitting the field (no filter applied).</p>

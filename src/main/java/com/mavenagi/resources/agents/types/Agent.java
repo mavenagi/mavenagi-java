@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
+import com.mavenagi.resources.commons.types.ChangeAuthor;
 import com.mavenagi.resources.commons.types.EntityId;
 import com.mavenagi.resources.commons.types.EntityIdWithoutAgent;
 import com.mavenagi.resources.commons.types.PiiCategory;
@@ -33,11 +34,19 @@ public final class Agent {
 
     private final OffsetDateTime createdAt;
 
+    private final Optional<OffsetDateTime> updatedAt;
+
+    private final Optional<ChangeAuthor> createdBy;
+
+    private final Optional<ChangeAuthor> updatedBy;
+
     private final AgentEnvironment environment;
 
     private final String defaultTimezone;
 
     private final Set<PiiCategory> enabledPiiCategories;
+
+    private final AgentMigrations migrations;
 
     private final Optional<String> systemFallbackMessage;
 
@@ -51,9 +60,13 @@ public final class Agent {
             EntityId agentId,
             String name,
             OffsetDateTime createdAt,
+            Optional<OffsetDateTime> updatedAt,
+            Optional<ChangeAuthor> createdBy,
+            Optional<ChangeAuthor> updatedBy,
             AgentEnvironment environment,
             String defaultTimezone,
             Set<PiiCategory> enabledPiiCategories,
+            AgentMigrations migrations,
             Optional<String> systemFallbackMessage,
             AgentPrompting prompting,
             Optional<EntityIdWithoutAgent> categoryIntelligentFieldId,
@@ -61,9 +74,13 @@ public final class Agent {
         this.agentId = agentId;
         this.name = name;
         this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.environment = environment;
         this.defaultTimezone = defaultTimezone;
         this.enabledPiiCategories = enabledPiiCategories;
+        this.migrations = migrations;
         this.systemFallbackMessage = systemFallbackMessage;
         this.prompting = prompting;
         this.categoryIntelligentFieldId = categoryIntelligentFieldId;
@@ -92,6 +109,30 @@ public final class Agent {
     @JsonProperty("createdAt")
     public OffsetDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    /**
+     * @return When the agent was last changed, through <code>patch</code>, <code>updateCharterMode</code>, or a <code>patchVersionedSettings</code> write of a setting that isn't versioned on the agent. Staging or publishing a setting versioned on the agent (see <code>migrations.versionedEntityTypes</code>) doesn't move it, and neither does a change to the agent's charters, actions, knowledge, or other resources. Maven's own upkeep of the agent, such as recording its default app, does.
+     */
+    @JsonProperty("updatedAt")
+    public Optional<OffsetDateTime> getUpdatedAt() {
+        return updatedAt;
+    }
+
+    /**
+     * @return Who created the agent. Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
+     * @return Who last changed the agent, as <code>updatedAt</code> dates it. Absent when no one was recorded.
+     */
+    @JsonProperty("updatedBy")
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
     }
 
     /**
@@ -125,8 +166,16 @@ public final class Agent {
     }
 
     /**
+     * @return Where the agent stands in Maven's platform migrations, one field per migration.
+     */
+    @JsonProperty("migrations")
+    public AgentMigrations getMigrations() {
+        return migrations;
+    }
+
+    /**
      * @return Text shown to end users when the system encounters an error while generating a bot response message.
-     * <p>Omitted while <code>SYSTEM_FALLBACK_MESSAGE</code> is in <code>getVersionedEntityTypes</code>; read it through <code>getVersionedSettings</code>.</p>
+     * <p>Omitted while <code>SYSTEM_FALLBACK_MESSAGE</code> is in <code>migrations.versionedEntityTypes</code>; read it through <code>getVersionedSettings</code>, naming an agent variant.</p>
      */
     @JsonProperty("systemFallbackMessage")
     public Optional<String> getSystemFallbackMessage() {
@@ -166,9 +215,13 @@ public final class Agent {
         return agentId.equals(other.agentId)
                 && name.equals(other.name)
                 && createdAt.equals(other.createdAt)
+                && updatedAt.equals(other.updatedAt)
+                && createdBy.equals(other.createdBy)
+                && updatedBy.equals(other.updatedBy)
                 && environment.equals(other.environment)
                 && defaultTimezone.equals(other.defaultTimezone)
                 && enabledPiiCategories.equals(other.enabledPiiCategories)
+                && migrations.equals(other.migrations)
                 && systemFallbackMessage.equals(other.systemFallbackMessage)
                 && prompting.equals(other.prompting)
                 && categoryIntelligentFieldId.equals(other.categoryIntelligentFieldId);
@@ -180,9 +233,13 @@ public final class Agent {
                 this.agentId,
                 this.name,
                 this.createdAt,
+                this.updatedAt,
+                this.createdBy,
+                this.updatedBy,
                 this.environment,
                 this.defaultTimezone,
                 this.enabledPiiCategories,
+                this.migrations,
                 this.systemFallbackMessage,
                 this.prompting,
                 this.categoryIntelligentFieldId);
@@ -231,7 +288,14 @@ public final class Agent {
         /**
          * <p>The agent's default timezone. This is used when a timezone is not set on a conversation.</p>
          */
-        PromptingStage defaultTimezone(@NotNull String defaultTimezone);
+        MigrationsStage defaultTimezone(@NotNull String defaultTimezone);
+    }
+
+    public interface MigrationsStage {
+        /**
+         * <p>Where the agent stands in Maven's platform migrations, one field per migration.</p>
+         */
+        PromptingStage migrations(@NotNull AgentMigrations migrations);
     }
 
     public interface PromptingStage {
@@ -243,6 +307,27 @@ public final class Agent {
 
     public interface _FinalStage {
         Agent build();
+
+        /**
+         * <p>When the agent was last changed, through <code>patch</code>, <code>updateCharterMode</code>, or a <code>patchVersionedSettings</code> write of a setting that isn't versioned on the agent. Staging or publishing a setting versioned on the agent (see <code>migrations.versionedEntityTypes</code>) doesn't move it, and neither does a change to the agent's charters, actions, knowledge, or other resources. Maven's own upkeep of the agent, such as recording its default app, does.</p>
+         */
+        _FinalStage updatedAt(Optional<OffsetDateTime> updatedAt);
+
+        _FinalStage updatedAt(OffsetDateTime updatedAt);
+
+        /**
+         * <p>Who created the agent. Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
+         * <p>Who last changed the agent, as <code>updatedAt</code> dates it. Absent when no one was recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
 
         /**
          * <p>The PII categories that are enabled for the agent.
@@ -261,7 +346,7 @@ public final class Agent {
 
         /**
          * <p>Text shown to end users when the system encounters an error while generating a bot response message.</p>
-         * <p>Omitted while <code>SYSTEM_FALLBACK_MESSAGE</code> is in <code>getVersionedEntityTypes</code>; read it through <code>getVersionedSettings</code>.</p>
+         * <p>Omitted while <code>SYSTEM_FALLBACK_MESSAGE</code> is in <code>migrations.versionedEntityTypes</code>; read it through <code>getVersionedSettings</code>, naming an agent variant.</p>
          */
         _FinalStage systemFallbackMessage(Optional<String> systemFallbackMessage);
 
@@ -284,6 +369,7 @@ public final class Agent {
                     CreatedAtStage,
                     EnvironmentStage,
                     DefaultTimezoneStage,
+                    MigrationsStage,
                     PromptingStage,
                     _FinalStage {
         private EntityId agentId;
@@ -296,6 +382,8 @@ public final class Agent {
 
         private String defaultTimezone;
 
+        private AgentMigrations migrations;
+
         private AgentPrompting prompting;
 
         private Optional<EntityIdWithoutAgent> categoryIntelligentFieldId = Optional.empty();
@@ -303,6 +391,12 @@ public final class Agent {
         private Optional<String> systemFallbackMessage = Optional.empty();
 
         private Set<PiiCategory> enabledPiiCategories = new LinkedHashSet<>();
+
+        private Optional<ChangeAuthor> updatedBy = Optional.empty();
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
+
+        private Optional<OffsetDateTime> updatedAt = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -314,9 +408,13 @@ public final class Agent {
             agentId(other.getAgentId());
             name(other.getName());
             createdAt(other.getCreatedAt());
+            updatedAt(other.getUpdatedAt());
+            createdBy(other.getCreatedBy());
+            updatedBy(other.getUpdatedBy());
             environment(other.getEnvironment());
             defaultTimezone(other.getDefaultTimezone());
             enabledPiiCategories(other.getEnabledPiiCategories());
+            migrations(other.getMigrations());
             systemFallbackMessage(other.getSystemFallbackMessage());
             prompting(other.getPrompting());
             categoryIntelligentFieldId(other.getCategoryIntelligentFieldId());
@@ -378,8 +476,20 @@ public final class Agent {
          */
         @java.lang.Override
         @JsonSetter("defaultTimezone")
-        public PromptingStage defaultTimezone(@NotNull String defaultTimezone) {
+        public MigrationsStage defaultTimezone(@NotNull String defaultTimezone) {
             this.defaultTimezone = Objects.requireNonNull(defaultTimezone, "defaultTimezone must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Where the agent stands in Maven's platform migrations, one field per migration.</p>
+         * <p>Where the agent stands in Maven's platform migrations, one field per migration.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("migrations")
+        public PromptingStage migrations(@NotNull AgentMigrations migrations) {
+            this.migrations = Objects.requireNonNull(migrations, "migrations must not be null");
             return this;
         }
 
@@ -421,7 +531,7 @@ public final class Agent {
 
         /**
          * <p>Text shown to end users when the system encounters an error while generating a bot response message.</p>
-         * <p>Omitted while <code>SYSTEM_FALLBACK_MESSAGE</code> is in <code>getVersionedEntityTypes</code>; read it through <code>getVersionedSettings</code>.</p>
+         * <p>Omitted while <code>SYSTEM_FALLBACK_MESSAGE</code> is in <code>migrations.versionedEntityTypes</code>; read it through <code>getVersionedSettings</code>, naming an agent variant.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -432,7 +542,7 @@ public final class Agent {
 
         /**
          * <p>Text shown to end users when the system encounters an error while generating a bot response message.</p>
-         * <p>Omitted while <code>SYSTEM_FALLBACK_MESSAGE</code> is in <code>getVersionedEntityTypes</code>; read it through <code>getVersionedSettings</code>.</p>
+         * <p>Omitted while <code>SYSTEM_FALLBACK_MESSAGE</code> is in <code>migrations.versionedEntityTypes</code>; read it through <code>getVersionedSettings</code>, naming an agent variant.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "systemFallbackMessage", nulls = Nulls.SKIP)
@@ -494,15 +604,79 @@ public final class Agent {
             return this;
         }
 
+        /**
+         * <p>Who last changed the agent, as <code>updatedAt</code> dates it. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed the agent, as <code>updatedAt</code> dates it. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>Who created the agent. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who created the agent. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
+            return this;
+        }
+
+        /**
+         * <p>When the agent was last changed, through <code>patch</code>, <code>updateCharterMode</code>, or a <code>patchVersionedSettings</code> write of a setting that isn't versioned on the agent. Staging or publishing a setting versioned on the agent (see <code>migrations.versionedEntityTypes</code>) doesn't move it, and neither does a change to the agent's charters, actions, knowledge, or other resources. Maven's own upkeep of the agent, such as recording its default app, does.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedAt(OffsetDateTime updatedAt) {
+            this.updatedAt = Optional.ofNullable(updatedAt);
+            return this;
+        }
+
+        /**
+         * <p>When the agent was last changed, through <code>patch</code>, <code>updateCharterMode</code>, or a <code>patchVersionedSettings</code> write of a setting that isn't versioned on the agent. Staging or publishing a setting versioned on the agent (see <code>migrations.versionedEntityTypes</code>) doesn't move it, and neither does a change to the agent's charters, actions, knowledge, or other resources. Maven's own upkeep of the agent, such as recording its default app, does.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedAt", nulls = Nulls.SKIP)
+        public _FinalStage updatedAt(Optional<OffsetDateTime> updatedAt) {
+            this.updatedAt = updatedAt;
+            return this;
+        }
+
         @java.lang.Override
         public Agent build() {
             return new Agent(
                     agentId,
                     name,
                     createdAt,
+                    updatedAt,
+                    createdBy,
+                    updatedBy,
                     environment,
                     defaultTimezone,
                     enabledPiiCategories,
+                    migrations,
                     systemFallbackMessage,
                     prompting,
                     categoryIntelligentFieldId,

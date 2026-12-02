@@ -35,7 +35,9 @@ public final class IntelligentFieldPrecondition {
     }
 
     /**
-     * @return The ID of the intelligent field.
+     * @return The ID of the intelligent field. It must be an active field with entityType <code>CONVERSATION</code>.
+     * <code>appId</code> is the app that created the field (for example <code>agent-designer</code> for a field made in
+     * Agent Designer); a field that doesn't exist under that app is rejected with a 404.
      */
     @JsonProperty("fieldIdWithoutAgent")
     public EntityIdWithoutAgent getFieldIdWithoutAgent() {
@@ -81,7 +83,9 @@ public final class IntelligentFieldPrecondition {
 
     public interface FieldIdWithoutAgentStage {
         /**
-         * <p>The ID of the intelligent field.</p>
+         * <p>The ID of the intelligent field. It must be an active field with entityType <code>CONVERSATION</code>.
+         * <code>appId</code> is the app that created the field (for example <code>agent-designer</code> for a field made in
+         * Agent Designer); a field that doesn't exist under that app is rejected with a 404.</p>
          */
         FieldConditionStage fieldIdWithoutAgent(@NotNull EntityIdWithoutAgent fieldIdWithoutAgent);
 
@@ -118,8 +122,12 @@ public final class IntelligentFieldPrecondition {
         }
 
         /**
-         * <p>The ID of the intelligent field.</p>
-         * <p>The ID of the intelligent field.</p>
+         * <p>The ID of the intelligent field. It must be an active field with entityType <code>CONVERSATION</code>.
+         * <code>appId</code> is the app that created the field (for example <code>agent-designer</code> for a field made in
+         * Agent Designer); a field that doesn't exist under that app is rejected with a 404.</p>
+         * <p>The ID of the intelligent field. It must be an active field with entityType <code>CONVERSATION</code>.
+         * <code>appId</code> is the app that created the field (for example <code>agent-designer</code> for a field made in
+         * Agent Designer); a field that doesn't exist under that app is rejected with a 404.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

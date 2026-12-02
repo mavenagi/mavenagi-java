@@ -15,6 +15,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.Nullable;
 import com.mavenagi.core.NullableNonemptyFilter;
 import com.mavenagi.core.ObjectMappers;
+import com.mavenagi.resources.commons.types.ChangeAuthor;
 import com.mavenagi.resources.commons.types.CharterType;
 import com.mavenagi.resources.commons.types.EntityId;
 import com.mavenagi.resources.commons.types.PreconditionResponse;
@@ -46,6 +47,10 @@ public final class CharterSummary {
 
     private final OffsetDateTime updatedAt;
 
+    private final Optional<ChangeAuthor> createdBy;
+
+    private final Optional<ChangeAuthor> updatedBy;
+
     private final Map<String, Object> additionalProperties;
 
     private CharterSummary(
@@ -58,6 +63,8 @@ public final class CharterSummary {
             Optional<CharterChildrenExclusionPolicy> childrenExclusionPolicy,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
+            Optional<ChangeAuthor> createdBy,
+            Optional<ChangeAuthor> updatedBy,
             Map<String, Object> additionalProperties) {
         this.charterId = charterId;
         this.name = name;
@@ -68,6 +75,8 @@ public final class CharterSummary {
         this.childrenExclusionPolicy = childrenExclusionPolicy;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.additionalProperties = additionalProperties;
     }
 
@@ -135,7 +144,7 @@ public final class CharterSummary {
     }
 
     /**
-     * @return The date and time this charter was created.
+     * @return The date and time this version of the charter was created.
      */
     @JsonProperty("createdAt")
     public OffsetDateTime getCreatedAt() {
@@ -143,11 +152,34 @@ public final class CharterSummary {
     }
 
     /**
-     * @return The date and time this charter was last updated.
+     * @return The date and time this version of the charter was last updated.
      */
     @JsonProperty("updatedAt")
     public OffsetDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    /**
+     * @return Who created this version of the charter, as <code>createdAt</code> dates it. For the published
+     * charter, that is who first created it. For a version staged in an agent variant, it is
+     * who made the edit that staged it, including a re-stage caused by an edit to its parent
+     * or a sibling's rank. Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
+     * @return Who last changed this version of the charter, as <code>updatedAt</code> dates it. Each change made
+     * outside an agent variant updates the published charter in place, except that neither
+     * <code>updatedAt</code> nor this moves for a deletion or for a rank shift caused by a sibling's move.
+     * A version staged in a variant keeps the author it was staged with, so this is the same
+     * as <code>createdBy</code>. Absent when no one was recorded.
+     */
+    @JsonProperty("updatedBy")
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
     }
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
@@ -182,7 +214,9 @@ public final class CharterSummary {
                 && type.equals(other.type)
                 && childrenExclusionPolicy.equals(other.childrenExclusionPolicy)
                 && createdAt.equals(other.createdAt)
-                && updatedAt.equals(other.updatedAt);
+                && updatedAt.equals(other.updatedAt)
+                && createdBy.equals(other.createdBy)
+                && updatedBy.equals(other.updatedBy);
     }
 
     @java.lang.Override
@@ -196,7 +230,9 @@ public final class CharterSummary {
                 this.type,
                 this.childrenExclusionPolicy,
                 this.createdAt,
-                this.updatedAt);
+                this.updatedAt,
+                this.createdBy,
+                this.updatedBy);
     }
 
     @java.lang.Override
@@ -233,14 +269,14 @@ public final class CharterSummary {
 
     public interface CreatedAtStage {
         /**
-         * <p>The date and time this charter was created.</p>
+         * <p>The date and time this version of the charter was created.</p>
          */
         UpdatedAtStage createdAt(@NotNull OffsetDateTime createdAt);
     }
 
     public interface UpdatedAtStage {
         /**
-         * <p>The date and time this charter was last updated.</p>
+         * <p>The date and time this version of the charter was last updated.</p>
          */
         _FinalStage updatedAt(@NotNull OffsetDateTime updatedAt);
     }
@@ -280,6 +316,27 @@ public final class CharterSummary {
         _FinalStage childrenExclusionPolicy(Optional<CharterChildrenExclusionPolicy> childrenExclusionPolicy);
 
         _FinalStage childrenExclusionPolicy(CharterChildrenExclusionPolicy childrenExclusionPolicy);
+
+        /**
+         * <p>Who created this version of the charter, as <code>createdAt</code> dates it. For the published
+         * charter, that is who first created it. For a version staged in an agent variant, it is
+         * who made the edit that staged it, including a re-stage caused by an edit to its parent
+         * or a sibling's rank. Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
+         * <p>Who last changed this version of the charter, as <code>updatedAt</code> dates it. Each change made
+         * outside an agent variant updates the published charter in place, except that neither
+         * <code>updatedAt</code> nor this moves for a deletion or for a rank shift caused by a sibling's move.
+         * A version staged in a variant keeps the author it was staged with, so this is the same
+         * as <code>createdBy</code>. Absent when no one was recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -294,6 +351,10 @@ public final class CharterSummary {
         private OffsetDateTime createdAt;
 
         private OffsetDateTime updatedAt;
+
+        private Optional<ChangeAuthor> updatedBy = Optional.empty();
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
 
         private Optional<CharterChildrenExclusionPolicy> childrenExclusionPolicy = Optional.empty();
 
@@ -319,6 +380,8 @@ public final class CharterSummary {
             childrenExclusionPolicy(other.getChildrenExclusionPolicy());
             createdAt(other.getCreatedAt());
             updatedAt(other.getUpdatedAt());
+            createdBy(other.getCreatedBy());
+            updatedBy(other.getUpdatedBy());
             return this;
         }
 
@@ -359,8 +422,8 @@ public final class CharterSummary {
         }
 
         /**
-         * <p>The date and time this charter was created.</p>
-         * <p>The date and time this charter was created.</p>
+         * <p>The date and time this version of the charter was created.</p>
+         * <p>The date and time this version of the charter was created.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -371,14 +434,68 @@ public final class CharterSummary {
         }
 
         /**
-         * <p>The date and time this charter was last updated.</p>
-         * <p>The date and time this charter was last updated.</p>
+         * <p>The date and time this version of the charter was last updated.</p>
+         * <p>The date and time this version of the charter was last updated.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
         @JsonSetter("updatedAt")
         public _FinalStage updatedAt(@NotNull OffsetDateTime updatedAt) {
             this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Who last changed this version of the charter, as <code>updatedAt</code> dates it. Each change made
+         * outside an agent variant updates the published charter in place, except that neither
+         * <code>updatedAt</code> nor this moves for a deletion or for a rank shift caused by a sibling's move.
+         * A version staged in a variant keeps the author it was staged with, so this is the same
+         * as <code>createdBy</code>. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed this version of the charter, as <code>updatedAt</code> dates it. Each change made
+         * outside an agent variant updates the published charter in place, except that neither
+         * <code>updatedAt</code> nor this moves for a deletion or for a rank shift caused by a sibling's move.
+         * A version staged in a variant keeps the author it was staged with, so this is the same
+         * as <code>createdBy</code>. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>Who created this version of the charter, as <code>createdAt</code> dates it. For the published
+         * charter, that is who first created it. For a version staged in an agent variant, it is
+         * who made the edit that staged it, including a re-stage caused by an edit to its parent
+         * or a sibling's rank. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who created this version of the charter, as <code>createdAt</code> dates it. For the published
+         * charter, that is who first created it. For a version staged in an agent variant, it is
+         * who made the edit that staged it, including a re-stage caused by an edit to its parent
+         * or a sibling's rank. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
             return this;
         }
 
@@ -509,6 +626,8 @@ public final class CharterSummary {
                     childrenExclusionPolicy,
                     createdAt,
                     updatedAt,
+                    createdBy,
+                    updatedBy,
                     additionalProperties);
         }
     }

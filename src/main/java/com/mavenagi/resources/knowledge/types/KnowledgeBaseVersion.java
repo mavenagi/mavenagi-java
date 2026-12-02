@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
+import com.mavenagi.resources.commons.types.ChangeAuthor;
 import com.mavenagi.resources.commons.types.EntityId;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
@@ -37,6 +38,10 @@ public final class KnowledgeBaseVersion implements IKnowledgeBaseVersionRequest 
 
     private final OffsetDateTime updatedAt;
 
+    private final Optional<ChangeAuthor> createdBy;
+
+    private final Optional<ChangeAuthor> updatedBy;
+
     private final Optional<KnowledgeBaseIndexingProgressState> indexingState;
 
     private final Optional<KnowledgeBaseVersionProgress> progress;
@@ -53,6 +58,8 @@ public final class KnowledgeBaseVersion implements IKnowledgeBaseVersionRequest 
             Optional<String> errorMessage,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
+            Optional<ChangeAuthor> createdBy,
+            Optional<ChangeAuthor> updatedBy,
             Optional<KnowledgeBaseIndexingProgressState> indexingState,
             Optional<KnowledgeBaseVersionProgress> progress,
             Optional<KnowledgeBaseDocumentDeltas> documentDeltas,
@@ -64,6 +71,8 @@ public final class KnowledgeBaseVersion implements IKnowledgeBaseVersionRequest 
         this.errorMessage = errorMessage;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.indexingState = indexingState;
         this.progress = progress;
         this.documentDeltas = documentDeltas;
@@ -129,6 +138,22 @@ public final class KnowledgeBaseVersion implements IKnowledgeBaseVersionRequest 
     }
 
     /**
+     * @return Who started the knowledge base version. Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
+     * @return Who last changed the knowledge base version, as <code>updatedAt</code> dates it, including Maven's own changes such as marking it superseded by a newer version. Absent when no one was recorded.
+     */
+    @JsonProperty("updatedBy")
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
+    }
+
+    /**
      * @return The indexing status of the knowledge base version.
      */
     @JsonProperty("indexingState")
@@ -173,6 +198,8 @@ public final class KnowledgeBaseVersion implements IKnowledgeBaseVersionRequest 
                 && errorMessage.equals(other.errorMessage)
                 && createdAt.equals(other.createdAt)
                 && updatedAt.equals(other.updatedAt)
+                && createdBy.equals(other.createdBy)
+                && updatedBy.equals(other.updatedBy)
                 && indexingState.equals(other.indexingState)
                 && progress.equals(other.progress)
                 && documentDeltas.equals(other.documentDeltas);
@@ -188,6 +215,8 @@ public final class KnowledgeBaseVersion implements IKnowledgeBaseVersionRequest 
                 this.errorMessage,
                 this.createdAt,
                 this.updatedAt,
+                this.createdBy,
+                this.updatedBy,
                 this.indexingState,
                 this.progress,
                 this.documentDeltas);
@@ -257,6 +286,20 @@ public final class KnowledgeBaseVersion implements IKnowledgeBaseVersionRequest 
         _FinalStage errorMessage(String errorMessage);
 
         /**
+         * <p>Who started the knowledge base version. Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
+         * <p>Who last changed the knowledge base version, as <code>updatedAt</code> dates it, including Maven's own changes such as marking it superseded by a newer version. Absent when no one was recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
+
+        /**
          * <p>The indexing status of the knowledge base version.</p>
          */
         _FinalStage indexingState(Optional<KnowledgeBaseIndexingProgressState> indexingState);
@@ -299,6 +342,10 @@ public final class KnowledgeBaseVersion implements IKnowledgeBaseVersionRequest 
 
         private Optional<KnowledgeBaseIndexingProgressState> indexingState = Optional.empty();
 
+        private Optional<ChangeAuthor> updatedBy = Optional.empty();
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
+
         private Optional<String> errorMessage = Optional.empty();
 
         private Optional<KnowledgeBaseFunctionBindings> functionVersions = Optional.empty();
@@ -317,6 +364,8 @@ public final class KnowledgeBaseVersion implements IKnowledgeBaseVersionRequest 
             errorMessage(other.getErrorMessage());
             createdAt(other.getCreatedAt());
             updatedAt(other.getUpdatedAt());
+            createdBy(other.getCreatedBy());
+            updatedBy(other.getUpdatedBy());
             indexingState(other.getIndexingState());
             progress(other.getProgress());
             documentDeltas(other.getDocumentDeltas());
@@ -448,6 +497,46 @@ public final class KnowledgeBaseVersion implements IKnowledgeBaseVersionRequest 
         }
 
         /**
+         * <p>Who last changed the knowledge base version, as <code>updatedAt</code> dates it, including Maven's own changes such as marking it superseded by a newer version. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed the knowledge base version, as <code>updatedAt</code> dates it, including Maven's own changes such as marking it superseded by a newer version. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>Who started the knowledge base version. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who started the knowledge base version. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
+            return this;
+        }
+
+        /**
          * <p>A user-facing error message that provides more details about a version failure.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -497,6 +586,8 @@ public final class KnowledgeBaseVersion implements IKnowledgeBaseVersionRequest 
                     errorMessage,
                     createdAt,
                     updatedAt,
+                    createdBy,
+                    updatedBy,
                     indexingState,
                     progress,
                     documentDeltas,

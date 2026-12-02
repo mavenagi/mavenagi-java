@@ -54,6 +54,8 @@ public class AsyncConversationClient {
      * Initialize a new conversation.
      * Only required if the ask request wishes to supply conversation level data or when syncing to external systems.
      * <p>Conversations can not be modified using this API. If the conversation already exists then the existing conversation will be returned.</p>
+     * <p>The conversation belongs to the calling app. Whether it is a simulation is fixed here, when it is created: pass
+     * <code>simulationContext</code> to make it one.</p>
      * <p>After initialization,</p>
      * <ul>
      * <li>metadata can be changed using the <code>updateConversationMetadata</code> API.</li>
@@ -69,6 +71,8 @@ public class AsyncConversationClient {
      * Initialize a new conversation.
      * Only required if the ask request wishes to supply conversation level data or when syncing to external systems.
      * <p>Conversations can not be modified using this API. If the conversation already exists then the existing conversation will be returned.</p>
+     * <p>The conversation belongs to the calling app. Whether it is a simulation is fixed here, when it is created: pass
+     * <code>simulationContext</code> to make it one.</p>
      * <p>After initialization,</p>
      * <ul>
      * <li>metadata can be changed using the <code>updateConversationMetadata</code> API.</li>
@@ -205,6 +209,14 @@ public class AsyncConversationClient {
     /**
      * Get an answer from Maven for a given user question. If the user question or its answer already exists,
      * they will be reused and will not be updated. Messages do not allow modification once generated.
+     * <p>If no conversation with this ID exists for the calling app, <code>ask</code> creates one, and it is live, not a simulation:
+     * its actions run against real systems. To test without acting on real systems, call <code>initialize</code> first with a
+     * <code>simulationContext</code> whose <code>defaultActionBehavior</code> is a <code>fixedResponse</code>. The lookup uses the calling app only, so
+     * the ID of a conversation another app created starts a new conversation under the calling app rather than
+     * continuing that one.</p>
+     * <p>The response leaves out each message's <code>logic</code>. Its <code>summary</code> and <code>analysis</code> are calculated on a delay, so they
+     * may not reflect this answer yet (for example <code>summary.matchedCharterIds</code> or <code>analysis.intelligentFieldValues</code>);
+     * read them later with <code>get</code>.</p>
      * <p>A closed conversation (<code>open</code> set to false) takes no new questions and returns a 400.</p>
      * <p>Concurrency Behavior:</p>
      * <ul>
@@ -224,6 +236,14 @@ public class AsyncConversationClient {
     /**
      * Get an answer from Maven for a given user question. If the user question or its answer already exists,
      * they will be reused and will not be updated. Messages do not allow modification once generated.
+     * <p>If no conversation with this ID exists for the calling app, <code>ask</code> creates one, and it is live, not a simulation:
+     * its actions run against real systems. To test without acting on real systems, call <code>initialize</code> first with a
+     * <code>simulationContext</code> whose <code>defaultActionBehavior</code> is a <code>fixedResponse</code>. The lookup uses the calling app only, so
+     * the ID of a conversation another app created starts a new conversation under the calling app rather than
+     * continuing that one.</p>
+     * <p>The response leaves out each message's <code>logic</code>. Its <code>summary</code> and <code>analysis</code> are calculated on a delay, so they
+     * may not reflect this answer yet (for example <code>summary.matchedCharterIds</code> or <code>analysis.intelligentFieldValues</code>);
+     * read them later with <code>get</code>.</p>
      * <p>A closed conversation (<code>open</code> set to false) takes no new questions and returns a 400.</p>
      * <p>Concurrency Behavior:</p>
      * <ul>
@@ -245,6 +265,11 @@ public class AsyncConversationClient {
      * Get an answer from Maven for a given user question with a streaming response. The response will be sent as a stream of events.
      * The text portions of stream responses should be concatenated to form the full response text.
      * Action and metadata events should overwrite past data and do not need concatenation.
+     * <p>If no conversation with this ID exists for the calling app, <code>askStream</code> creates one, and it is live, not a
+     * simulation: its actions run against real systems. To test without acting on real systems, call <code>initialize</code>
+     * first with a <code>simulationContext</code> whose <code>defaultActionBehavior</code> is a <code>fixedResponse</code>. The lookup uses the calling
+     * app only, so the ID of a conversation another app created starts a new conversation under the calling app rather
+     * than continuing that one.</p>
      * <p>If the user question or its answer already exists, they will be reused and will not be updated.
      * Messages do not allow modification once generated.</p>
      * <p>A closed conversation (<code>open</code> set to false) takes no new questions and returns a 400.</p>
@@ -267,6 +292,11 @@ public class AsyncConversationClient {
      * Get an answer from Maven for a given user question with a streaming response. The response will be sent as a stream of events.
      * The text portions of stream responses should be concatenated to form the full response text.
      * Action and metadata events should overwrite past data and do not need concatenation.
+     * <p>If no conversation with this ID exists for the calling app, <code>askStream</code> creates one, and it is live, not a
+     * simulation: its actions run against real systems. To test without acting on real systems, call <code>initialize</code>
+     * first with a <code>simulationContext</code> whose <code>defaultActionBehavior</code> is a <code>fixedResponse</code>. The lookup uses the calling
+     * app only, so the ID of a conversation another app created starts a new conversation under the calling app rather
+     * than continuing that one.</p>
      * <p>If the user question or its answer already exists, they will be reused and will not be updated.
      * Messages do not allow modification once generated.</p>
      * <p>A closed conversation (<code>open</code> set to false) takes no new questions and returns a 400.</p>

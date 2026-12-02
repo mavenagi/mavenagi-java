@@ -51,15 +51,19 @@ public class AsyncRawIntelligentFieldsClient {
      * Create a new intelligent field, or replace it if one already exists with the same
      * <code>fieldId.referenceId</code>. Intelligent fields hold LLM-generated values computed for
      * entities such as conversations.
+     * <p>To list an agent's fields, or read one, use the capabilities <code>searchCapabilities</code> and
+     * <code>getCapability</code> endpoints with capability type <code>INTELLIGENT_FIELD</code>.</p>
      * <p>New fields are created with <code>status: INACTIVE</code> and are not evaluated until activated
      * with the patch endpoint. A new field created in a <code>variantId</code> starts <code>ACTIVE</code> instead,
      * since it is evaluated only once that variant is published and given traffic; it starts
      * <code>INACTIVE</code> while the agent is at its limit of active fields. <code>definition</code> is limited
      * to 5,000 characters.</p>
-     * <p>A replace that names a <code>variantId</code> must keep the field's <code>validationType</code> as that
-     * variant has it, or it is rejected with reason <code>INTELLIGENT_FIELD_TYPE_CHANGED</code>. To use
-     * a different type, create a new field. A field deleted in the variant may be recreated
-     * with any type.</p>
+     * <p>A replace must keep the field's <code>validationType</code>, or it is rejected with reason
+     * <code>INTELLIGENT_FIELD_TYPE_CHANGED</code>; one that names a <code>variantId</code> keeps the type as that
+     * variant has it. To use a different type, create a new field. A deleted field may be
+     * recreated with any type (for a variant write, one deleted in that variant), but the
+     * values it computed before the delete keep their old type and drop out of analytics for
+     * the new one. A replace may change the field's <code>name</code>.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<IntelligentFieldResponse>> createOrUpdate(
@@ -71,15 +75,19 @@ public class AsyncRawIntelligentFieldsClient {
      * Create a new intelligent field, or replace it if one already exists with the same
      * <code>fieldId.referenceId</code>. Intelligent fields hold LLM-generated values computed for
      * entities such as conversations.
+     * <p>To list an agent's fields, or read one, use the capabilities <code>searchCapabilities</code> and
+     * <code>getCapability</code> endpoints with capability type <code>INTELLIGENT_FIELD</code>.</p>
      * <p>New fields are created with <code>status: INACTIVE</code> and are not evaluated until activated
      * with the patch endpoint. A new field created in a <code>variantId</code> starts <code>ACTIVE</code> instead,
      * since it is evaluated only once that variant is published and given traffic; it starts
      * <code>INACTIVE</code> while the agent is at its limit of active fields. <code>definition</code> is limited
      * to 5,000 characters.</p>
-     * <p>A replace that names a <code>variantId</code> must keep the field's <code>validationType</code> as that
-     * variant has it, or it is rejected with reason <code>INTELLIGENT_FIELD_TYPE_CHANGED</code>. To use
-     * a different type, create a new field. A field deleted in the variant may be recreated
-     * with any type.</p>
+     * <p>A replace must keep the field's <code>validationType</code>, or it is rejected with reason
+     * <code>INTELLIGENT_FIELD_TYPE_CHANGED</code>; one that names a <code>variantId</code> keeps the type as that
+     * variant has it. To use a different type, create a new field. A deleted field may be
+     * recreated with any type (for a variant write, one deleted in that variant), but the
+     * values it computed before the delete keep their old type and drop out of analytics for
+     * the new one. A replace may change the field's <code>name</code>.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<IntelligentFieldResponse>> createOrUpdate(
@@ -557,6 +565,9 @@ public class AsyncRawIntelligentFieldsClient {
      * value was computed.
      * <p>Values only exist for fields that were ACTIVE when the entity was evaluated, so a
      * newly activated field returns nothing until evaluation has run.</p>
+     * <p>A field can be evaluated again as a conversation goes on, and every successful evaluation is
+     * returned here, not only the latest. A conversation's <code>analysis.intelligentFieldValues</code> shows only the latest
+     * value for each field; use <code>createdAfter</code> and <code>createdBefore</code> to see how it changed.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<IntelligentFieldValueSearchResponse>> searchValues() {
@@ -569,6 +580,9 @@ public class AsyncRawIntelligentFieldsClient {
      * value was computed.
      * <p>Values only exist for fields that were ACTIVE when the entity was evaluated, so a
      * newly activated field returns nothing until evaluation has run.</p>
+     * <p>A field can be evaluated again as a conversation goes on, and every successful evaluation is
+     * returned here, not only the latest. A conversation's <code>analysis.intelligentFieldValues</code> shows only the latest
+     * value for each field; use <code>createdAfter</code> and <code>createdBefore</code> to see how it changed.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<IntelligentFieldValueSearchResponse>> searchValues(
@@ -582,6 +596,9 @@ public class AsyncRawIntelligentFieldsClient {
      * value was computed.
      * <p>Values only exist for fields that were ACTIVE when the entity was evaluated, so a
      * newly activated field returns nothing until evaluation has run.</p>
+     * <p>A field can be evaluated again as a conversation goes on, and every successful evaluation is
+     * returned here, not only the latest. A conversation's <code>analysis.intelligentFieldValues</code> shows only the latest
+     * value for each field; use <code>createdAfter</code> and <code>createdBefore</code> to see how it changed.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<IntelligentFieldValueSearchResponse>> searchValues(

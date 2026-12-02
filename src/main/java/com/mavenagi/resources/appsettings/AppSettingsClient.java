@@ -28,6 +28,7 @@ public class AppSettingsClient {
 
     /**
      * Search for app settings which have the <code>$index</code> key set to the provided value.
+     * <p>Searches only the installations of the calling app, the app whose credentials make the request.</p>
      * <p>You can set the <code>$index</code> key using the Update app settings API.</p>
      * <p>&lt;Warning&gt;This API currently requires an organization ID and agent ID for any agent which is installed on the app. This requirement will be removed in a future update.&lt;/Warning&gt;</p>
      */
@@ -37,6 +38,7 @@ public class AppSettingsClient {
 
     /**
      * Search for app settings which have the <code>$index</code> key set to the provided value.
+     * <p>Searches only the installations of the calling app, the app whose credentials make the request.</p>
      * <p>You can set the <code>$index</code> key using the Update app settings API.</p>
      * <p>&lt;Warning&gt;This API currently requires an organization ID and agent ID for any agent which is installed on the app. This requirement will be removed in a future update.&lt;/Warning&gt;</p>
      */
@@ -45,21 +47,30 @@ public class AppSettingsClient {
     }
 
     /**
-     * Get app settings set during installation
+     * Get the settings of the calling app's installation on the agent. The calling app is the app
+     * whose credentials make the request, so this cannot read another app's settings. Returns 404
+     * when the calling app is not installed on the agent. To read another app's settings, use the
+     * app directory <code>get</code> endpoint with that app's ID.
      */
     public Map<String, Object> get() {
         return this.rawClient.get().body();
     }
 
     /**
-     * Get app settings set during installation
+     * Get the settings of the calling app's installation on the agent. The calling app is the app
+     * whose credentials make the request, so this cannot read another app's settings. Returns 404
+     * when the calling app is not installed on the agent. To read another app's settings, use the
+     * app directory <code>get</code> endpoint with that app's ID.
      */
     public Map<String, Object> get(RequestOptions requestOptions) {
         return this.rawClient.get(requestOptions).body();
     }
 
     /**
-     * Update app settings. Performs a merge of the provided settings with the existing app settings.
+     * Update the settings of the calling app's installation on the agent. The calling app is the
+     * app whose credentials make the request, so this cannot change another app's settings. To
+     * change another app's settings, use the app directory <code>install</code> endpoint with that app's ID.
+     * <p>Performs a merge of the provided settings with the existing app settings.</p>
      * <ul>
      * <li>If a new key is provided, it will be added to the app settings.</li>
      * <li>If an existing key is provided, it will be updated.</li>
@@ -73,7 +84,10 @@ public class AppSettingsClient {
     }
 
     /**
-     * Update app settings. Performs a merge of the provided settings with the existing app settings.
+     * Update the settings of the calling app's installation on the agent. The calling app is the
+     * app whose credentials make the request, so this cannot change another app's settings. To
+     * change another app's settings, use the app directory <code>install</code> endpoint with that app's ID.
+     * <p>Performs a merge of the provided settings with the existing app settings.</p>
      * <ul>
      * <li>If a new key is provided, it will be added to the app settings.</li>
      * <li>If an existing key is provided, it will be updated.</li>

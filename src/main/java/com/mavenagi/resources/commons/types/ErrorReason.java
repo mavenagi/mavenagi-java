@@ -7,8 +7,8 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class ErrorReason {
-    public static final ErrorReason INTELLIGENT_FIELD_TYPE_CHANGED =
-            new ErrorReason(Value.INTELLIGENT_FIELD_TYPE_CHANGED, "INTELLIGENT_FIELD_TYPE_CHANGED");
+    public static final ErrorReason WORKING_SET_HAS_UNVERSIONED_EDITS =
+            new ErrorReason(Value.WORKING_SET_HAS_UNVERSIONED_EDITS, "WORKING_SET_HAS_UNVERSIONED_EDITS");
 
     public static final ErrorReason VARIANT_HAS_STAGED_EDITS =
             new ErrorReason(Value.VARIANT_HAS_STAGED_EDITS, "VARIANT_HAS_STAGED_EDITS");
@@ -17,13 +17,13 @@ public final class ErrorReason {
 
     public static final ErrorReason VARIANT_REQUIRED = new ErrorReason(Value.VARIANT_REQUIRED, "VARIANT_REQUIRED");
 
-    public static final ErrorReason WORKING_SET_HAS_UNVERSIONED_EDITS =
-            new ErrorReason(Value.WORKING_SET_HAS_UNVERSIONED_EDITS, "WORKING_SET_HAS_UNVERSIONED_EDITS");
-
     public static final ErrorReason STALE_TRAFFIC_REVISION =
             new ErrorReason(Value.STALE_TRAFFIC_REVISION, "STALE_TRAFFIC_REVISION");
 
     public static final ErrorReason STALE_WORKING_SET = new ErrorReason(Value.STALE_WORKING_SET, "STALE_WORKING_SET");
+
+    public static final ErrorReason INTELLIGENT_FIELD_TYPE_CHANGED =
+            new ErrorReason(Value.INTELLIGENT_FIELD_TYPE_CHANGED, "INTELLIGENT_FIELD_TYPE_CHANGED");
 
     public static final ErrorReason NOTHING_TO_COMMIT = new ErrorReason(Value.NOTHING_TO_COMMIT, "NOTHING_TO_COMMIT");
 
@@ -70,20 +70,20 @@ public final class ErrorReason {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
-            case INTELLIGENT_FIELD_TYPE_CHANGED:
-                return visitor.visitIntelligentFieldTypeChanged();
+            case WORKING_SET_HAS_UNVERSIONED_EDITS:
+                return visitor.visitWorkingSetHasUnversionedEdits();
             case VARIANT_HAS_STAGED_EDITS:
                 return visitor.visitVariantHasStagedEdits();
             case VARIANT_LIVE:
                 return visitor.visitVariantLive();
             case VARIANT_REQUIRED:
                 return visitor.visitVariantRequired();
-            case WORKING_SET_HAS_UNVERSIONED_EDITS:
-                return visitor.visitWorkingSetHasUnversionedEdits();
             case STALE_TRAFFIC_REVISION:
                 return visitor.visitStaleTrafficRevision();
             case STALE_WORKING_SET:
                 return visitor.visitStaleWorkingSet();
+            case INTELLIGENT_FIELD_TYPE_CHANGED:
+                return visitor.visitIntelligentFieldTypeChanged();
             case NOTHING_TO_COMMIT:
                 return visitor.visitNothingToCommit();
             case VARIANT_ALREADY_EXISTS:
@@ -103,20 +103,20 @@ public final class ErrorReason {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static ErrorReason valueOf(String value) {
         switch (value) {
-            case "INTELLIGENT_FIELD_TYPE_CHANGED":
-                return INTELLIGENT_FIELD_TYPE_CHANGED;
+            case "WORKING_SET_HAS_UNVERSIONED_EDITS":
+                return WORKING_SET_HAS_UNVERSIONED_EDITS;
             case "VARIANT_HAS_STAGED_EDITS":
                 return VARIANT_HAS_STAGED_EDITS;
             case "VARIANT_LIVE":
                 return VARIANT_LIVE;
             case "VARIANT_REQUIRED":
                 return VARIANT_REQUIRED;
-            case "WORKING_SET_HAS_UNVERSIONED_EDITS":
-                return WORKING_SET_HAS_UNVERSIONED_EDITS;
             case "STALE_TRAFFIC_REVISION":
                 return STALE_TRAFFIC_REVISION;
             case "STALE_WORKING_SET":
                 return STALE_WORKING_SET;
+            case "INTELLIGENT_FIELD_TYPE_CHANGED":
+                return INTELLIGENT_FIELD_TYPE_CHANGED;
             case "NOTHING_TO_COMMIT":
                 return NOTHING_TO_COMMIT;
             case "VARIANT_ALREADY_EXISTS":

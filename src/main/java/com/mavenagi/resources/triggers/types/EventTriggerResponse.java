@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.commons.types.CapabilityStatus;
+import com.mavenagi.resources.commons.types.ChangeAuthor;
 import com.mavenagi.resources.commons.types.EntityId;
 import com.mavenagi.resources.commons.types.EventCondition;
 import com.mavenagi.resources.commons.types.EventTriggerType;
@@ -31,6 +32,12 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
 
     private final Optional<EventCondition> condition;
 
+    private final Optional<TriggerSchedule> schedule;
+
+    private final Optional<TriggerWait> wait;
+
+    private final Optional<TriggerRateLimit> rateLimit;
+
     private final String name;
 
     private final Optional<String> description;
@@ -41,32 +48,54 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
 
     private final CapabilityStatus status;
 
+    private final Optional<ChangeAuthor> createdBy;
+
+    private final Optional<ChangeAuthor> updatedBy;
+
     private final EntityId triggerId;
 
     private final boolean enabled;
+
+    private final Optional<OffsetDateTime> nextFireAt;
+
+    private final Optional<Boolean> timingActive;
 
     private final Map<String, Object> additionalProperties;
 
     private EventTriggerResponse(
             EventTriggerType type,
             Optional<EventCondition> condition,
+            Optional<TriggerSchedule> schedule,
+            Optional<TriggerWait> wait,
+            Optional<TriggerRateLimit> rateLimit,
             String name,
             Optional<String> description,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
             CapabilityStatus status,
+            Optional<ChangeAuthor> createdBy,
+            Optional<ChangeAuthor> updatedBy,
             EntityId triggerId,
             boolean enabled,
+            Optional<OffsetDateTime> nextFireAt,
+            Optional<Boolean> timingActive,
             Map<String, Object> additionalProperties) {
         this.type = type;
         this.condition = condition;
+        this.schedule = schedule;
+        this.wait = wait;
+        this.rateLimit = rateLimit;
         this.name = name;
         this.description = description;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.status = status;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.triggerId = triggerId;
         this.enabled = enabled;
+        this.nextFireAt = nextFireAt;
+        this.timingActive = timingActive;
         this.additionalProperties = additionalProperties;
     }
 
@@ -94,6 +123,40 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
     @java.lang.Override
     public Optional<EventCondition> getCondition() {
         return condition;
+    }
+
+    /**
+     * @return Fires the trigger on a timer instead of on events. A scheduled trigger rejects
+     * <code>condition</code> and <code>wait</code>, since the schedule decides when it fires. Each fire saves a
+     * <code>TRIGGER_SCHEDULE_FIRED</code> system event referencing this trigger, and the trigger receives
+     * that event.
+     * <p>Only allowed on <code>EVENT_CREATED</code>.</p>
+     */
+    @JsonProperty("schedule")
+    @java.lang.Override
+    public Optional<TriggerSchedule> getSchedule() {
+        return schedule;
+    }
+
+    /**
+     * @return Fires the trigger some time after a matching event instead of immediately. Only allowed
+     * on <code>EVENT_CREATED</code>, and a scheduled trigger rejects it.
+     */
+    @JsonProperty("wait")
+    @java.lang.Override
+    public Optional<TriggerWait> getWait() {
+        return wait;
+    }
+
+    /**
+     * @return Caps how often the trigger is delivered. Deliveries over the limit are dropped, not
+     * queued or delayed, and each one is recorded as a <code>SUPPRESSED</code> trigger execution.
+     * <p>Only allowed on <code>EVENT_CREATED</code>.</p>
+     */
+    @JsonProperty("rateLimit")
+    @java.lang.Override
+    public Optional<TriggerRateLimit> getRateLimit() {
+        return rateLimit;
     }
 
     /**
@@ -144,6 +207,24 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
     }
 
     /**
+     * @return Who created the capability. For an intelligent field, who wrote the version this response reads. Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    @java.lang.Override
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
+     * @return Who last changed the capability, as <code>updatedAt</code> dates it. For an intelligent field, who last changed this version. Absent when no one was recorded.
+     */
+    @JsonProperty("updatedBy")
+    @java.lang.Override
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
+    }
+
+    /**
      * @return ID that uniquely identifies this event trigger
      */
     @JsonProperty("triggerId")
@@ -160,6 +241,26 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
         return enabled;
     }
 
+    /**
+     * @return When a scheduled trigger is next due, approximately. Absent for event triggers, for a
+     * disabled or uninstalled trigger, and for a schedule that has ended (past <code>endAt</code>, or
+     * after <code>maxFires</code> fires).
+     */
+    @JsonProperty("nextFireAt")
+    public Optional<OffsetDateTime> getNextFireAt() {
+        return nextFireAt;
+    }
+
+    /**
+     * @return Whether this trigger's <code>schedule</code>, <code>wait</code> or <code>rateLimit</code> is in effect. Absent when the
+     * trigger has none of them. False means timing is off for the agent, so the trigger is not
+     * delivered at all until timing is turned on or its timing fields are cleared.
+     */
+    @JsonProperty("timingActive")
+    public Optional<Boolean> getTimingActive() {
+        return timingActive;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -174,13 +275,20 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
     private boolean equalTo(EventTriggerResponse other) {
         return type.equals(other.type)
                 && condition.equals(other.condition)
+                && schedule.equals(other.schedule)
+                && wait.equals(other.wait)
+                && rateLimit.equals(other.rateLimit)
                 && name.equals(other.name)
                 && description.equals(other.description)
                 && createdAt.equals(other.createdAt)
                 && updatedAt.equals(other.updatedAt)
                 && status.equals(other.status)
+                && createdBy.equals(other.createdBy)
+                && updatedBy.equals(other.updatedBy)
                 && triggerId.equals(other.triggerId)
-                && enabled == other.enabled;
+                && enabled == other.enabled
+                && nextFireAt.equals(other.nextFireAt)
+                && timingActive.equals(other.timingActive);
     }
 
     @java.lang.Override
@@ -188,13 +296,20 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
         return Objects.hash(
                 this.type,
                 this.condition,
+                this.schedule,
+                this.wait,
+                this.rateLimit,
                 this.name,
                 this.description,
                 this.createdAt,
                 this.updatedAt,
                 this.status,
+                this.createdBy,
+                this.updatedBy,
                 this.triggerId,
-                this.enabled);
+                this.enabled,
+                this.nextFireAt,
+                this.timingActive);
     }
 
     @java.lang.Override
@@ -278,12 +393,72 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
         _FinalStage condition(EventCondition condition);
 
         /**
+         * <p>Fires the trigger on a timer instead of on events. A scheduled trigger rejects
+         * <code>condition</code> and <code>wait</code>, since the schedule decides when it fires. Each fire saves a
+         * <code>TRIGGER_SCHEDULE_FIRED</code> system event referencing this trigger, and the trigger receives
+         * that event.</p>
+         * <p>Only allowed on <code>EVENT_CREATED</code>.</p>
+         */
+        _FinalStage schedule(Optional<TriggerSchedule> schedule);
+
+        _FinalStage schedule(TriggerSchedule schedule);
+
+        /**
+         * <p>Fires the trigger some time after a matching event instead of immediately. Only allowed
+         * on <code>EVENT_CREATED</code>, and a scheduled trigger rejects it.</p>
+         */
+        _FinalStage wait(Optional<TriggerWait> wait);
+
+        _FinalStage wait(TriggerWait wait);
+
+        /**
+         * <p>Caps how often the trigger is delivered. Deliveries over the limit are dropped, not
+         * queued or delayed, and each one is recorded as a <code>SUPPRESSED</code> trigger execution.</p>
+         * <p>Only allowed on <code>EVENT_CREATED</code>.</p>
+         */
+        _FinalStage rateLimit(Optional<TriggerRateLimit> rateLimit);
+
+        _FinalStage rateLimit(TriggerRateLimit rateLimit);
+
+        /**
          * <p>What the capability does. Shown to whoever manages the agent, and for the types the LLM
          * can choose between, used to decide when the capability applies.</p>
          */
         _FinalStage description(Optional<String> description);
 
         _FinalStage description(String description);
+
+        /**
+         * <p>Who created the capability. For an intelligent field, who wrote the version this response reads. Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
+         * <p>Who last changed the capability, as <code>updatedAt</code> dates it. For an intelligent field, who last changed this version. Absent when no one was recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
+
+        /**
+         * <p>When a scheduled trigger is next due, approximately. Absent for event triggers, for a
+         * disabled or uninstalled trigger, and for a schedule that has ended (past <code>endAt</code>, or
+         * after <code>maxFires</code> fires).</p>
+         */
+        _FinalStage nextFireAt(Optional<OffsetDateTime> nextFireAt);
+
+        _FinalStage nextFireAt(OffsetDateTime nextFireAt);
+
+        /**
+         * <p>Whether this trigger's <code>schedule</code>, <code>wait</code> or <code>rateLimit</code> is in effect. Absent when the
+         * trigger has none of them. False means timing is off for the agent, so the trigger is not
+         * delivered at all until timing is turned on or its timing fields are cleared.</p>
+         */
+        _FinalStage timingActive(Optional<Boolean> timingActive);
+
+        _FinalStage timingActive(Boolean timingActive);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -310,7 +485,21 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
 
         private boolean enabled;
 
+        private Optional<Boolean> timingActive = Optional.empty();
+
+        private Optional<OffsetDateTime> nextFireAt = Optional.empty();
+
+        private Optional<ChangeAuthor> updatedBy = Optional.empty();
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
+
         private Optional<String> description = Optional.empty();
+
+        private Optional<TriggerRateLimit> rateLimit = Optional.empty();
+
+        private Optional<TriggerWait> wait = Optional.empty();
+
+        private Optional<TriggerSchedule> schedule = Optional.empty();
 
         private Optional<EventCondition> condition = Optional.empty();
 
@@ -323,13 +512,20 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
         public Builder from(EventTriggerResponse other) {
             type(other.getType());
             condition(other.getCondition());
+            schedule(other.getSchedule());
+            wait(other.getWait());
+            rateLimit(other.getRateLimit());
             name(other.getName());
             description(other.getDescription());
             createdAt(other.getCreatedAt());
             updatedAt(other.getUpdatedAt());
             status(other.getStatus());
+            createdBy(other.getCreatedBy());
+            updatedBy(other.getUpdatedBy());
             triggerId(other.getTriggerId());
             enabled(other.getEnabled());
+            nextFireAt(other.getNextFireAt());
+            timingActive(other.getTimingActive());
             return this;
         }
 
@@ -430,6 +626,94 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
         }
 
         /**
+         * <p>Whether this trigger's <code>schedule</code>, <code>wait</code> or <code>rateLimit</code> is in effect. Absent when the
+         * trigger has none of them. False means timing is off for the agent, so the trigger is not
+         * delivered at all until timing is turned on or its timing fields are cleared.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage timingActive(Boolean timingActive) {
+            this.timingActive = Optional.ofNullable(timingActive);
+            return this;
+        }
+
+        /**
+         * <p>Whether this trigger's <code>schedule</code>, <code>wait</code> or <code>rateLimit</code> is in effect. Absent when the
+         * trigger has none of them. False means timing is off for the agent, so the trigger is not
+         * delivered at all until timing is turned on or its timing fields are cleared.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "timingActive", nulls = Nulls.SKIP)
+        public _FinalStage timingActive(Optional<Boolean> timingActive) {
+            this.timingActive = timingActive;
+            return this;
+        }
+
+        /**
+         * <p>When a scheduled trigger is next due, approximately. Absent for event triggers, for a
+         * disabled or uninstalled trigger, and for a schedule that has ended (past <code>endAt</code>, or
+         * after <code>maxFires</code> fires).</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage nextFireAt(OffsetDateTime nextFireAt) {
+            this.nextFireAt = Optional.ofNullable(nextFireAt);
+            return this;
+        }
+
+        /**
+         * <p>When a scheduled trigger is next due, approximately. Absent for event triggers, for a
+         * disabled or uninstalled trigger, and for a schedule that has ended (past <code>endAt</code>, or
+         * after <code>maxFires</code> fires).</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "nextFireAt", nulls = Nulls.SKIP)
+        public _FinalStage nextFireAt(Optional<OffsetDateTime> nextFireAt) {
+            this.nextFireAt = nextFireAt;
+            return this;
+        }
+
+        /**
+         * <p>Who last changed the capability, as <code>updatedAt</code> dates it. For an intelligent field, who last changed this version. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed the capability, as <code>updatedAt</code> dates it. For an intelligent field, who last changed this version. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>Who created the capability. For an intelligent field, who wrote the version this response reads. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who created the capability. For an intelligent field, who wrote the version this response reads. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
+            return this;
+        }
+
+        /**
          * <p>What the capability does. Shown to whoever manages the agent, and for the types the LLM
          * can choose between, used to decide when the capability applies.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
@@ -448,6 +732,80 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
         @JsonSetter(value = "description", nulls = Nulls.SKIP)
         public _FinalStage description(Optional<String> description) {
             this.description = description;
+            return this;
+        }
+
+        /**
+         * <p>Caps how often the trigger is delivered. Deliveries over the limit are dropped, not
+         * queued or delayed, and each one is recorded as a <code>SUPPRESSED</code> trigger execution.</p>
+         * <p>Only allowed on <code>EVENT_CREATED</code>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage rateLimit(TriggerRateLimit rateLimit) {
+            this.rateLimit = Optional.ofNullable(rateLimit);
+            return this;
+        }
+
+        /**
+         * <p>Caps how often the trigger is delivered. Deliveries over the limit are dropped, not
+         * queued or delayed, and each one is recorded as a <code>SUPPRESSED</code> trigger execution.</p>
+         * <p>Only allowed on <code>EVENT_CREATED</code>.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "rateLimit", nulls = Nulls.SKIP)
+        public _FinalStage rateLimit(Optional<TriggerRateLimit> rateLimit) {
+            this.rateLimit = rateLimit;
+            return this;
+        }
+
+        /**
+         * <p>Fires the trigger some time after a matching event instead of immediately. Only allowed
+         * on <code>EVENT_CREATED</code>, and a scheduled trigger rejects it.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage wait(TriggerWait wait) {
+            this.wait = Optional.ofNullable(wait);
+            return this;
+        }
+
+        /**
+         * <p>Fires the trigger some time after a matching event instead of immediately. Only allowed
+         * on <code>EVENT_CREATED</code>, and a scheduled trigger rejects it.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "wait", nulls = Nulls.SKIP)
+        public _FinalStage wait(Optional<TriggerWait> wait) {
+            this.wait = wait;
+            return this;
+        }
+
+        /**
+         * <p>Fires the trigger on a timer instead of on events. A scheduled trigger rejects
+         * <code>condition</code> and <code>wait</code>, since the schedule decides when it fires. Each fire saves a
+         * <code>TRIGGER_SCHEDULE_FIRED</code> system event referencing this trigger, and the trigger receives
+         * that event.</p>
+         * <p>Only allowed on <code>EVENT_CREATED</code>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage schedule(TriggerSchedule schedule) {
+            this.schedule = Optional.ofNullable(schedule);
+            return this;
+        }
+
+        /**
+         * <p>Fires the trigger on a timer instead of on events. A scheduled trigger rejects
+         * <code>condition</code> and <code>wait</code>, since the schedule decides when it fires. Each fire saves a
+         * <code>TRIGGER_SCHEDULE_FIRED</code> system event referencing this trigger, and the trigger receives
+         * that event.</p>
+         * <p>Only allowed on <code>EVENT_CREATED</code>.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "schedule", nulls = Nulls.SKIP)
+        public _FinalStage schedule(Optional<TriggerSchedule> schedule) {
+            this.schedule = schedule;
             return this;
         }
 
@@ -484,13 +842,20 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
             return new EventTriggerResponse(
                     type,
                     condition,
+                    schedule,
+                    wait,
+                    rateLimit,
                     name,
                     description,
                     createdAt,
                     updatedAt,
                     status,
+                    createdBy,
+                    updatedBy,
                     triggerId,
                     enabled,
+                    nextFireAt,
+                    timingActive,
                     additionalProperties);
         }
     }

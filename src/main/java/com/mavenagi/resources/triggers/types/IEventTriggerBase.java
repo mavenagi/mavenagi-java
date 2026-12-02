@@ -11,4 +11,10 @@ public interface IEventTriggerBase {
     EventTriggerType getType();
 
     Optional<EventCondition> getCondition();
+
+    Optional<TriggerSchedule> getSchedule();
+
+    Optional<TriggerWait> getWait();
+
+    Optional<TriggerRateLimit> getRateLimit();
 }

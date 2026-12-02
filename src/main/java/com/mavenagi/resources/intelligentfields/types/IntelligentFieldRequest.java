@@ -65,7 +65,7 @@ public final class IntelligentFieldRequest implements IIntelligentFieldBase, IIn
     }
 
     /**
-     * @return Target entity type for evaluation. CONVERSATION is supported, and AGENT_USER is supported for agents with user-level intelligent fields enabled. The backend will return an error for other types. Shown in Agent Designer as &quot;Target&quot;, with <code>CONVERSATION</code> as &quot;On conversations&quot; and <code>AGENT_USER</code> as &quot;On users&quot;.
+     * @return Target entity type for evaluation. CONVERSATION is supported, and AGENT_USER is supported for agents with user-level intelligent fields enabled. The backend will return an error for other types. Only a <code>CONVERSATION</code> field can be used in a charter or segment precondition. An <code>AGENT_USER</code> field has no value on a conversation, so a precondition that names one is rejected. Shown in Agent Designer as &quot;Target&quot;, with <code>CONVERSATION</code> as &quot;On conversations&quot; and <code>AGENT_USER</code> as &quot;On users&quot;.
      */
     @JsonProperty("entityType")
     @java.lang.Override
@@ -192,7 +192,7 @@ public final class IntelligentFieldRequest implements IIntelligentFieldBase, IIn
 
     public interface EntityTypeStage {
         /**
-         * <p>Target entity type for evaluation. CONVERSATION is supported, and AGENT_USER is supported for agents with user-level intelligent fields enabled. The backend will return an error for other types. Shown in Agent Designer as &quot;Target&quot;, with <code>CONVERSATION</code> as &quot;On conversations&quot; and <code>AGENT_USER</code> as &quot;On users&quot;.</p>
+         * <p>Target entity type for evaluation. CONVERSATION is supported, and AGENT_USER is supported for agents with user-level intelligent fields enabled. The backend will return an error for other types. Only a <code>CONVERSATION</code> field can be used in a charter or segment precondition. An <code>AGENT_USER</code> field has no value on a conversation, so a precondition that names one is rejected. Shown in Agent Designer as &quot;Target&quot;, with <code>CONVERSATION</code> as &quot;On conversations&quot; and <code>AGENT_USER</code> as &quot;On users&quot;.</p>
          */
         ValidationTypeStage entityType(@NotNull EntityType entityType);
 
@@ -303,8 +303,8 @@ public final class IntelligentFieldRequest implements IIntelligentFieldBase, IIn
         }
 
         /**
-         * <p>Target entity type for evaluation. CONVERSATION is supported, and AGENT_USER is supported for agents with user-level intelligent fields enabled. The backend will return an error for other types. Shown in Agent Designer as &quot;Target&quot;, with <code>CONVERSATION</code> as &quot;On conversations&quot; and <code>AGENT_USER</code> as &quot;On users&quot;.</p>
-         * <p>Target entity type for evaluation. CONVERSATION is supported, and AGENT_USER is supported for agents with user-level intelligent fields enabled. The backend will return an error for other types. Shown in Agent Designer as &quot;Target&quot;, with <code>CONVERSATION</code> as &quot;On conversations&quot; and <code>AGENT_USER</code> as &quot;On users&quot;.</p>
+         * <p>Target entity type for evaluation. CONVERSATION is supported, and AGENT_USER is supported for agents with user-level intelligent fields enabled. The backend will return an error for other types. Only a <code>CONVERSATION</code> field can be used in a charter or segment precondition. An <code>AGENT_USER</code> field has no value on a conversation, so a precondition that names one is rejected. Shown in Agent Designer as &quot;Target&quot;, with <code>CONVERSATION</code> as &quot;On conversations&quot; and <code>AGENT_USER</code> as &quot;On users&quot;.</p>
+         * <p>Target entity type for evaluation. CONVERSATION is supported, and AGENT_USER is supported for agents with user-level intelligent fields enabled. The backend will return an error for other types. Only a <code>CONVERSATION</code> field can be used in a charter or segment precondition. An <code>AGENT_USER</code> field has no value on a conversation, so a precondition that names one is rejected. Shown in Agent Designer as &quot;Target&quot;, with <code>CONVERSATION</code> as &quot;On conversations&quot; and <code>AGENT_USER</code> as &quot;On users&quot;.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

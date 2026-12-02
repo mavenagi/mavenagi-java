@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
+import com.mavenagi.resources.commons.types.ChangeAuthor;
 import com.mavenagi.resources.commons.types.CharterType;
 import com.mavenagi.resources.commons.types.EntityId;
 import com.mavenagi.resources.commons.types.EntityIdWithoutAgent;
@@ -58,6 +59,10 @@ public final class CharterResponse implements ICharterBase {
 
     private final OffsetDateTime updatedAt;
 
+    private final Optional<ChangeAuthor> createdBy;
+
+    private final Optional<ChangeAuthor> updatedBy;
+
     private final Map<String, Object> additionalProperties;
 
     private CharterResponse(
@@ -76,6 +81,8 @@ public final class CharterResponse implements ICharterBase {
             CharterReferences references,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
+            Optional<ChangeAuthor> createdBy,
+            Optional<ChangeAuthor> updatedBy,
             Map<String, Object> additionalProperties) {
         this.name = name;
         this.variantId = variantId;
@@ -92,11 +99,13 @@ public final class CharterResponse implements ICharterBase {
         this.references = references;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.additionalProperties = additionalProperties;
     }
 
     /**
-     * @return Display name for this charter or group.
+     * @return Display name for this charter or group. At most 64 characters; a longer name is rejected with a 400.
      */
     @JsonProperty("name")
     @java.lang.Override
@@ -120,7 +129,7 @@ public final class CharterResponse implements ICharterBase {
     }
 
     /**
-     * @return A plain text description of this charter. If not set, existing description is preserved if present.
+     * @return A plain text description of this charter, at most 1,024 characters. If not set, existing description is preserved if present.
      */
     @JsonProperty("description")
     @java.lang.Override
@@ -131,7 +140,9 @@ public final class CharterResponse implements ICharterBase {
     /**
      * @return Optional additional natural language instruction text when this
      * charter matches. Manuals concatenate with ancestor charter manuals
-     * before delivery.
+     * before delivery. Its length is limited, and a longer manual is
+     * rejected with a 400 whose message gives the limit; split longer
+     * instructions across charters.
      * <p>If not set, existing manual is preserved if present.</p>
      * <p>Shown in Agent Designer as &quot;Manual&quot;, or &quot;Return text&quot; when <code>type</code> is <code>STRICT_RETURN</code>.</p>
      */
@@ -220,7 +231,7 @@ public final class CharterResponse implements ICharterBase {
     }
 
     /**
-     * @return The date and time this charter was created.
+     * @return The date and time this version of the charter was created.
      */
     @JsonProperty("createdAt")
     public OffsetDateTime getCreatedAt() {
@@ -228,11 +239,34 @@ public final class CharterResponse implements ICharterBase {
     }
 
     /**
-     * @return The date and time this charter was last updated.
+     * @return The date and time this version of the charter was last updated.
      */
     @JsonProperty("updatedAt")
     public OffsetDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    /**
+     * @return Who created this version of the charter, as <code>createdAt</code> dates it. For the published
+     * charter, that is who first created it. For a version staged in an agent variant, it is
+     * who made the edit that staged it, including a re-stage caused by an edit to its parent
+     * or a sibling's rank. Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
+     * @return Who last changed this version of the charter, as <code>updatedAt</code> dates it. Each change made
+     * outside an agent variant updates the published charter in place, except that neither
+     * <code>updatedAt</code> nor this moves for a deletion or for a rank shift caused by a sibling's move.
+     * A version staged in a variant keeps the author it was staged with, so this is the same
+     * as <code>createdBy</code>. Absent when no one was recorded.
+     */
+    @JsonProperty("updatedBy")
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
     }
 
     @java.lang.Override
@@ -261,7 +295,9 @@ public final class CharterResponse implements ICharterBase {
                 && userRank == other.userRank
                 && references.equals(other.references)
                 && createdAt.equals(other.createdAt)
-                && updatedAt.equals(other.updatedAt);
+                && updatedAt.equals(other.updatedAt)
+                && createdBy.equals(other.createdBy)
+                && updatedBy.equals(other.updatedBy);
     }
 
     @java.lang.Override
@@ -281,7 +317,9 @@ public final class CharterResponse implements ICharterBase {
                 this.userRank,
                 this.references,
                 this.createdAt,
-                this.updatedAt);
+                this.updatedAt,
+                this.createdBy,
+                this.updatedBy);
     }
 
     @java.lang.Override
@@ -295,7 +333,7 @@ public final class CharterResponse implements ICharterBase {
 
     public interface NameStage {
         /**
-         * <p>Display name for this charter or group.</p>
+         * <p>Display name for this charter or group. At most 64 characters; a longer name is rejected with a 400.</p>
          */
         CharterIdStage name(@NotNull String name);
 
@@ -334,14 +372,14 @@ public final class CharterResponse implements ICharterBase {
 
     public interface CreatedAtStage {
         /**
-         * <p>The date and time this charter was created.</p>
+         * <p>The date and time this version of the charter was created.</p>
          */
         UpdatedAtStage createdAt(@NotNull OffsetDateTime createdAt);
     }
 
     public interface UpdatedAtStage {
         /**
-         * <p>The date and time this charter was last updated.</p>
+         * <p>The date and time this version of the charter was last updated.</p>
          */
         _FinalStage updatedAt(@NotNull OffsetDateTime updatedAt);
     }
@@ -363,7 +401,7 @@ public final class CharterResponse implements ICharterBase {
         _FinalStage variantId(EntityIdWithoutAgent variantId);
 
         /**
-         * <p>A plain text description of this charter. If not set, existing description is preserved if present.</p>
+         * <p>A plain text description of this charter, at most 1,024 characters. If not set, existing description is preserved if present.</p>
          */
         _FinalStage description(Optional<String> description);
 
@@ -372,7 +410,9 @@ public final class CharterResponse implements ICharterBase {
         /**
          * <p>Optional additional natural language instruction text when this
          * charter matches. Manuals concatenate with ancestor charter manuals
-         * before delivery.</p>
+         * before delivery. Its length is limited, and a longer manual is
+         * rejected with a 400 whose message gives the limit; split longer
+         * instructions across charters.</p>
          * <p>If not set, existing manual is preserved if present.</p>
          * <p>Shown in Agent Designer as &quot;Manual&quot;, or &quot;Return text&quot; when <code>type</code> is <code>STRICT_RETURN</code>.</p>
          */
@@ -420,6 +460,27 @@ public final class CharterResponse implements ICharterBase {
         _FinalStage childrenExclusionPolicy(Optional<CharterChildrenExclusionPolicy> childrenExclusionPolicy);
 
         _FinalStage childrenExclusionPolicy(CharterChildrenExclusionPolicy childrenExclusionPolicy);
+
+        /**
+         * <p>Who created this version of the charter, as <code>createdAt</code> dates it. For the published
+         * charter, that is who first created it. For a version staged in an agent variant, it is
+         * who made the edit that staged it, including a re-stage caused by an edit to its parent
+         * or a sibling's rank. Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
+         * <p>Who last changed this version of the charter, as <code>updatedAt</code> dates it. Each change made
+         * outside an agent variant updates the published charter in place, except that neither
+         * <code>updatedAt</code> nor this moves for a deletion or for a rank shift caused by a sibling's move.
+         * A version staged in a variant keeps the author it was staged with, so this is the same
+         * as <code>createdBy</code>. Absent when no one was recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -445,6 +506,10 @@ public final class CharterResponse implements ICharterBase {
         private OffsetDateTime createdAt;
 
         private OffsetDateTime updatedAt;
+
+        private Optional<ChangeAuthor> updatedBy = Optional.empty();
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
 
         private Optional<CharterChildrenExclusionPolicy> childrenExclusionPolicy = Optional.empty();
 
@@ -484,12 +549,14 @@ public final class CharterResponse implements ICharterBase {
             references(other.getReferences());
             createdAt(other.getCreatedAt());
             updatedAt(other.getUpdatedAt());
+            createdBy(other.getCreatedBy());
+            updatedBy(other.getUpdatedBy());
             return this;
         }
 
         /**
-         * <p>Display name for this charter or group.</p>
-         * <p>Display name for this charter or group.</p>
+         * <p>Display name for this charter or group. At most 64 characters; a longer name is rejected with a 400.</p>
+         * <p>Display name for this charter or group. At most 64 characters; a longer name is rejected with a 400.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -552,8 +619,8 @@ public final class CharterResponse implements ICharterBase {
         }
 
         /**
-         * <p>The date and time this charter was created.</p>
-         * <p>The date and time this charter was created.</p>
+         * <p>The date and time this version of the charter was created.</p>
+         * <p>The date and time this version of the charter was created.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -564,14 +631,68 @@ public final class CharterResponse implements ICharterBase {
         }
 
         /**
-         * <p>The date and time this charter was last updated.</p>
-         * <p>The date and time this charter was last updated.</p>
+         * <p>The date and time this version of the charter was last updated.</p>
+         * <p>The date and time this version of the charter was last updated.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
         @JsonSetter("updatedAt")
         public _FinalStage updatedAt(@NotNull OffsetDateTime updatedAt) {
             this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Who last changed this version of the charter, as <code>updatedAt</code> dates it. Each change made
+         * outside an agent variant updates the published charter in place, except that neither
+         * <code>updatedAt</code> nor this moves for a deletion or for a rank shift caused by a sibling's move.
+         * A version staged in a variant keeps the author it was staged with, so this is the same
+         * as <code>createdBy</code>. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed this version of the charter, as <code>updatedAt</code> dates it. Each change made
+         * outside an agent variant updates the published charter in place, except that neither
+         * <code>updatedAt</code> nor this moves for a deletion or for a rank shift caused by a sibling's move.
+         * A version staged in a variant keeps the author it was staged with, so this is the same
+         * as <code>createdBy</code>. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>Who created this version of the charter, as <code>createdAt</code> dates it. For the published
+         * charter, that is who first created it. For a version staged in an agent variant, it is
+         * who made the edit that staged it, including a re-stage caused by an edit to its parent
+         * or a sibling's rank. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who created this version of the charter, as <code>createdAt</code> dates it. For the published
+         * charter, that is who first created it. For a version staged in an agent variant, it is
+         * who made the edit that staged it, including a re-stage caused by an edit to its parent
+         * or a sibling's rank. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
             return this;
         }
 
@@ -701,7 +822,9 @@ public final class CharterResponse implements ICharterBase {
         /**
          * <p>Optional additional natural language instruction text when this
          * charter matches. Manuals concatenate with ancestor charter manuals
-         * before delivery.</p>
+         * before delivery. Its length is limited, and a longer manual is
+         * rejected with a 400 whose message gives the limit; split longer
+         * instructions across charters.</p>
          * <p>If not set, existing manual is preserved if present.</p>
          * <p>Shown in Agent Designer as &quot;Manual&quot;, or &quot;Return text&quot; when <code>type</code> is <code>STRICT_RETURN</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
@@ -715,7 +838,9 @@ public final class CharterResponse implements ICharterBase {
         /**
          * <p>Optional additional natural language instruction text when this
          * charter matches. Manuals concatenate with ancestor charter manuals
-         * before delivery.</p>
+         * before delivery. Its length is limited, and a longer manual is
+         * rejected with a 400 whose message gives the limit; split longer
+         * instructions across charters.</p>
          * <p>If not set, existing manual is preserved if present.</p>
          * <p>Shown in Agent Designer as &quot;Manual&quot;, or &quot;Return text&quot; when <code>type</code> is <code>STRICT_RETURN</code>.</p>
          */
@@ -727,7 +852,7 @@ public final class CharterResponse implements ICharterBase {
         }
 
         /**
-         * <p>A plain text description of this charter. If not set, existing description is preserved if present.</p>
+         * <p>A plain text description of this charter, at most 1,024 characters. If not set, existing description is preserved if present.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -737,7 +862,7 @@ public final class CharterResponse implements ICharterBase {
         }
 
         /**
-         * <p>A plain text description of this charter. If not set, existing description is preserved if present.</p>
+         * <p>A plain text description of this charter, at most 1,024 characters. If not set, existing description is preserved if present.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "description", nulls = Nulls.SKIP)
@@ -796,6 +921,8 @@ public final class CharterResponse implements ICharterBase {
                     references,
                     createdAt,
                     updatedAt,
+                    createdBy,
+                    updatedBy,
                     additionalProperties);
         }
     }

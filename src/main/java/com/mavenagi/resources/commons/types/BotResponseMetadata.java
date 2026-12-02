@@ -47,6 +47,11 @@ public final class BotResponseMetadata implements IBotResponseMetadata {
         return followupQuestions;
     }
 
+    /**
+     * @return The knowledge documents the answer's text cites, one per URL. A document without a URL is
+     * left out, so this is often empty. For every document the agent reviewed and used, read the
+     * <code>knowledge</code> item in the message's <code>logic</code>, which conversation <code>get</code> returns by default.
+     */
     @JsonProperty("sources")
     @java.lang.Override
     public List<Source> getSources() {
@@ -134,6 +139,11 @@ public final class BotResponseMetadata implements IBotResponseMetadata {
             return this;
         }
 
+        /**
+         * <p>The knowledge documents the answer's text cites, one per URL. A document without a URL is
+         * left out, so this is often empty. For every document the agent reviewed and used, read the
+         * <code>knowledge</code> item in the message's <code>logic</code>, which conversation <code>get</code> returns by default.</p>
+         */
         @JsonSetter(value = "sources", nulls = Nulls.SKIP)
         public Builder sources(List<Source> sources) {
             this.sources.clear();

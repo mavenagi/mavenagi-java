@@ -16,6 +16,9 @@ import com.mavenagi.core.Nullable;
 import com.mavenagi.core.NullableNonemptyFilter;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.commons.types.EventCondition;
+import com.mavenagi.resources.triggers.types.TriggerRateLimit;
+import com.mavenagi.resources.triggers.types.TriggerSchedule;
+import com.mavenagi.resources.triggers.types.TriggerWait;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -30,16 +33,28 @@ public final class PartialUpdateRequest {
 
     private final Optional<EventCondition> condition;
 
+    private final Optional<TriggerSchedule> schedule;
+
+    private final Optional<TriggerWait> wait;
+
+    private final Optional<TriggerRateLimit> rateLimit;
+
     private final Map<String, Object> additionalProperties;
 
     private PartialUpdateRequest(
             Optional<String> appId,
             Optional<Boolean> enabled,
             Optional<EventCondition> condition,
+            Optional<TriggerSchedule> schedule,
+            Optional<TriggerWait> wait,
+            Optional<TriggerRateLimit> rateLimit,
             Map<String, Object> additionalProperties) {
         this.appId = appId;
         this.enabled = enabled;
         this.condition = condition;
+        this.schedule = schedule;
+        this.wait = wait;
+        this.rateLimit = rateLimit;
         this.additionalProperties = additionalProperties;
     }
 
@@ -70,10 +85,61 @@ public final class PartialUpdateRequest {
         return condition;
     }
 
+    /**
+     * @return Fires the trigger on a timer instead of on events. Omitted leaves the schedule alone; an explicit null removes it. Setting a different schedule resets its fire count; sending the same one keeps it. Changing <code>spec</code>, <code>endAt</code> or <code>maxFires</code> counts as a new schedule and restarts the count.
+     */
+    @JsonIgnore
+    public Optional<TriggerSchedule> getSchedule() {
+        if (schedule == null) {
+            return Optional.empty();
+        }
+        return schedule;
+    }
+
+    /**
+     * @return Fires the trigger some time after its event instead of immediately. Omitted leaves the wait alone; an explicit null removes it.
+     */
+    @JsonIgnore
+    public Optional<TriggerWait> getWait() {
+        if (wait == null) {
+            return Optional.empty();
+        }
+        return wait;
+    }
+
+    /**
+     * @return Caps how often the trigger is delivered. Omitted leaves the rate limit alone; an explicit null removes it.
+     */
+    @JsonIgnore
+    public Optional<TriggerRateLimit> getRateLimit() {
+        if (rateLimit == null) {
+            return Optional.empty();
+        }
+        return rateLimit;
+    }
+
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("condition")
     private Optional<EventCondition> _getCondition() {
         return condition;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("schedule")
+    private Optional<TriggerSchedule> _getSchedule() {
+        return schedule;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("wait")
+    private Optional<TriggerWait> _getWait() {
+        return wait;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("rateLimit")
+    private Optional<TriggerRateLimit> _getRateLimit() {
+        return rateLimit;
     }
 
     @java.lang.Override
@@ -88,12 +154,17 @@ public final class PartialUpdateRequest {
     }
 
     private boolean equalTo(PartialUpdateRequest other) {
-        return appId.equals(other.appId) && enabled.equals(other.enabled) && condition.equals(other.condition);
+        return appId.equals(other.appId)
+                && enabled.equals(other.enabled)
+                && condition.equals(other.condition)
+                && schedule.equals(other.schedule)
+                && wait.equals(other.wait)
+                && rateLimit.equals(other.rateLimit);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.appId, this.enabled, this.condition);
+        return Objects.hash(this.appId, this.enabled, this.condition, this.schedule, this.wait, this.rateLimit);
     }
 
     @java.lang.Override
@@ -113,6 +184,12 @@ public final class PartialUpdateRequest {
 
         private Optional<EventCondition> condition = Optional.empty();
 
+        private Optional<TriggerSchedule> schedule = Optional.empty();
+
+        private Optional<TriggerWait> wait = Optional.empty();
+
+        private Optional<TriggerRateLimit> rateLimit = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -122,6 +199,9 @@ public final class PartialUpdateRequest {
             appId(other.getAppId());
             enabled(other.getEnabled());
             condition(other.getCondition());
+            schedule(other.getSchedule());
+            wait(other.getWait());
+            rateLimit(other.getRateLimit());
             return this;
         }
 
@@ -178,8 +258,83 @@ public final class PartialUpdateRequest {
             return this;
         }
 
+        /**
+         * <p>Fires the trigger on a timer instead of on events. Omitted leaves the schedule alone; an explicit null removes it. Setting a different schedule resets its fire count; sending the same one keeps it. Changing <code>spec</code>, <code>endAt</code> or <code>maxFires</code> counts as a new schedule and restarts the count.</p>
+         */
+        @JsonSetter(value = "schedule", nulls = Nulls.SKIP)
+        public Builder schedule(Optional<TriggerSchedule> schedule) {
+            this.schedule = schedule;
+            return this;
+        }
+
+        public Builder schedule(TriggerSchedule schedule) {
+            this.schedule = Optional.ofNullable(schedule);
+            return this;
+        }
+
+        public Builder schedule(Nullable<TriggerSchedule> schedule) {
+            if (schedule.isNull()) {
+                this.schedule = null;
+            } else if (schedule.isEmpty()) {
+                this.schedule = Optional.empty();
+            } else {
+                this.schedule = Optional.of(schedule.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>Fires the trigger some time after its event instead of immediately. Omitted leaves the wait alone; an explicit null removes it.</p>
+         */
+        @JsonSetter(value = "wait", nulls = Nulls.SKIP)
+        public Builder wait(Optional<TriggerWait> wait) {
+            this.wait = wait;
+            return this;
+        }
+
+        public Builder wait(TriggerWait wait) {
+            this.wait = Optional.ofNullable(wait);
+            return this;
+        }
+
+        public Builder wait(Nullable<TriggerWait> wait) {
+            if (wait.isNull()) {
+                this.wait = null;
+            } else if (wait.isEmpty()) {
+                this.wait = Optional.empty();
+            } else {
+                this.wait = Optional.of(wait.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>Caps how often the trigger is delivered. Omitted leaves the rate limit alone; an explicit null removes it.</p>
+         */
+        @JsonSetter(value = "rateLimit", nulls = Nulls.SKIP)
+        public Builder rateLimit(Optional<TriggerRateLimit> rateLimit) {
+            this.rateLimit = rateLimit;
+            return this;
+        }
+
+        public Builder rateLimit(TriggerRateLimit rateLimit) {
+            this.rateLimit = Optional.ofNullable(rateLimit);
+            return this;
+        }
+
+        public Builder rateLimit(Nullable<TriggerRateLimit> rateLimit) {
+            if (rateLimit.isNull()) {
+                this.rateLimit = null;
+            } else if (rateLimit.isEmpty()) {
+                this.rateLimit = Optional.empty();
+            } else {
+                this.rateLimit = Optional.of(rateLimit.get());
+            }
+            return this;
+        }
+
         public PartialUpdateRequest build() {
-            return new PartialUpdateRequest(appId, enabled, condition, additionalProperties);
+            return new PartialUpdateRequest(appId, enabled, condition, schedule, wait, rateLimit, additionalProperties);
         }
     }
 }

@@ -36,11 +36,17 @@ public final class BotLogicKnowledgeItem {
         this.additionalProperties = additionalProperties;
     }
 
+    /**
+     * @return The knowledge documents the agent retrieved and reviewed for this response.
+     */
     @JsonProperty("knowledgeReviewed")
     public List<BotLogicKnowledgeDetail> getKnowledgeReviewed() {
         return knowledgeReviewed;
     }
 
+    /**
+     * @return The knowledge documents the response text cites, whether or not they have a URL.
+     */
     @JsonProperty("knowledgeUtilized")
     public List<BotLogicKnowledgeDetail> getKnowledgeUtilized() {
         return knowledgeUtilized;
@@ -92,6 +98,9 @@ public final class BotLogicKnowledgeItem {
             return this;
         }
 
+        /**
+         * <p>The knowledge documents the agent retrieved and reviewed for this response.</p>
+         */
         @JsonSetter(value = "knowledgeReviewed", nulls = Nulls.SKIP)
         public Builder knowledgeReviewed(List<BotLogicKnowledgeDetail> knowledgeReviewed) {
             this.knowledgeReviewed.clear();
@@ -113,6 +122,9 @@ public final class BotLogicKnowledgeItem {
             return this;
         }
 
+        /**
+         * <p>The knowledge documents the response text cites, whether or not they have a URL.</p>
+         */
         @JsonSetter(value = "knowledgeUtilized", nulls = Nulls.SKIP)
         public Builder knowledgeUtilized(List<BotLogicKnowledgeDetail> knowledgeUtilized) {
             this.knowledgeUtilized.clear();

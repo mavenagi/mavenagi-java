@@ -313,8 +313,8 @@ public class AppDirectoryWireTest {
     public void testInstall() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{}"));
-        client.appDirectory().install(
+            .setBody("{\"installed\":\"INSTALLED\",\"settings\":{\"key\":\"value\"},\"installationInstructions\":\"installationInstructions\",\"instructions\":\"instructions\",\"previewUrl\":\"previewUrl\",\"links\":[{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"},{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"}],\"settingsSchema\":[{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true},{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true}],\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"creator\":{\"organizationId\":\"organizationId\",\"name\":\"name\",\"website\":\"website\",\"email\":\"email\",\"phone\":\"phone\"},\"visibility\":\"IN_DEVELOPMENT\",\"description\":\"description\",\"shortDescription\":\"shortDescription\",\"logoUrl\":\"logoUrl\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"],\"isAgentApp\":true}"));
+        MarketplaceAppDetail response = client.appDirectory().install(
             "appId",
             InstallDirectoryAppRequest
                 .builder()
@@ -355,6 +355,125 @@ public class AppDirectoryWireTest {
         }
         if (actualJson.isObject()) {
             Assertions.assertTrue(actualJson.size() >= 0, "Object should have valid field count");
+        }
+        
+        // Validate response body
+        Assertions.assertNotNull(response, "Response should not be null");
+        String actualResponseJson = objectMapper.writeValueAsString(response);
+        String expectedResponseBody = ""
+            + "{\n"
+            + "  \"installed\": \"INSTALLED\",\n"
+            + "  \"settings\": {\n"
+            + "    \"key\": \"value\"\n"
+            + "  },\n"
+            + "  \"installationInstructions\": \"installationInstructions\",\n"
+            + "  \"instructions\": \"instructions\",\n"
+            + "  \"previewUrl\": \"previewUrl\",\n"
+            + "  \"links\": [\n"
+            + "    {\n"
+            + "      \"title\": \"title\",\n"
+            + "      \"description\": \"description\",\n"
+            + "      \"url\": \"url\"\n"
+            + "    },\n"
+            + "    {\n"
+            + "      \"title\": \"title\",\n"
+            + "      \"description\": \"description\",\n"
+            + "      \"url\": \"url\"\n"
+            + "    }\n"
+            + "  ],\n"
+            + "  \"settingsSchema\": [\n"
+            + "    {\n"
+            + "      \"type\": \"text\",\n"
+            + "      \"defaultValue\": \"defaultValue\",\n"
+            + "      \"validation\": {\n"
+            + "        \"pattern\": \"pattern\",\n"
+            + "        \"errorMessage\": \"errorMessage\"\n"
+            + "      },\n"
+            + "      \"validations\": [\n"
+            + "        {\n"
+            + "          \"pattern\": \"pattern\",\n"
+            + "          \"errorMessage\": \"errorMessage\"\n"
+            + "        },\n"
+            + "        {\n"
+            + "          \"pattern\": \"pattern\",\n"
+            + "          \"errorMessage\": \"errorMessage\"\n"
+            + "        }\n"
+            + "      ],\n"
+            + "      \"key\": \"key\",\n"
+            + "      \"displayName\": \"displayName\",\n"
+            + "      \"description\": \"description\",\n"
+            + "      \"visibility\": \"VISIBLE\",\n"
+            + "      \"required\": true\n"
+            + "    },\n"
+            + "    {\n"
+            + "      \"type\": \"text\",\n"
+            + "      \"defaultValue\": \"defaultValue\",\n"
+            + "      \"validation\": {\n"
+            + "        \"pattern\": \"pattern\",\n"
+            + "        \"errorMessage\": \"errorMessage\"\n"
+            + "      },\n"
+            + "      \"validations\": [\n"
+            + "        {\n"
+            + "          \"pattern\": \"pattern\",\n"
+            + "          \"errorMessage\": \"errorMessage\"\n"
+            + "        },\n"
+            + "        {\n"
+            + "          \"pattern\": \"pattern\",\n"
+            + "          \"errorMessage\": \"errorMessage\"\n"
+            + "        }\n"
+            + "      ],\n"
+            + "      \"key\": \"key\",\n"
+            + "      \"displayName\": \"displayName\",\n"
+            + "      \"description\": \"description\",\n"
+            + "      \"visibility\": \"VISIBLE\",\n"
+            + "      \"required\": true\n"
+            + "    }\n"
+            + "  ],\n"
+            + "  \"id\": \"id\",\n"
+            + "  \"name\": \"name\",\n"
+            + "  \"developerOrganizationId\": \"developerOrganizationId\",\n"
+            + "  \"creator\": {\n"
+            + "    \"organizationId\": \"organizationId\",\n"
+            + "    \"name\": \"name\",\n"
+            + "    \"website\": \"website\",\n"
+            + "    \"email\": \"email\",\n"
+            + "    \"phone\": \"phone\"\n"
+            + "  },\n"
+            + "  \"visibility\": \"IN_DEVELOPMENT\",\n"
+            + "  \"description\": \"description\",\n"
+            + "  \"shortDescription\": \"shortDescription\",\n"
+            + "  \"logoUrl\": \"logoUrl\",\n"
+            + "  \"categories\": [\n"
+            + "    \"COMMUNICATION\",\n"
+            + "    \"COMMUNICATION\"\n"
+            + "  ],\n"
+            + "  \"capabilities\": [\n"
+            + "    \"ACTIONS\",\n"
+            + "    \"ACTIONS\"\n"
+            + "  ],\n"
+            + "  \"isAgentApp\": true\n"
+            + "}";
+        JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
+        JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);
+        Assertions.assertEquals(expectedResponseNode, actualResponseNode, "Response body structure does not match expected");
+        if (actualResponseNode.has("type") || actualResponseNode.has("_type") || actualResponseNode.has("kind")) {
+            String discriminator = null;
+            if (actualResponseNode.has("type")) discriminator = actualResponseNode.get("type").asText();
+            else if (actualResponseNode.has("_type")) discriminator = actualResponseNode.get("_type").asText();
+            else if (actualResponseNode.has("kind")) discriminator = actualResponseNode.get("kind").asText();
+            Assertions.assertNotNull(discriminator, "Union type should have a discriminator field");
+            Assertions.assertFalse(discriminator.isEmpty(), "Union discriminator should not be empty");
+        }
+        
+        if (!actualResponseNode.isNull()) {
+            Assertions.assertTrue(actualResponseNode.isObject() || actualResponseNode.isArray() || actualResponseNode.isValueNode(), "response should be a valid JSON value");
+        }
+        
+        if (actualResponseNode.isArray()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Array should have valid size");
+        }
+        if (actualResponseNode.isObject()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Object should have valid field count");
         }
     }
     @Test

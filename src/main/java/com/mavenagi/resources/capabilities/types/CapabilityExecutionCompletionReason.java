@@ -31,6 +31,9 @@ public final class CapabilityExecutionCompletionReason {
     public static final CapabilityExecutionCompletionReason HANDLER_ERROR =
             new CapabilityExecutionCompletionReason(Value.HANDLER_ERROR, "HANDLER_ERROR");
 
+    public static final CapabilityExecutionCompletionReason SUPPRESSED =
+            new CapabilityExecutionCompletionReason(Value.SUPPRESSED, "SUPPRESSED");
+
     public static final CapabilityExecutionCompletionReason NO_HANDLER =
             new CapabilityExecutionCompletionReason(Value.NO_HANDLER, "NO_HANDLER");
 
@@ -86,6 +89,8 @@ public final class CapabilityExecutionCompletionReason {
                 return visitor.visitAppRetryable();
             case HANDLER_ERROR:
                 return visitor.visitHandlerError();
+            case SUPPRESSED:
+                return visitor.visitSuppressed();
             case NO_HANDLER:
                 return visitor.visitNoHandler();
             case OUTCOME_UNKNOWN:
@@ -115,6 +120,8 @@ public final class CapabilityExecutionCompletionReason {
                 return APP_RETRYABLE;
             case "HANDLER_ERROR":
                 return HANDLER_ERROR;
+            case "SUPPRESSED":
+                return SUPPRESSED;
             case "NO_HANDLER":
                 return NO_HANDLER;
             case "OUTCOME_UNKNOWN":
@@ -145,6 +152,8 @@ public final class CapabilityExecutionCompletionReason {
 
         APP_REJECTED,
 
+        SUPPRESSED,
+
         UNKNOWN
     }
 
@@ -168,6 +177,8 @@ public final class CapabilityExecutionCompletionReason {
         T visitAppRetryable();
 
         T visitAppRejected();
+
+        T visitSuppressed();
 
         T visitUnknown(String unknownType);
     }

@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.commons.types.CapabilityStatus;
+import com.mavenagi.resources.commons.types.ChangeAuthor;
 import com.mavenagi.resources.commons.types.EntityId;
 import com.mavenagi.resources.commons.types.ICapabilityBase;
 import java.time.OffsetDateTime;
@@ -35,6 +36,10 @@ public final class ConversationKickoff implements ICapabilityBase {
 
     private final CapabilityStatus status;
 
+    private final Optional<ChangeAuthor> createdBy;
+
+    private final Optional<ChangeAuthor> updatedBy;
+
     private final EntityId kickoffId;
 
     private final Map<String, Object> additionalProperties;
@@ -45,6 +50,8 @@ public final class ConversationKickoff implements ICapabilityBase {
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
             CapabilityStatus status,
+            Optional<ChangeAuthor> createdBy,
+            Optional<ChangeAuthor> updatedBy,
             EntityId kickoffId,
             Map<String, Object> additionalProperties) {
         this.name = name;
@@ -52,6 +59,8 @@ public final class ConversationKickoff implements ICapabilityBase {
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.status = status;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.kickoffId = kickoffId;
         this.additionalProperties = additionalProperties;
     }
@@ -104,6 +113,24 @@ public final class ConversationKickoff implements ICapabilityBase {
     }
 
     /**
+     * @return Who created the capability. For an intelligent field, who wrote the version this response reads. Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    @java.lang.Override
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
+     * @return Who last changed the capability, as <code>updatedAt</code> dates it. For an intelligent field, who last changed this version. Absent when no one was recorded.
+     */
+    @JsonProperty("updatedBy")
+    @java.lang.Override
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
+    }
+
+    /**
      * @return ID that uniquely identifies this Conversation Kickoff.
      */
     @JsonProperty("kickoffId")
@@ -128,12 +155,22 @@ public final class ConversationKickoff implements ICapabilityBase {
                 && createdAt.equals(other.createdAt)
                 && updatedAt.equals(other.updatedAt)
                 && status.equals(other.status)
+                && createdBy.equals(other.createdBy)
+                && updatedBy.equals(other.updatedBy)
                 && kickoffId.equals(other.kickoffId);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.name, this.description, this.createdAt, this.updatedAt, this.status, this.kickoffId);
+        return Objects.hash(
+                this.name,
+                this.description,
+                this.createdAt,
+                this.updatedAt,
+                this.status,
+                this.createdBy,
+                this.updatedBy,
+                this.kickoffId);
     }
 
     @java.lang.Override
@@ -193,6 +230,20 @@ public final class ConversationKickoff implements ICapabilityBase {
         _FinalStage description(Optional<String> description);
 
         _FinalStage description(String description);
+
+        /**
+         * <p>Who created the capability. For an intelligent field, who wrote the version this response reads. Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
+         * <p>Who last changed the capability, as <code>updatedAt</code> dates it. For an intelligent field, who last changed this version. Absent when no one was recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -208,6 +259,10 @@ public final class ConversationKickoff implements ICapabilityBase {
 
         private EntityId kickoffId;
 
+        private Optional<ChangeAuthor> updatedBy = Optional.empty();
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
+
         private Optional<String> description = Optional.empty();
 
         @JsonAnySetter
@@ -222,6 +277,8 @@ public final class ConversationKickoff implements ICapabilityBase {
             createdAt(other.getCreatedAt());
             updatedAt(other.getUpdatedAt());
             status(other.getStatus());
+            createdBy(other.getCreatedBy());
+            updatedBy(other.getUpdatedBy());
             kickoffId(other.getKickoffId());
             return this;
         }
@@ -289,6 +346,46 @@ public final class ConversationKickoff implements ICapabilityBase {
         }
 
         /**
+         * <p>Who last changed the capability, as <code>updatedAt</code> dates it. For an intelligent field, who last changed this version. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed the capability, as <code>updatedAt</code> dates it. For an intelligent field, who last changed this version. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>Who created the capability. For an intelligent field, who wrote the version this response reads. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who created the capability. For an intelligent field, who wrote the version this response reads. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
+            return this;
+        }
+
+        /**
          * <p>What the capability does. Shown to whoever manages the agent, and for the types the LLM
          * can choose between, used to decide when the capability applies.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
@@ -313,7 +410,15 @@ public final class ConversationKickoff implements ICapabilityBase {
         @java.lang.Override
         public ConversationKickoff build() {
             return new ConversationKickoff(
-                    name, description, createdAt, updatedAt, status, kickoffId, additionalProperties);
+                    name,
+                    description,
+                    createdAt,
+                    updatedAt,
+                    status,
+                    createdBy,
+                    updatedBy,
+                    kickoffId,
+                    additionalProperties);
         }
     }
 }

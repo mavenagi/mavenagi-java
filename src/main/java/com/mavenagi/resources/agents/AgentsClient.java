@@ -6,10 +6,13 @@ package com.mavenagi.resources.agents;
 import com.mavenagi.core.ClientOptions;
 import com.mavenagi.core.RequestOptions;
 import com.mavenagi.resources.agents.requests.AgentPatchRequest;
+import com.mavenagi.resources.agents.requests.GetVersionedAgentSettingsRequest;
+import com.mavenagi.resources.agents.requests.VersionedAgentSettingsPatchRequest;
 import com.mavenagi.resources.agents.types.Agent;
 import com.mavenagi.resources.agents.types.AgentsSearchRequest;
 import com.mavenagi.resources.agents.types.AgentsSearchResponse;
 import com.mavenagi.resources.agents.types.CreateAgentRequest;
+import com.mavenagi.resources.agents.types.VersionedAgentSettings;
 import java.util.List;
 
 public class AgentsClient {
@@ -164,6 +167,106 @@ public class AgentsClient {
     public void delete(String organizationReferenceId, String agentReferenceId, RequestOptions requestOptions) {
         this.rawClient
                 .delete(organizationReferenceId, agentReferenceId, requestOptions)
+                .body();
+    }
+
+    /**
+     * Get the agent's settings that can be versioned per agent variant (see <code>AgentSettingName</code>).
+     * <p>Name a variant exactly when a setting is versioned on the agent (listed in its
+     * <code>migrations.versionedEntityTypes</code>); otherwise it is a 400, with reason <code>VARIANT_REQUIRED</code> when no
+     * variant is named. Each versioned setting is returned as the variant sees it, its staged
+     * edit over its published snapshot; the rest as the agent holds them.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
+     */
+    public VersionedAgentSettings getVersionedSettings(String organizationReferenceId, String agentReferenceId) {
+        return this.rawClient
+                .getVersionedSettings(organizationReferenceId, agentReferenceId)
+                .body();
+    }
+
+    /**
+     * Get the agent's settings that can be versioned per agent variant (see <code>AgentSettingName</code>).
+     * <p>Name a variant exactly when a setting is versioned on the agent (listed in its
+     * <code>migrations.versionedEntityTypes</code>); otherwise it is a 400, with reason <code>VARIANT_REQUIRED</code> when no
+     * variant is named. Each versioned setting is returned as the variant sees it, its staged
+     * edit over its published snapshot; the rest as the agent holds them.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
+     */
+    public VersionedAgentSettings getVersionedSettings(
+            String organizationReferenceId, String agentReferenceId, GetVersionedAgentSettingsRequest request) {
+        return this.rawClient
+                .getVersionedSettings(organizationReferenceId, agentReferenceId, request)
+                .body();
+    }
+
+    /**
+     * Get the agent's settings that can be versioned per agent variant (see <code>AgentSettingName</code>).
+     * <p>Name a variant exactly when a setting is versioned on the agent (listed in its
+     * <code>migrations.versionedEntityTypes</code>); otherwise it is a 400, with reason <code>VARIANT_REQUIRED</code> when no
+     * variant is named. Each versioned setting is returned as the variant sees it, its staged
+     * edit over its published snapshot; the rest as the agent holds them.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
+     */
+    public VersionedAgentSettings getVersionedSettings(
+            String organizationReferenceId,
+            String agentReferenceId,
+            GetVersionedAgentSettingsRequest request,
+            RequestOptions requestOptions) {
+        return this.rawClient
+                .getVersionedSettings(organizationReferenceId, agentReferenceId, request, requestOptions)
+                .body();
+    }
+
+    /**
+     * Update the agent's settings that can be versioned per agent variant (see <code>AgentSettingName</code>).
+     * Only the specified fields change; a null value clears one.
+     * <p>A specified setting that is versioned on the agent is staged in the named variant, live once
+     * the variant is published; the rest are updated on the agent directly. The variant rule of
+     * <code>getVersionedSettings</code> applies to the specified settings (to all, when none is specified).
+     * The response is what <code>getVersionedSettings</code> returns for the same variant; with none named,
+     * versioned settings are omitted.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
+     */
+    public VersionedAgentSettings patchVersionedSettings(String organizationReferenceId, String agentReferenceId) {
+        return this.rawClient
+                .patchVersionedSettings(organizationReferenceId, agentReferenceId)
+                .body();
+    }
+
+    /**
+     * Update the agent's settings that can be versioned per agent variant (see <code>AgentSettingName</code>).
+     * Only the specified fields change; a null value clears one.
+     * <p>A specified setting that is versioned on the agent is staged in the named variant, live once
+     * the variant is published; the rest are updated on the agent directly. The variant rule of
+     * <code>getVersionedSettings</code> applies to the specified settings (to all, when none is specified).
+     * The response is what <code>getVersionedSettings</code> returns for the same variant; with none named,
+     * versioned settings are omitted.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
+     */
+    public VersionedAgentSettings patchVersionedSettings(
+            String organizationReferenceId, String agentReferenceId, VersionedAgentSettingsPatchRequest request) {
+        return this.rawClient
+                .patchVersionedSettings(organizationReferenceId, agentReferenceId, request)
+                .body();
+    }
+
+    /**
+     * Update the agent's settings that can be versioned per agent variant (see <code>AgentSettingName</code>).
+     * Only the specified fields change; a null value clears one.
+     * <p>A specified setting that is versioned on the agent is staged in the named variant, live once
+     * the variant is published; the rest are updated on the agent directly. The variant rule of
+     * <code>getVersionedSettings</code> applies to the specified settings (to all, when none is specified).
+     * The response is what <code>getVersionedSettings</code> returns for the same variant; with none named,
+     * versioned settings are omitted.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
+     */
+    public VersionedAgentSettings patchVersionedSettings(
+            String organizationReferenceId,
+            String agentReferenceId,
+            VersionedAgentSettingsPatchRequest request,
+            RequestOptions requestOptions) {
+        return this.rawClient
+                .patchVersionedSettings(organizationReferenceId, agentReferenceId, request, requestOptions)
                 .body();
     }
 }

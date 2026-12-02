@@ -33,10 +33,6 @@ public final class IntelligentFieldDetailResponse
         implements IIntelligentFieldResponse, IIntelligentFieldBase, ICapabilityBase, IIntelligentFieldCore {
     private final EntityId fieldId;
 
-    private final Optional<ChangeAuthor> createdBy;
-
-    private final Optional<ChangeAuthor> updatedBy;
-
     private final EntityType entityType;
 
     private final Optional<EntityIdWithoutAgent> variantId;
@@ -51,6 +47,10 @@ public final class IntelligentFieldDetailResponse
 
     private final CapabilityStatus status;
 
+    private final Optional<ChangeAuthor> createdBy;
+
+    private final Optional<ChangeAuthor> updatedBy;
+
     private final IntelligentFieldType validationType;
 
     private final String definition;
@@ -63,8 +63,6 @@ public final class IntelligentFieldDetailResponse
 
     private IntelligentFieldDetailResponse(
             EntityId fieldId,
-            Optional<ChangeAuthor> createdBy,
-            Optional<ChangeAuthor> updatedBy,
             EntityType entityType,
             Optional<EntityIdWithoutAgent> variantId,
             String name,
@@ -72,14 +70,14 @@ public final class IntelligentFieldDetailResponse
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
             CapabilityStatus status,
+            Optional<ChangeAuthor> createdBy,
+            Optional<ChangeAuthor> updatedBy,
             IntelligentFieldType validationType,
             String definition,
             Optional<List<EnumOption>> enumOptions,
             Optional<List<CharterSummary>> referencingCharters,
             Map<String, Object> additionalProperties) {
         this.fieldId = fieldId;
-        this.createdBy = createdBy;
-        this.updatedBy = updatedBy;
         this.entityType = entityType;
         this.variantId = variantId;
         this.name = name;
@@ -87,6 +85,8 @@ public final class IntelligentFieldDetailResponse
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.status = status;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.validationType = validationType;
         this.definition = definition;
         this.enumOptions = enumOptions;
@@ -104,25 +104,7 @@ public final class IntelligentFieldDetailResponse
     }
 
     /**
-     * @return Who wrote this version of the field. Absent when no one was recorded. Shown in Agent Designer as &quot;Created by&quot; on a field a variant adds.
-     */
-    @JsonProperty("createdBy")
-    @java.lang.Override
-    public Optional<ChangeAuthor> getCreatedBy() {
-        return createdBy;
-    }
-
-    /**
-     * @return Who last changed this version of the field. Absent when no one was recorded. Shown in Agent Designer as &quot;Modified by&quot; on a field a variant changes.
-     */
-    @JsonProperty("updatedBy")
-    @java.lang.Override
-    public Optional<ChangeAuthor> getUpdatedBy() {
-        return updatedBy;
-    }
-
-    /**
-     * @return Target entity type for evaluation. CONVERSATION is supported, and AGENT_USER is supported for agents with user-level intelligent fields enabled. The backend will return an error for other types. Shown in Agent Designer as &quot;Target&quot;, with <code>CONVERSATION</code> as &quot;On conversations&quot; and <code>AGENT_USER</code> as &quot;On users&quot;.
+     * @return Target entity type for evaluation. CONVERSATION is supported, and AGENT_USER is supported for agents with user-level intelligent fields enabled. The backend will return an error for other types. Only a <code>CONVERSATION</code> field can be used in a charter or segment precondition. An <code>AGENT_USER</code> field has no value on a conversation, so a precondition that names one is rejected. Shown in Agent Designer as &quot;Target&quot;, with <code>CONVERSATION</code> as &quot;On conversations&quot; and <code>AGENT_USER</code> as &quot;On users&quot;.
      */
     @JsonProperty("entityType")
     @java.lang.Override
@@ -187,6 +169,24 @@ public final class IntelligentFieldDetailResponse
     }
 
     /**
+     * @return Who created the capability. For an intelligent field, who wrote the version this response reads. Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    @java.lang.Override
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
+     * @return Who last changed the capability, as <code>updatedAt</code> dates it. For an intelligent field, who last changed this version. Absent when no one was recorded.
+     */
+    @JsonProperty("updatedBy")
+    @java.lang.Override
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
+    }
+
+    /**
      * @return The type of value this field holds. It constrains the schema the LLM is asked to fill
      * and the JSON type of the computed <code>value</code>.
      * <ul>
@@ -247,8 +247,6 @@ public final class IntelligentFieldDetailResponse
 
     private boolean equalTo(IntelligentFieldDetailResponse other) {
         return fieldId.equals(other.fieldId)
-                && createdBy.equals(other.createdBy)
-                && updatedBy.equals(other.updatedBy)
                 && entityType.equals(other.entityType)
                 && variantId.equals(other.variantId)
                 && name.equals(other.name)
@@ -256,6 +254,8 @@ public final class IntelligentFieldDetailResponse
                 && createdAt.equals(other.createdAt)
                 && updatedAt.equals(other.updatedAt)
                 && status.equals(other.status)
+                && createdBy.equals(other.createdBy)
+                && updatedBy.equals(other.updatedBy)
                 && validationType.equals(other.validationType)
                 && definition.equals(other.definition)
                 && enumOptions.equals(other.enumOptions)
@@ -266,8 +266,6 @@ public final class IntelligentFieldDetailResponse
     public int hashCode() {
         return Objects.hash(
                 this.fieldId,
-                this.createdBy,
-                this.updatedBy,
                 this.entityType,
                 this.variantId,
                 this.name,
@@ -275,6 +273,8 @@ public final class IntelligentFieldDetailResponse
                 this.createdAt,
                 this.updatedAt,
                 this.status,
+                this.createdBy,
+                this.updatedBy,
                 this.validationType,
                 this.definition,
                 this.enumOptions,
@@ -301,7 +301,7 @@ public final class IntelligentFieldDetailResponse
 
     public interface EntityTypeStage {
         /**
-         * <p>Target entity type for evaluation. CONVERSATION is supported, and AGENT_USER is supported for agents with user-level intelligent fields enabled. The backend will return an error for other types. Shown in Agent Designer as &quot;Target&quot;, with <code>CONVERSATION</code> as &quot;On conversations&quot; and <code>AGENT_USER</code> as &quot;On users&quot;.</p>
+         * <p>Target entity type for evaluation. CONVERSATION is supported, and AGENT_USER is supported for agents with user-level intelligent fields enabled. The backend will return an error for other types. Only a <code>CONVERSATION</code> field can be used in a charter or segment precondition. An <code>AGENT_USER</code> field has no value on a conversation, so a precondition that names one is rejected. Shown in Agent Designer as &quot;Target&quot;, with <code>CONVERSATION</code> as &quot;On conversations&quot; and <code>AGENT_USER</code> as &quot;On users&quot;.</p>
          */
         NameStage entityType(@NotNull EntityType entityType);
     }
@@ -362,20 +362,6 @@ public final class IntelligentFieldDetailResponse
         IntelligentFieldDetailResponse build();
 
         /**
-         * <p>Who wrote this version of the field. Absent when no one was recorded. Shown in Agent Designer as &quot;Created by&quot; on a field a variant adds.</p>
-         */
-        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
-
-        _FinalStage createdBy(ChangeAuthor createdBy);
-
-        /**
-         * <p>Who last changed this version of the field. Absent when no one was recorded. Shown in Agent Designer as &quot;Modified by&quot; on a field a variant changes.</p>
-         */
-        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
-
-        _FinalStage updatedBy(ChangeAuthor updatedBy);
-
-        /**
          * <p>On a request, the agent variant to stage the write in. On a response, the variant the request named, if any; absent when it named none.</p>
          */
         _FinalStage variantId(Optional<EntityIdWithoutAgent> variantId);
@@ -389,6 +375,20 @@ public final class IntelligentFieldDetailResponse
         _FinalStage description(Optional<String> description);
 
         _FinalStage description(String description);
+
+        /**
+         * <p>Who created the capability. For an intelligent field, who wrote the version this response reads. Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
+         * <p>Who last changed the capability, as <code>updatedAt</code> dates it. For an intelligent field, who last changed this version. Absent when no one was recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
 
         /**
          * <p>The finite set of values this field may take. Omit to let the LLM produce any value of
@@ -440,13 +440,13 @@ public final class IntelligentFieldDetailResponse
 
         private Optional<List<EnumOption>> enumOptions = Optional.empty();
 
-        private Optional<String> description = Optional.empty();
-
-        private Optional<EntityIdWithoutAgent> variantId = Optional.empty();
-
         private Optional<ChangeAuthor> updatedBy = Optional.empty();
 
         private Optional<ChangeAuthor> createdBy = Optional.empty();
+
+        private Optional<String> description = Optional.empty();
+
+        private Optional<EntityIdWithoutAgent> variantId = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -456,8 +456,6 @@ public final class IntelligentFieldDetailResponse
         @java.lang.Override
         public Builder from(IntelligentFieldDetailResponse other) {
             fieldId(other.getFieldId());
-            createdBy(other.getCreatedBy());
-            updatedBy(other.getUpdatedBy());
             entityType(other.getEntityType());
             variantId(other.getVariantId());
             name(other.getName());
@@ -465,6 +463,8 @@ public final class IntelligentFieldDetailResponse
             createdAt(other.getCreatedAt());
             updatedAt(other.getUpdatedAt());
             status(other.getStatus());
+            createdBy(other.getCreatedBy());
+            updatedBy(other.getUpdatedBy());
             validationType(other.getValidationType());
             definition(other.getDefinition());
             enumOptions(other.getEnumOptions());
@@ -485,8 +485,8 @@ public final class IntelligentFieldDetailResponse
         }
 
         /**
-         * <p>Target entity type for evaluation. CONVERSATION is supported, and AGENT_USER is supported for agents with user-level intelligent fields enabled. The backend will return an error for other types. Shown in Agent Designer as &quot;Target&quot;, with <code>CONVERSATION</code> as &quot;On conversations&quot; and <code>AGENT_USER</code> as &quot;On users&quot;.</p>
-         * <p>Target entity type for evaluation. CONVERSATION is supported, and AGENT_USER is supported for agents with user-level intelligent fields enabled. The backend will return an error for other types. Shown in Agent Designer as &quot;Target&quot;, with <code>CONVERSATION</code> as &quot;On conversations&quot; and <code>AGENT_USER</code> as &quot;On users&quot;.</p>
+         * <p>Target entity type for evaluation. CONVERSATION is supported, and AGENT_USER is supported for agents with user-level intelligent fields enabled. The backend will return an error for other types. Only a <code>CONVERSATION</code> field can be used in a charter or segment precondition. An <code>AGENT_USER</code> field has no value on a conversation, so a precondition that names one is rejected. Shown in Agent Designer as &quot;Target&quot;, with <code>CONVERSATION</code> as &quot;On conversations&quot; and <code>AGENT_USER</code> as &quot;On users&quot;.</p>
+         * <p>Target entity type for evaluation. CONVERSATION is supported, and AGENT_USER is supported for agents with user-level intelligent fields enabled. The backend will return an error for other types. Only a <code>CONVERSATION</code> field can be used in a charter or segment precondition. An <code>AGENT_USER</code> field has no value on a conversation, so a precondition that names one is rejected. Shown in Agent Designer as &quot;Target&quot;, with <code>CONVERSATION</code> as &quot;On conversations&quot; and <code>AGENT_USER</code> as &quot;On users&quot;.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -637,6 +637,46 @@ public final class IntelligentFieldDetailResponse
         }
 
         /**
+         * <p>Who last changed the capability, as <code>updatedAt</code> dates it. For an intelligent field, who last changed this version. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed the capability, as <code>updatedAt</code> dates it. For an intelligent field, who last changed this version. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>Who created the capability. For an intelligent field, who wrote the version this response reads. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who created the capability. For an intelligent field, who wrote the version this response reads. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
+            return this;
+        }
+
+        /**
          * <p>What the capability does. Shown to whoever manages the agent, and for the types the LLM
          * can choose between, used to decide when the capability applies.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
@@ -678,52 +718,10 @@ public final class IntelligentFieldDetailResponse
             return this;
         }
 
-        /**
-         * <p>Who last changed this version of the field. Absent when no one was recorded. Shown in Agent Designer as &quot;Modified by&quot; on a field a variant changes.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
-            this.updatedBy = Optional.ofNullable(updatedBy);
-            return this;
-        }
-
-        /**
-         * <p>Who last changed this version of the field. Absent when no one was recorded. Shown in Agent Designer as &quot;Modified by&quot; on a field a variant changes.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
-        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
-            this.updatedBy = updatedBy;
-            return this;
-        }
-
-        /**
-         * <p>Who wrote this version of the field. Absent when no one was recorded. Shown in Agent Designer as &quot;Created by&quot; on a field a variant adds.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage createdBy(ChangeAuthor createdBy) {
-            this.createdBy = Optional.ofNullable(createdBy);
-            return this;
-        }
-
-        /**
-         * <p>Who wrote this version of the field. Absent when no one was recorded. Shown in Agent Designer as &quot;Created by&quot; on a field a variant adds.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
-        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
-            this.createdBy = createdBy;
-            return this;
-        }
-
         @java.lang.Override
         public IntelligentFieldDetailResponse build() {
             return new IntelligentFieldDetailResponse(
                     fieldId,
-                    createdBy,
-                    updatedBy,
                     entityType,
                     variantId,
                     name,
@@ -731,6 +729,8 @@ public final class IntelligentFieldDetailResponse
                     createdAt,
                     updatedAt,
                     status,
+                    createdBy,
+                    updatedBy,
                     validationType,
                     definition,
                     enumOptions,

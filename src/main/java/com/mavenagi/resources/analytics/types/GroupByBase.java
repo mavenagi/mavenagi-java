@@ -30,7 +30,7 @@ public final class GroupByBase implements IGroupByBase {
     }
 
     /**
-     * @return Limits the number of groups returned (defaults to 100 if omitted).
+     * @return Limits the number of groups returned. Must be between 1 and 10,000; defaults to 100 if omitted.
      */
     @JsonProperty("limit")
     @java.lang.Override
@@ -82,7 +82,7 @@ public final class GroupByBase implements IGroupByBase {
         }
 
         /**
-         * <p>Limits the number of groups returned (defaults to 100 if omitted).</p>
+         * <p>Limits the number of groups returned. Must be between 1 and 10,000; defaults to 100 if omitted.</p>
          */
         @JsonSetter(value = "limit", nulls = Nulls.SKIP)
         public Builder limit(Optional<Integer> limit) {

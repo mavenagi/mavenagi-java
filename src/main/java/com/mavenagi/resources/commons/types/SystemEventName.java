@@ -25,8 +25,13 @@ public final class SystemEventName {
     public static final SystemEventName INTEGRATION_DISCONNECTED =
             new SystemEventName(Value.INTEGRATION_DISCONNECTED, "INTEGRATION_DISCONNECTED");
 
+    public static final SystemEventName TRIGGER_SCHEDULE_FIRED =
+            new SystemEventName(Value.TRIGGER_SCHEDULE_FIRED, "TRIGGER_SCHEDULE_FIRED");
+
     public static final SystemEventName NOTIFICATION_DELIVERED =
             new SystemEventName(Value.NOTIFICATION_DELIVERED, "NOTIFICATION_DELIVERED");
+
+    public static final SystemEventName AGENT_CREATED = new SystemEventName(Value.AGENT_CREATED, "AGENT_CREATED");
 
     public static final SystemEventName APP_UPDATED = new SystemEventName(Value.APP_UPDATED, "APP_UPDATED");
 
@@ -92,8 +97,12 @@ public final class SystemEventName {
                 return visitor.visitAppInstalled();
             case INTEGRATION_DISCONNECTED:
                 return visitor.visitIntegrationDisconnected();
+            case TRIGGER_SCHEDULE_FIRED:
+                return visitor.visitTriggerScheduleFired();
             case NOTIFICATION_DELIVERED:
                 return visitor.visitNotificationDelivered();
+            case AGENT_CREATED:
+                return visitor.visitAgentCreated();
             case APP_UPDATED:
                 return visitor.visitAppUpdated();
             case INTEGRATION_CONNECTED:
@@ -131,8 +140,12 @@ public final class SystemEventName {
                 return APP_INSTALLED;
             case "INTEGRATION_DISCONNECTED":
                 return INTEGRATION_DISCONNECTED;
+            case "TRIGGER_SCHEDULE_FIRED":
+                return TRIGGER_SCHEDULE_FIRED;
             case "NOTIFICATION_DELIVERED":
                 return NOTIFICATION_DELIVERED;
+            case "AGENT_CREATED":
+                return AGENT_CREATED;
             case "APP_UPDATED":
                 return APP_UPDATED;
             case "INTEGRATION_CONNECTED":
@@ -181,7 +194,11 @@ public final class SystemEventName {
 
         USER_MESSAGE_CREATED,
 
+        TRIGGER_SCHEDULE_FIRED,
+
         INTELLIGENT_FIELD_VALUE_CHANGED,
+
+        AGENT_CREATED,
 
         UNKNOWN
     }
@@ -215,7 +232,11 @@ public final class SystemEventName {
 
         T visitUserMessageCreated();
 
+        T visitTriggerScheduleFired();
+
         T visitIntelligentFieldValueChanged();
+
+        T visitAgentCreated();
 
         T visitUnknown(String unknownType);
     }

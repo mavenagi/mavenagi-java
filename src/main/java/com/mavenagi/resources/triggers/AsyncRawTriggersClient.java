@@ -447,7 +447,11 @@ public class AsyncRawTriggersClient {
     }
 
     /**
-     * Updates an event trigger. <code>enabled</code> and <code>condition</code> are the editable fields.
+     * Updates an event trigger. <code>enabled</code>, <code>condition</code>, <code>schedule</code>, <code>wait</code> and <code>rateLimit</code> are
+     * the editable fields.
+     * <p>While timing is not available for the agent, setting <code>schedule</code>, <code>wait</code> or <code>rateLimit</code>
+     * answers 400. Clearing one with an explicit null still succeeds; a trigger whose
+     * <code>timingActive</code> is false is delivered again once none of the three is left.</p>
      * <p><code>PATCH /v1/capabilities/TRIGGER/{referenceId}</code> with a <code>status</code> also turns a trigger on and
      * off, the same way it publishes and unpublishes any kind of capability.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
@@ -457,7 +461,11 @@ public class AsyncRawTriggersClient {
     }
 
     /**
-     * Updates an event trigger. <code>enabled</code> and <code>condition</code> are the editable fields.
+     * Updates an event trigger. <code>enabled</code>, <code>condition</code>, <code>schedule</code>, <code>wait</code> and <code>rateLimit</code> are
+     * the editable fields.
+     * <p>While timing is not available for the agent, setting <code>schedule</code>, <code>wait</code> or <code>rateLimit</code>
+     * answers 400. Clearing one with an explicit null still succeeds; a trigger whose
+     * <code>timingActive</code> is false is delivered again once none of the three is left.</p>
      * <p><code>PATCH /v1/capabilities/TRIGGER/{referenceId}</code> with a <code>status</code> also turns a trigger on and
      * off, the same way it publishes and unpublishes any kind of capability.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
@@ -468,7 +476,11 @@ public class AsyncRawTriggersClient {
     }
 
     /**
-     * Updates an event trigger. <code>enabled</code> and <code>condition</code> are the editable fields.
+     * Updates an event trigger. <code>enabled</code>, <code>condition</code>, <code>schedule</code>, <code>wait</code> and <code>rateLimit</code> are
+     * the editable fields.
+     * <p>While timing is not available for the agent, setting <code>schedule</code>, <code>wait</code> or <code>rateLimit</code>
+     * answers 400. Clearing one with an explicit null still succeeds; a trigger whose
+     * <code>timingActive</code> is false is delivered again once none of the three is left.</p>
      * <p><code>PATCH /v1/capabilities/TRIGGER/{referenceId}</code> with a <code>status</code> also turns a trigger on and
      * off, the same way it publishes and unpublishes any kind of capability.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
@@ -489,6 +501,15 @@ public class AsyncRawTriggersClient {
         }
         if (request.getCondition().isPresent()) {
             properties.put("condition", request.getCondition());
+        }
+        if (request.getSchedule().isPresent()) {
+            properties.put("schedule", request.getSchedule());
+        }
+        if (request.getWait().isPresent()) {
+            properties.put("wait", request.getWait());
+        }
+        if (request.getRateLimit().isPresent()) {
+            properties.put("rateLimit", request.getRateLimit());
         }
         RequestBody body;
         try {

@@ -16,4 +16,8 @@ public interface ICapabilityBase {
     OffsetDateTime getUpdatedAt();
 
     CapabilityStatus getStatus();
+
+    Optional<ChangeAuthor> getCreatedBy();
+
+    Optional<ChangeAuthor> getUpdatedBy();
 }

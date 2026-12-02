@@ -73,6 +73,7 @@ public final class AgentUserTableRequest implements IAgentUserAnalyticsRequest {
     /**
      * @return Defines the time interval for grouping data. If specified, data is grouped accordingly based on the time they were created.
      * Example: If set to &quot;DAY,&quot; data will be aggregated by day.
+     * <code>HOUR</code> is not supported here, because the agent user filter has no date range.
      */
     @JsonProperty("timeGrouping")
     public Optional<TimeInterval> getTimeGrouping() {
@@ -81,6 +82,7 @@ public final class AgentUserTableRequest implements IAgentUserAnalyticsRequest {
 
     /**
      * @return Specifies the fields by which data should be grouped. Each unique combination forms a row.
+     * At most 3 fields.
      * If multiple fields are provided, the result is grouped by their unique value combinations.
      * If omitted or empty, all data is aggregated into a single row.
      * <code>CreatedAt</code> and <code>UpdatedAt</code> are rejected here; group by time with <code>timeGrouping</code>.
@@ -191,7 +193,8 @@ public final class AgentUserTableRequest implements IAgentUserAnalyticsRequest {
 
         /**
          * <p>Defines the time interval for grouping data. If specified, data is grouped accordingly based on the time they were created.
-         * Example: If set to &quot;DAY,&quot; data will be aggregated by day.</p>
+         * Example: If set to &quot;DAY,&quot; data will be aggregated by day.
+         * <code>HOUR</code> is not supported here, because the agent user filter has no date range.</p>
          */
         @JsonSetter(value = "timeGrouping", nulls = Nulls.SKIP)
         public Builder timeGrouping(Optional<TimeInterval> timeGrouping) {
@@ -206,6 +209,7 @@ public final class AgentUserTableRequest implements IAgentUserAnalyticsRequest {
 
         /**
          * <p>Specifies the fields by which data should be grouped. Each unique combination forms a row.
+         * At most 3 fields.
          * If multiple fields are provided, the result is grouped by their unique value combinations.
          * If omitted or empty, all data is aggregated into a single row.
          * <code>CreatedAt</code> and <code>UpdatedAt</code> are rejected here; group by time with <code>timeGrouping</code>.</p>

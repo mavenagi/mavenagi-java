@@ -56,7 +56,7 @@ public final class ConversationGetRequest {
     }
 
     /**
-     * @return Whether to return <code>logic</code> on each bot message. Defaults to <code>true</code>. Pass <code>false</code> to leave it out, which makes the response much smaller.
+     * @return Whether to return <code>logic</code> on each bot message. Defaults to <code>true</code>. Pass <code>false</code> to leave it out, which makes the response much smaller. Its <code>knowledge</code> item lists the documents the agent reviewed and used, including ones without a URL that <code>metadata.sources</code> leaves out.
      */
     @JsonProperty("includeLogic")
     public Optional<Boolean> getIncludeLogic() {
@@ -143,7 +143,7 @@ public final class ConversationGetRequest {
         }
 
         /**
-         * <p>Whether to return <code>logic</code> on each bot message. Defaults to <code>true</code>. Pass <code>false</code> to leave it out, which makes the response much smaller.</p>
+         * <p>Whether to return <code>logic</code> on each bot message. Defaults to <code>true</code>. Pass <code>false</code> to leave it out, which makes the response much smaller. Its <code>knowledge</code> item lists the documents the agent reviewed and used, including ones without a URL that <code>metadata.sources</code> leaves out.</p>
          */
         @JsonSetter(value = "includeLogic", nulls = Nulls.SKIP)
         public Builder includeLogic(Optional<Boolean> includeLogic) {

@@ -82,7 +82,7 @@ public final class AgentPrompting {
      * @return Instructions to an LLM that writes the reply when the user's message is blocked for harmful content (hate, self-harm, sexual or violence). The LLM sees only these instructions and the blocked message, not the agent's charters, knowledge or earlier messages. To send fixed wording, say so in the instructions, for example <code>Always reply with exactly: &quot;…&quot;</code>.
      * <p>A message flagged as a prompt attack always gets the default reply, even when it was also flagged for harmful content. So does every blocked message while this is not set.</p>
      * <p>Shown in Agent Designer as &quot;Content Safety Violation Message&quot;.</p>
-     * <p>Omitted while <code>CONTENT_SAFETY_VIOLATION_RESPONSE_PROMPT_TEXT</code> is in <code>getVersionedEntityTypes</code>; read it through <code>getVersionedSettings</code>.</p>
+     * <p>Omitted while <code>CONTENT_SAFETY_VIOLATION_RESPONSE_PROMPT_TEXT</code> is in <code>migrations.versionedEntityTypes</code>; read it through <code>getVersionedSettings</code>, naming an agent variant.</p>
      */
     @JsonProperty("contentSafetyViolationResponsePromptText")
     public Optional<String> getContentSafetyViolationResponsePromptText() {
@@ -181,7 +181,7 @@ public final class AgentPrompting {
          * <p>Instructions to an LLM that writes the reply when the user's message is blocked for harmful content (hate, self-harm, sexual or violence). The LLM sees only these instructions and the blocked message, not the agent's charters, knowledge or earlier messages. To send fixed wording, say so in the instructions, for example <code>Always reply with exactly: &quot;…&quot;</code>.</p>
          * <p>A message flagged as a prompt attack always gets the default reply, even when it was also flagged for harmful content. So does every blocked message while this is not set.</p>
          * <p>Shown in Agent Designer as &quot;Content Safety Violation Message&quot;.</p>
-         * <p>Omitted while <code>CONTENT_SAFETY_VIOLATION_RESPONSE_PROMPT_TEXT</code> is in <code>getVersionedEntityTypes</code>; read it through <code>getVersionedSettings</code>.</p>
+         * <p>Omitted while <code>CONTENT_SAFETY_VIOLATION_RESPONSE_PROMPT_TEXT</code> is in <code>migrations.versionedEntityTypes</code>; read it through <code>getVersionedSettings</code>, naming an agent variant.</p>
          */
         _FinalStage contentSafetyViolationResponsePromptText(Optional<String> contentSafetyViolationResponsePromptText);
 
@@ -247,7 +247,7 @@ public final class AgentPrompting {
          * <p>Instructions to an LLM that writes the reply when the user's message is blocked for harmful content (hate, self-harm, sexual or violence). The LLM sees only these instructions and the blocked message, not the agent's charters, knowledge or earlier messages. To send fixed wording, say so in the instructions, for example <code>Always reply with exactly: &quot;…&quot;</code>.</p>
          * <p>A message flagged as a prompt attack always gets the default reply, even when it was also flagged for harmful content. So does every blocked message while this is not set.</p>
          * <p>Shown in Agent Designer as &quot;Content Safety Violation Message&quot;.</p>
-         * <p>Omitted while <code>CONTENT_SAFETY_VIOLATION_RESPONSE_PROMPT_TEXT</code> is in <code>getVersionedEntityTypes</code>; read it through <code>getVersionedSettings</code>.</p>
+         * <p>Omitted while <code>CONTENT_SAFETY_VIOLATION_RESPONSE_PROMPT_TEXT</code> is in <code>migrations.versionedEntityTypes</code>; read it through <code>getVersionedSettings</code>, naming an agent variant.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -261,7 +261,7 @@ public final class AgentPrompting {
          * <p>Instructions to an LLM that writes the reply when the user's message is blocked for harmful content (hate, self-harm, sexual or violence). The LLM sees only these instructions and the blocked message, not the agent's charters, knowledge or earlier messages. To send fixed wording, say so in the instructions, for example <code>Always reply with exactly: &quot;…&quot;</code>.</p>
          * <p>A message flagged as a prompt attack always gets the default reply, even when it was also flagged for harmful content. So does every blocked message while this is not set.</p>
          * <p>Shown in Agent Designer as &quot;Content Safety Violation Message&quot;.</p>
-         * <p>Omitted while <code>CONTENT_SAFETY_VIOLATION_RESPONSE_PROMPT_TEXT</code> is in <code>getVersionedEntityTypes</code>; read it through <code>getVersionedSettings</code>.</p>
+         * <p>Omitted while <code>CONTENT_SAFETY_VIOLATION_RESPONSE_PROMPT_TEXT</code> is in <code>migrations.versionedEntityTypes</code>; read it through <code>getVersionedSettings</code>, naming an agent variant.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "contentSafetyViolationResponsePromptText", nulls = Nulls.SKIP)

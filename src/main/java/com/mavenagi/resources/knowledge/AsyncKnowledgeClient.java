@@ -81,6 +81,11 @@ public class AsyncKnowledgeClient {
 
     /**
      * Update a knowledge base or create it if it doesn't exist.
+     * <p>Every knowledge base this endpoint creates has type <code>API</code>. The request has no type field.</p>
+     * <p>Creating a knowledge base also opens its first version. To load it, add documents with
+     * <code>createKnowledgeDocument</code> and then call <code>finalizeKnowledgeBaseVersion</code>. Do not call
+     * <code>createKnowledgeBaseVersion</code> right after creating the knowledge base: it fails that first
+     * version and opens a second one. Updating an existing knowledge base does not open a version.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<KnowledgeBaseResponse> createOrUpdateKnowledgeBase(KnowledgeBaseRequest request) {
@@ -89,6 +94,11 @@ public class AsyncKnowledgeClient {
 
     /**
      * Update a knowledge base or create it if it doesn't exist.
+     * <p>Every knowledge base this endpoint creates has type <code>API</code>. The request has no type field.</p>
+     * <p>Creating a knowledge base also opens its first version. To load it, add documents with
+     * <code>createKnowledgeDocument</code> and then call <code>finalizeKnowledgeBaseVersion</code>. Do not call
+     * <code>createKnowledgeBaseVersion</code> right after creating the knowledge base: it fails that first
+     * version and opens a second one. Updating an existing knowledge base does not open a version.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<KnowledgeBaseResponse> createOrUpdateKnowledgeBase(
@@ -210,6 +220,9 @@ public class AsyncKnowledgeClient {
 
     /**
      * Rolls the knowledge base back to its previous published version.
+     * <p>&lt;Warning&gt;This endpoint is in development and is not supported on every agent yet. Where it
+     * isn't, it returns 404. It also returns 404 when the knowledge base has no earlier published
+     * version to roll back to.&lt;/Warning&gt;</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<Void> rollbackKnowledgeBaseVersion(String knowledgeBaseReferenceId) {
@@ -220,6 +233,9 @@ public class AsyncKnowledgeClient {
 
     /**
      * Rolls the knowledge base back to its previous published version.
+     * <p>&lt;Warning&gt;This endpoint is in development and is not supported on every agent yet. Where it
+     * isn't, it returns 404. It also returns 404 when the knowledge base has no earlier published
+     * version to roll back to.&lt;/Warning&gt;</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<Void> rollbackKnowledgeBaseVersion(
@@ -267,7 +283,11 @@ public class AsyncKnowledgeClient {
 
     /**
      * Create a new knowledge base version.
+     * The knowledge base is looked up under the calling app, so these calls can't reach a knowledge base another app created.
      * <p>If an existing version is in progress, then that version will be finalized in an error state.</p>
+     * <p>A new knowledge base already has an open first version from <code>createOrUpdateKnowledgeBase</code>.
+     * Add the first documents to that version and finalize it. Call this endpoint for later
+     * refreshes. Calling it right after creating the knowledge base leaves the first version <code>FAILED</code>.</p>
      * <p>If another version create for the same knowledge base is still in progress, this request may
      * return 503 with a <code>Retry-After</code> header. Nothing is changed in that case, so it is safe to retry.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
@@ -281,7 +301,11 @@ public class AsyncKnowledgeClient {
 
     /**
      * Create a new knowledge base version.
+     * The knowledge base is looked up under the calling app, so these calls can't reach a knowledge base another app created.
      * <p>If an existing version is in progress, then that version will be finalized in an error state.</p>
+     * <p>A new knowledge base already has an open first version from <code>createOrUpdateKnowledgeBase</code>.
+     * Add the first documents to that version and finalize it. Call this endpoint for later
+     * refreshes. Calling it right after creating the knowledge base leaves the first version <code>FAILED</code>.</p>
      * <p>If another version create for the same knowledge base is still in progress, this request may
      * return 503 with a <code>Retry-After</code> header. Nothing is changed in that case, so it is safe to retry.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
@@ -295,6 +319,7 @@ public class AsyncKnowledgeClient {
 
     /**
      * Finalize the latest knowledge base version. Required to indicate the version is complete. Will throw an exception if the latest version is not in progress.
+     * The knowledge base is looked up under the calling app, so these calls can't reach a knowledge base another app created.
      * <p>A <code>FULL</code> version starts empty and replaces the live documents. Finalizing a <code>FULL</code> version
      * with status <code>SUCCEEDED</code> (the default when <code>status</code> is omitted) succeeds even if no
      * documents were added to it, and once it is processed the knowledge base has no documents.
@@ -310,6 +335,7 @@ public class AsyncKnowledgeClient {
 
     /**
      * Finalize the latest knowledge base version. Required to indicate the version is complete. Will throw an exception if the latest version is not in progress.
+     * The knowledge base is looked up under the calling app, so these calls can't reach a knowledge base another app created.
      * <p>A <code>FULL</code> version starts empty and replaces the live documents. Finalizing a <code>FULL</code> version
      * with status <code>SUCCEEDED</code> (the default when <code>status</code> is omitted) succeeds even if no
      * documents were added to it, and once it is processed the knowledge base has no documents.
@@ -326,6 +352,7 @@ public class AsyncKnowledgeClient {
 
     /**
      * Finalize the latest knowledge base version. Required to indicate the version is complete. Will throw an exception if the latest version is not in progress.
+     * The knowledge base is looked up under the calling app, so these calls can't reach a knowledge base another app created.
      * <p>A <code>FULL</code> version starts empty and replaces the live documents. Finalizing a <code>FULL</code> version
      * with status <code>SUCCEEDED</code> (the default when <code>status</code> is omitted) succeeds even if no
      * documents were added to it, and once it is processed the knowledge base has no documents.
@@ -443,6 +470,7 @@ public class AsyncKnowledgeClient {
     /**
      * Create or update a knowledge document. Requires an existing knowledge base with an in progress version.
      * Will throw an exception if the latest version is not in progress.
+     * The knowledge base is looked up under the calling app, so these calls can't reach a knowledge base another app created.
      * <p>&lt;Tip&gt;
      * This API maintains document version history. If for the same reference ID none of the `title`, `text`, `sourceUrl`, `metadata` fields
      * have changed, a new document version will not be created. The existing version will be reused.
@@ -459,6 +487,7 @@ public class AsyncKnowledgeClient {
     /**
      * Create or update a knowledge document. Requires an existing knowledge base with an in progress version.
      * Will throw an exception if the latest version is not in progress.
+     * The knowledge base is looked up under the calling app, so these calls can't reach a knowledge base another app created.
      * <p>&lt;Tip&gt;
      * This API maintains document version history. If for the same reference ID none of the `title`, `text`, `sourceUrl`, `metadata` fields
      * have changed, a new document version will not be created. The existing version will be reused.
@@ -475,6 +504,7 @@ public class AsyncKnowledgeClient {
     /**
      * Delete knowledge document from a specific version.
      * Requires an existing knowledge base with an in progress version of type PARTIAL. Will throw an exception if the version is not in progress.
+     * The knowledge base is looked up under the calling app, so these calls can't reach a knowledge base another app created.
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>delete:documents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<Void> deleteKnowledgeDocument(
@@ -487,6 +517,7 @@ public class AsyncKnowledgeClient {
     /**
      * Delete knowledge document from a specific version.
      * Requires an existing knowledge base with an in progress version of type PARTIAL. Will throw an exception if the version is not in progress.
+     * The knowledge base is looked up under the calling app, so these calls can't reach a knowledge base another app created.
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>delete:documents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<Void> deleteKnowledgeDocument(
