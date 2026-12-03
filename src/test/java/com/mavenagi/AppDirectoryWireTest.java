@@ -41,7 +41,7 @@ public class AppDirectoryWireTest {
     public void testSearch() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"apps\":[{\"installed\":\"INSTALLED\",\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"creator\":{\"organizationId\":\"organizationId\",\"name\":\"name\",\"website\":\"website\",\"email\":\"email\",\"phone\":\"phone\"},\"visibility\":\"IN_DEVELOPMENT\",\"description\":\"description\",\"shortDescription\":\"shortDescription\",\"logoUrl\":\"logoUrl\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"],\"isAgentApp\":true},{\"installed\":\"INSTALLED\",\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"creator\":{\"organizationId\":\"organizationId\",\"name\":\"name\",\"website\":\"website\",\"email\":\"email\",\"phone\":\"phone\"},\"visibility\":\"IN_DEVELOPMENT\",\"description\":\"description\",\"shortDescription\":\"shortDescription\",\"logoUrl\":\"logoUrl\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"],\"isAgentApp\":true}],\"allAppsCountByFilter\":{\"countByVisibility\":{\"IN_DEVELOPMENT\":1},\"countByCategory\":{\"COMMUNICATION\":1}},\"installedAppsCountByFilter\":{\"countByVisibility\":{\"IN_DEVELOPMENT\":1},\"countByCategory\":{\"COMMUNICATION\":1}},\"number\":1,\"size\":1,\"totalElements\":1000000,\"totalPages\":1}"));
+            .setBody("{\"apps\":[{\"installed\":\"INSTALLED\",\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"creator\":{\"organizationId\":\"organizationId\",\"name\":\"name\",\"website\":\"website\",\"email\":\"email\",\"phone\":\"phone\"},\"visibility\":\"IN_DEVELOPMENT\",\"logoUrl\":\"logoUrl\",\"isAgentApp\":true,\"description\":\"description\",\"shortDescription\":\"shortDescription\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"]},{\"installed\":\"INSTALLED\",\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"creator\":{\"organizationId\":\"organizationId\",\"name\":\"name\",\"website\":\"website\",\"email\":\"email\",\"phone\":\"phone\"},\"visibility\":\"IN_DEVELOPMENT\",\"logoUrl\":\"logoUrl\",\"isAgentApp\":true,\"description\":\"description\",\"shortDescription\":\"shortDescription\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"]}],\"allAppsCountByFilter\":{\"countByVisibility\":{\"IN_DEVELOPMENT\":1},\"countByCategory\":{\"COMMUNICATION\":1}},\"installedAppsCountByFilter\":{\"countByVisibility\":{\"IN_DEVELOPMENT\":1},\"countByCategory\":{\"COMMUNICATION\":1}},\"number\":1,\"size\":1,\"totalElements\":1000000,\"totalPages\":1}"));
         AppsResponse response = client.appDirectory().search(
             DirectoryAppsSearchRequest
                 .builder()
@@ -96,9 +96,10 @@ public class AppDirectoryWireTest {
             + "        \"phone\": \"phone\"\n"
             + "      },\n"
             + "      \"visibility\": \"IN_DEVELOPMENT\",\n"
+            + "      \"logoUrl\": \"logoUrl\",\n"
+            + "      \"isAgentApp\": true,\n"
             + "      \"description\": \"description\",\n"
             + "      \"shortDescription\": \"shortDescription\",\n"
-            + "      \"logoUrl\": \"logoUrl\",\n"
             + "      \"categories\": [\n"
             + "        \"COMMUNICATION\",\n"
             + "        \"COMMUNICATION\"\n"
@@ -106,8 +107,7 @@ public class AppDirectoryWireTest {
             + "      \"capabilities\": [\n"
             + "        \"ACTIONS\",\n"
             + "        \"ACTIONS\"\n"
-            + "      ],\n"
-            + "      \"isAgentApp\": true\n"
+            + "      ]\n"
             + "    },\n"
             + "    {\n"
             + "      \"installed\": \"INSTALLED\",\n"
@@ -122,9 +122,10 @@ public class AppDirectoryWireTest {
             + "        \"phone\": \"phone\"\n"
             + "      },\n"
             + "      \"visibility\": \"IN_DEVELOPMENT\",\n"
+            + "      \"logoUrl\": \"logoUrl\",\n"
+            + "      \"isAgentApp\": true,\n"
             + "      \"description\": \"description\",\n"
             + "      \"shortDescription\": \"shortDescription\",\n"
-            + "      \"logoUrl\": \"logoUrl\",\n"
             + "      \"categories\": [\n"
             + "        \"COMMUNICATION\",\n"
             + "        \"COMMUNICATION\"\n"
@@ -132,8 +133,7 @@ public class AppDirectoryWireTest {
             + "      \"capabilities\": [\n"
             + "        \"ACTIONS\",\n"
             + "        \"ACTIONS\"\n"
-            + "      ],\n"
-            + "      \"isAgentApp\": true\n"
+            + "      ]\n"
             + "    }\n"
             + "  ],\n"
             + "  \"allAppsCountByFilter\": {\n"
@@ -184,7 +184,7 @@ public class AppDirectoryWireTest {
     public void testGet() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"installed\":\"INSTALLED\",\"settings\":{\"key\":\"value\"},\"installationInstructions\":\"installationInstructions\",\"instructions\":\"instructions\",\"previewUrl\":\"previewUrl\",\"links\":[{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"},{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"}],\"settingsSchema\":[{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true},{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true}],\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"creator\":{\"organizationId\":\"organizationId\",\"name\":\"name\",\"website\":\"website\",\"email\":\"email\",\"phone\":\"phone\"},\"visibility\":\"IN_DEVELOPMENT\",\"description\":\"description\",\"shortDescription\":\"shortDescription\",\"logoUrl\":\"logoUrl\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"],\"isAgentApp\":true}"));
+            .setBody("{\"installed\":\"INSTALLED\",\"settings\":{\"key\":\"value\"},\"previewUrl\":\"previewUrl\",\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"creator\":{\"organizationId\":\"organizationId\",\"name\":\"name\",\"website\":\"website\",\"email\":\"email\",\"phone\":\"phone\"},\"visibility\":\"IN_DEVELOPMENT\",\"logoUrl\":\"logoUrl\",\"isAgentApp\":true,\"description\":\"description\",\"shortDescription\":\"shortDescription\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"],\"installationInstructions\":\"installationInstructions\",\"instructions\":\"instructions\",\"links\":[{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"},{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"}],\"settingsSchema\":[{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true},{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true}]}"));
         MarketplaceAppDetail response = client.appDirectory().get("appId");
         RecordedRequest request = server.takeRequest();
         Assertions.assertNotNull(request);
@@ -199,9 +199,32 @@ public class AppDirectoryWireTest {
             + "  \"settings\": {\n"
             + "    \"key\": \"value\"\n"
             + "  },\n"
+            + "  \"previewUrl\": \"previewUrl\",\n"
+            + "  \"id\": \"id\",\n"
+            + "  \"name\": \"name\",\n"
+            + "  \"developerOrganizationId\": \"developerOrganizationId\",\n"
+            + "  \"creator\": {\n"
+            + "    \"organizationId\": \"organizationId\",\n"
+            + "    \"name\": \"name\",\n"
+            + "    \"website\": \"website\",\n"
+            + "    \"email\": \"email\",\n"
+            + "    \"phone\": \"phone\"\n"
+            + "  },\n"
+            + "  \"visibility\": \"IN_DEVELOPMENT\",\n"
+            + "  \"logoUrl\": \"logoUrl\",\n"
+            + "  \"isAgentApp\": true,\n"
+            + "  \"description\": \"description\",\n"
+            + "  \"shortDescription\": \"shortDescription\",\n"
+            + "  \"categories\": [\n"
+            + "    \"COMMUNICATION\",\n"
+            + "    \"COMMUNICATION\"\n"
+            + "  ],\n"
+            + "  \"capabilities\": [\n"
+            + "    \"ACTIONS\",\n"
+            + "    \"ACTIONS\"\n"
+            + "  ],\n"
             + "  \"installationInstructions\": \"installationInstructions\",\n"
             + "  \"instructions\": \"instructions\",\n"
-            + "  \"previewUrl\": \"previewUrl\",\n"
             + "  \"links\": [\n"
             + "    {\n"
             + "      \"title\": \"title\",\n"
@@ -261,30 +284,7 @@ public class AppDirectoryWireTest {
             + "      \"visibility\": \"VISIBLE\",\n"
             + "      \"required\": true\n"
             + "    }\n"
-            + "  ],\n"
-            + "  \"id\": \"id\",\n"
-            + "  \"name\": \"name\",\n"
-            + "  \"developerOrganizationId\": \"developerOrganizationId\",\n"
-            + "  \"creator\": {\n"
-            + "    \"organizationId\": \"organizationId\",\n"
-            + "    \"name\": \"name\",\n"
-            + "    \"website\": \"website\",\n"
-            + "    \"email\": \"email\",\n"
-            + "    \"phone\": \"phone\"\n"
-            + "  },\n"
-            + "  \"visibility\": \"IN_DEVELOPMENT\",\n"
-            + "  \"description\": \"description\",\n"
-            + "  \"shortDescription\": \"shortDescription\",\n"
-            + "  \"logoUrl\": \"logoUrl\",\n"
-            + "  \"categories\": [\n"
-            + "    \"COMMUNICATION\",\n"
-            + "    \"COMMUNICATION\"\n"
-            + "  ],\n"
-            + "  \"capabilities\": [\n"
-            + "    \"ACTIONS\",\n"
-            + "    \"ACTIONS\"\n"
-            + "  ],\n"
-            + "  \"isAgentApp\": true\n"
+            + "  ]\n"
             + "}";
         JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
         JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);
@@ -313,7 +313,7 @@ public class AppDirectoryWireTest {
     public void testInstall() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"installed\":\"INSTALLED\",\"settings\":{\"key\":\"value\"},\"installationInstructions\":\"installationInstructions\",\"instructions\":\"instructions\",\"previewUrl\":\"previewUrl\",\"links\":[{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"},{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"}],\"settingsSchema\":[{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true},{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true}],\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"creator\":{\"organizationId\":\"organizationId\",\"name\":\"name\",\"website\":\"website\",\"email\":\"email\",\"phone\":\"phone\"},\"visibility\":\"IN_DEVELOPMENT\",\"description\":\"description\",\"shortDescription\":\"shortDescription\",\"logoUrl\":\"logoUrl\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"],\"isAgentApp\":true}"));
+            .setBody("{\"installed\":\"INSTALLED\",\"settings\":{\"key\":\"value\"},\"previewUrl\":\"previewUrl\",\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"creator\":{\"organizationId\":\"organizationId\",\"name\":\"name\",\"website\":\"website\",\"email\":\"email\",\"phone\":\"phone\"},\"visibility\":\"IN_DEVELOPMENT\",\"logoUrl\":\"logoUrl\",\"isAgentApp\":true,\"description\":\"description\",\"shortDescription\":\"shortDescription\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"],\"installationInstructions\":\"installationInstructions\",\"instructions\":\"instructions\",\"links\":[{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"},{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"}],\"settingsSchema\":[{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true},{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true}]}"));
         MarketplaceAppDetail response = client.appDirectory().install(
             "appId",
             InstallDirectoryAppRequest
@@ -366,9 +366,32 @@ public class AppDirectoryWireTest {
             + "  \"settings\": {\n"
             + "    \"key\": \"value\"\n"
             + "  },\n"
+            + "  \"previewUrl\": \"previewUrl\",\n"
+            + "  \"id\": \"id\",\n"
+            + "  \"name\": \"name\",\n"
+            + "  \"developerOrganizationId\": \"developerOrganizationId\",\n"
+            + "  \"creator\": {\n"
+            + "    \"organizationId\": \"organizationId\",\n"
+            + "    \"name\": \"name\",\n"
+            + "    \"website\": \"website\",\n"
+            + "    \"email\": \"email\",\n"
+            + "    \"phone\": \"phone\"\n"
+            + "  },\n"
+            + "  \"visibility\": \"IN_DEVELOPMENT\",\n"
+            + "  \"logoUrl\": \"logoUrl\",\n"
+            + "  \"isAgentApp\": true,\n"
+            + "  \"description\": \"description\",\n"
+            + "  \"shortDescription\": \"shortDescription\",\n"
+            + "  \"categories\": [\n"
+            + "    \"COMMUNICATION\",\n"
+            + "    \"COMMUNICATION\"\n"
+            + "  ],\n"
+            + "  \"capabilities\": [\n"
+            + "    \"ACTIONS\",\n"
+            + "    \"ACTIONS\"\n"
+            + "  ],\n"
             + "  \"installationInstructions\": \"installationInstructions\",\n"
             + "  \"instructions\": \"instructions\",\n"
-            + "  \"previewUrl\": \"previewUrl\",\n"
             + "  \"links\": [\n"
             + "    {\n"
             + "      \"title\": \"title\",\n"
@@ -428,30 +451,7 @@ public class AppDirectoryWireTest {
             + "      \"visibility\": \"VISIBLE\",\n"
             + "      \"required\": true\n"
             + "    }\n"
-            + "  ],\n"
-            + "  \"id\": \"id\",\n"
-            + "  \"name\": \"name\",\n"
-            + "  \"developerOrganizationId\": \"developerOrganizationId\",\n"
-            + "  \"creator\": {\n"
-            + "    \"organizationId\": \"organizationId\",\n"
-            + "    \"name\": \"name\",\n"
-            + "    \"website\": \"website\",\n"
-            + "    \"email\": \"email\",\n"
-            + "    \"phone\": \"phone\"\n"
-            + "  },\n"
-            + "  \"visibility\": \"IN_DEVELOPMENT\",\n"
-            + "  \"description\": \"description\",\n"
-            + "  \"shortDescription\": \"shortDescription\",\n"
-            + "  \"logoUrl\": \"logoUrl\",\n"
-            + "  \"categories\": [\n"
-            + "    \"COMMUNICATION\",\n"
-            + "    \"COMMUNICATION\"\n"
-            + "  ],\n"
-            + "  \"capabilities\": [\n"
-            + "    \"ACTIONS\",\n"
-            + "    \"ACTIONS\"\n"
-            + "  ],\n"
-            + "  \"isAgentApp\": true\n"
+            + "  ]\n"
             + "}";
         JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
         JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);

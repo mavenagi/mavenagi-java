@@ -56,6 +56,8 @@ public final class EntityType {
 
     public static final EntityType KNOWLEDGE_BASE = new EntityType(Value.KNOWLEDGE_BASE, "KNOWLEDGE_BASE");
 
+    public static final EntityType SCENARIO_RESULT = new EntityType(Value.SCENARIO_RESULT, "SCENARIO_RESULT");
+
     public static final EntityType MAVEN_USER = new EntityType(Value.MAVEN_USER, "MAVEN_USER");
 
     public static final EntityType CUSTOMER = new EntityType(Value.CUSTOMER, "CUSTOMER");
@@ -145,6 +147,8 @@ public final class EntityType {
                 return visitor.visitUser();
             case KNOWLEDGE_BASE:
                 return visitor.visitKnowledgeBase();
+            case SCENARIO_RESULT:
+                return visitor.visitScenarioResult();
             case MAVEN_USER:
                 return visitor.visitMavenUser();
             case CUSTOMER:
@@ -212,6 +216,8 @@ public final class EntityType {
                 return USER;
             case "KNOWLEDGE_BASE":
                 return KNOWLEDGE_BASE;
+            case "SCENARIO_RESULT":
+                return SCENARIO_RESULT;
             case "MAVEN_USER":
                 return MAVEN_USER;
             case "CUSTOMER":
@@ -282,6 +288,8 @@ public final class EntityType {
 
         SCENARIO_RUN,
 
+        SCENARIO_RESULT,
+
         FUNCTION,
 
         FUNCTION_VERSION,
@@ -343,6 +351,8 @@ public final class EntityType {
         T visitScenarioSuite();
 
         T visitScenarioRun();
+
+        T visitScenarioResult();
 
         T visitFunction();
 

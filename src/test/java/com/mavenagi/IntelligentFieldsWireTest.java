@@ -455,7 +455,7 @@ public class IntelligentFieldsWireTest {
     public void testSearchValues() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"values\":[{\"fieldId\":{\"referenceId\":\"ticket-priority\",\"appId\":\"zendesk\",\"organizationId\":\"acme\",\"agentId\":\"support\",\"type\":\"INTELLIGENT_FIELD\"},\"name\":\"Ticket Priority\",\"entityId\":{\"referenceId\":\"ticket-123\",\"appId\":\"zendesk\",\"organizationId\":\"acme\",\"agentId\":\"support\",\"type\":\"CONVERSATION\"},\"value\":\"HIGH\",\"confidence\":0.95,\"rationale\":\"The conversation mentions a production outage affecting multiple customers, indicating high urgency and impact.\",\"createdAt\":\"2024-01-15T10:30:00Z\"}],\"totalElements\":1,\"totalPages\":1,\"size\":20,\"number\":0}"));
+            .setBody("{\"values\":[{\"fieldId\":{\"referenceId\":\"ticket-priority\",\"appId\":\"zendesk\",\"organizationId\":\"acme\",\"agentId\":\"support\",\"type\":\"INTELLIGENT_FIELD\"},\"name\":\"Ticket Priority\",\"entityId\":{\"referenceId\":\"ticket-123\",\"appId\":\"zendesk\",\"organizationId\":\"acme\",\"agentId\":\"support\",\"type\":\"CONVERSATION\"},\"value\":\"HIGH\",\"confidence\":0.95,\"rationale\":\"The conversation mentions a production outage affecting multiple customers, indicating high urgency and impact.\",\"createdAt\":\"2024-01-15T10:30:00Z\",\"createdBy\":{\"name\":\"Maven AGI\"}}],\"totalElements\":1,\"totalPages\":1,\"size\":20,\"number\":0}"));
         IntelligentFieldValueSearchResponse response = client.intelligentFields().searchValues(
             IntelligentFieldValueSearchRequest
                 .builder()
@@ -585,7 +585,10 @@ public class IntelligentFieldsWireTest {
             + "      \"value\": \"HIGH\",\n"
             + "      \"confidence\": 0.95,\n"
             + "      \"rationale\": \"The conversation mentions a production outage affecting multiple customers, indicating high urgency and impact.\",\n"
-            + "      \"createdAt\": \"2024-01-15T10:30:00Z\"\n"
+            + "      \"createdAt\": \"2024-01-15T10:30:00Z\",\n"
+            + "      \"createdBy\": {\n"
+            + "        \"name\": \"Maven AGI\"\n"
+            + "      }\n"
             + "    }\n"
             + "  ],\n"
             + "  \"totalElements\": 1,\n"

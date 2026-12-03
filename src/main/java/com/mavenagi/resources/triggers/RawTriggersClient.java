@@ -411,6 +411,9 @@ public class RawTriggersClient {
         if (request.getRateLimit().isPresent()) {
             properties.put("rateLimit", request.getRateLimit());
         }
+        if (request.getFunctionBinding().isPresent()) {
+            properties.put("functionBinding", request.getFunctionBinding());
+        }
         RequestBody body;
         try {
             body = RequestBody.create(

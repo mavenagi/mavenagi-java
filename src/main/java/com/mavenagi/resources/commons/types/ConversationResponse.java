@@ -42,6 +42,10 @@ public final class ConversationResponse implements IConversationResponse, IBaseC
 
     private final Optional<OffsetDateTime> updatedAt;
 
+    private final Optional<ChangeAuthor> createdBy;
+
+    private final Optional<ChangeAuthor> updatedBy;
+
     private final Optional<Set<String>> tags;
 
     private final Optional<Map<String, String>> metadata;
@@ -81,6 +85,8 @@ public final class ConversationResponse implements IConversationResponse, IBaseC
             Optional<String> url,
             Optional<OffsetDateTime> createdAt,
             Optional<OffsetDateTime> updatedAt,
+            Optional<ChangeAuthor> createdBy,
+            Optional<ChangeAuthor> updatedBy,
             Optional<Set<String>> tags,
             Optional<Map<String, String>> metadata,
             Map<String, Map<String, String>> allMetadata,
@@ -104,6 +110,8 @@ public final class ConversationResponse implements IConversationResponse, IBaseC
         this.url = url;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.tags = tags;
         this.metadata = metadata;
         this.allMetadata = allMetadata;
@@ -193,6 +201,24 @@ public final class ConversationResponse implements IConversationResponse, IBaseC
     @java.lang.Override
     public Optional<OffsetDateTime> getUpdatedAt() {
         return updatedAt;
+    }
+
+    /**
+     * @return The caller whose request started the conversation. Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    @java.lang.Override
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
+     * @return Who last changed the conversation, as <code>updatedAt</code> dates it. Maven's own background work on the conversation, such as categorizing it or detecting its language, counts as a change and reads &quot;Maven AGI&quot; with no <code>actingAppId</code>, so this often names Maven rather than the last caller. Absent when no one was recorded.
+     */
+    @JsonProperty("updatedBy")
+    @java.lang.Override
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
     }
 
     /**
@@ -355,6 +381,8 @@ public final class ConversationResponse implements IConversationResponse, IBaseC
                 && url.equals(other.url)
                 && createdAt.equals(other.createdAt)
                 && updatedAt.equals(other.updatedAt)
+                && createdBy.equals(other.createdBy)
+                && updatedBy.equals(other.updatedBy)
                 && tags.equals(other.tags)
                 && metadata.equals(other.metadata)
                 && allMetadata.equals(other.allMetadata)
@@ -382,6 +410,8 @@ public final class ConversationResponse implements IConversationResponse, IBaseC
                 this.url,
                 this.createdAt,
                 this.updatedAt,
+                this.createdBy,
+                this.updatedBy,
                 this.tags,
                 this.metadata,
                 this.allMetadata,
@@ -529,6 +559,20 @@ public final class ConversationResponse implements IConversationResponse, IBaseC
         _FinalStage updatedAt(OffsetDateTime updatedAt);
 
         /**
+         * <p>The caller whose request started the conversation. Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
+         * <p>Who last changed the conversation, as <code>updatedAt</code> dates it. Maven's own background work on the conversation, such as categorizing it or detecting its language, counts as a change and reads &quot;Maven AGI&quot; with no <code>actingAppId</code>, so this often names Maven rather than the last caller. Absent when no one was recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
+
+        /**
          * <p>The tags of the conversation. Used for filtering in Agent Designer.</p>
          */
         _FinalStage tags(Optional<Set<String>> tags);
@@ -630,6 +674,10 @@ public final class ConversationResponse implements IConversationResponse, IBaseC
 
         private Optional<Set<String>> tags = Optional.empty();
 
+        private Optional<ChangeAuthor> updatedBy = Optional.empty();
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
+
         private Optional<OffsetDateTime> updatedAt = Optional.empty();
 
         private Optional<OffsetDateTime> createdAt = Optional.empty();
@@ -659,6 +707,8 @@ public final class ConversationResponse implements IConversationResponse, IBaseC
             url(other.getUrl());
             createdAt(other.getCreatedAt());
             updatedAt(other.getUpdatedAt());
+            createdBy(other.getCreatedBy());
+            updatedBy(other.getUpdatedBy());
             tags(other.getTags());
             metadata(other.getMetadata());
             allMetadata(other.getAllMetadata());
@@ -958,6 +1008,46 @@ public final class ConversationResponse implements IConversationResponse, IBaseC
         }
 
         /**
+         * <p>Who last changed the conversation, as <code>updatedAt</code> dates it. Maven's own background work on the conversation, such as categorizing it or detecting its language, counts as a change and reads &quot;Maven AGI&quot; with no <code>actingAppId</code>, so this often names Maven rather than the last caller. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed the conversation, as <code>updatedAt</code> dates it. Maven's own background work on the conversation, such as categorizing it or detecting its language, counts as a change and reads &quot;Maven AGI&quot; with no <code>actingAppId</code>, so this often names Maven rather than the last caller. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>The caller whose request started the conversation. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>The caller whose request started the conversation. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
+            return this;
+        }
+
+        /**
          * <p>The date and time the conversation was last updated</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -1141,6 +1231,8 @@ public final class ConversationResponse implements IConversationResponse, IBaseC
                     url,
                     createdAt,
                     updatedAt,
+                    createdBy,
+                    updatedBy,
                     tags,
                     metadata,
                     allMetadata,

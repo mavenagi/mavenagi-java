@@ -18,6 +18,7 @@ import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.commons.types.EntityId;
 import com.mavenagi.resources.commons.types.LlmInclusionStatus;
 import com.mavenagi.resources.commons.types.Precondition;
+import com.mavenagi.resources.knowledge.types.KnowledgeBaseFunctionBindings;
 import com.mavenagi.resources.knowledge.types.KnowledgeBaseRefreshFrequency;
 import java.util.HashMap;
 import java.util.List;
@@ -45,6 +46,8 @@ public final class KnowledgeBasePatchRequest {
 
     private final Optional<KnowledgeBaseRefreshFrequency> refreshFrequency;
 
+    private final Optional<KnowledgeBaseFunctionBindings> functionBindings;
+
     private final Map<String, Object> additionalProperties;
 
     private KnowledgeBasePatchRequest(
@@ -56,6 +59,7 @@ public final class KnowledgeBasePatchRequest {
             Optional<EntityId> segmentId,
             Optional<List<EntityId>> segmentIds,
             Optional<KnowledgeBaseRefreshFrequency> refreshFrequency,
+            Optional<KnowledgeBaseFunctionBindings> functionBindings,
             Map<String, Object> additionalProperties) {
         this.appId = appId;
         this.name = name;
@@ -65,6 +69,7 @@ public final class KnowledgeBasePatchRequest {
         this.segmentId = segmentId;
         this.segmentIds = segmentIds;
         this.refreshFrequency = refreshFrequency;
+        this.functionBindings = functionBindings;
         this.additionalProperties = additionalProperties;
     }
 
@@ -146,6 +151,18 @@ public final class KnowledgeBasePatchRequest {
         return refreshFrequency;
     }
 
+    /**
+     * @return The Function versions that sync this knowledge base. A null value unbinds it, so the
+     * app's own handler syncs it again.
+     */
+    @JsonIgnore
+    public Optional<KnowledgeBaseFunctionBindings> getFunctionBindings() {
+        if (functionBindings == null) {
+            return Optional.empty();
+        }
+        return functionBindings;
+    }
+
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("precondition")
     private Optional<Precondition> _getPrecondition() {
@@ -156,6 +173,12 @@ public final class KnowledgeBasePatchRequest {
     @JsonProperty("segmentId")
     private Optional<EntityId> _getSegmentId() {
         return segmentId;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("functionBindings")
+    private Optional<KnowledgeBaseFunctionBindings> _getFunctionBindings() {
+        return functionBindings;
     }
 
     @java.lang.Override
@@ -177,7 +200,8 @@ public final class KnowledgeBasePatchRequest {
                 && precondition.equals(other.precondition)
                 && segmentId.equals(other.segmentId)
                 && segmentIds.equals(other.segmentIds)
-                && refreshFrequency.equals(other.refreshFrequency);
+                && refreshFrequency.equals(other.refreshFrequency)
+                && functionBindings.equals(other.functionBindings);
     }
 
     @java.lang.Override
@@ -190,7 +214,8 @@ public final class KnowledgeBasePatchRequest {
                 this.precondition,
                 this.segmentId,
                 this.segmentIds,
-                this.refreshFrequency);
+                this.refreshFrequency,
+                this.functionBindings);
     }
 
     @java.lang.Override
@@ -220,6 +245,8 @@ public final class KnowledgeBasePatchRequest {
 
         private Optional<KnowledgeBaseRefreshFrequency> refreshFrequency = Optional.empty();
 
+        private Optional<KnowledgeBaseFunctionBindings> functionBindings = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -234,6 +261,7 @@ public final class KnowledgeBasePatchRequest {
             segmentId(other.getSegmentId());
             segmentIds(other.getSegmentIds());
             refreshFrequency(other.getRefreshFrequency());
+            functionBindings(other.getFunctionBindings());
             return this;
         }
 
@@ -379,6 +407,32 @@ public final class KnowledgeBasePatchRequest {
             return this;
         }
 
+        /**
+         * <p>The Function versions that sync this knowledge base. A null value unbinds it, so the
+         * app's own handler syncs it again.</p>
+         */
+        @JsonSetter(value = "functionBindings", nulls = Nulls.SKIP)
+        public Builder functionBindings(Optional<KnowledgeBaseFunctionBindings> functionBindings) {
+            this.functionBindings = functionBindings;
+            return this;
+        }
+
+        public Builder functionBindings(KnowledgeBaseFunctionBindings functionBindings) {
+            this.functionBindings = Optional.ofNullable(functionBindings);
+            return this;
+        }
+
+        public Builder functionBindings(Nullable<KnowledgeBaseFunctionBindings> functionBindings) {
+            if (functionBindings.isNull()) {
+                this.functionBindings = null;
+            } else if (functionBindings.isEmpty()) {
+                this.functionBindings = Optional.empty();
+            } else {
+                this.functionBindings = Optional.of(functionBindings.get());
+            }
+            return this;
+        }
+
         public KnowledgeBasePatchRequest build() {
             return new KnowledgeBasePatchRequest(
                     appId,
@@ -389,6 +443,7 @@ public final class KnowledgeBasePatchRequest {
                     segmentId,
                     segmentIds,
                     refreshFrequency,
+                    functionBindings,
                     additionalProperties);
         }
     }

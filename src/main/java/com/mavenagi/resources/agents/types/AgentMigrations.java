@@ -38,7 +38,7 @@ public final class AgentMigrations {
 
     /**
      * @return Whether the agent's charters decide how it answers. When false, chat conversations answer from the agent's pre-charters settings (such as the agent's <code>prompting.persona</code>, <code>prompting.additionalPromptText</code> and <code>prompting.rejectQuestionsWithoutKnowledge</code>) and skip charter evaluation. Voice calls on the consult-based voice runtime evaluate charters either way, and so do simulations that set <code>simulationContext.evaluateWithCharters</code>, where that setting is enabled. Charters can be read and edited in both states.
-     * <p>True for agents created through <code>agents.create</code>.</p>
+     * <p>True for agents created through <code>agents.create</code>. Setting it to false while the agent is versioned (<code>versionedEntityTypes</code> isn't empty) is rejected with reason <code>CHARTER_MODE_REQUIRED</code>.</p>
      * <p>Shown in Agent Designer as &quot;Charters evaluation&quot;.</p>
      */
     @JsonProperty("charterMode")
@@ -87,7 +87,7 @@ public final class AgentMigrations {
     public interface CharterModeStage {
         /**
          * <p>Whether the agent's charters decide how it answers. When false, chat conversations answer from the agent's pre-charters settings (such as the agent's <code>prompting.persona</code>, <code>prompting.additionalPromptText</code> and <code>prompting.rejectQuestionsWithoutKnowledge</code>) and skip charter evaluation. Voice calls on the consult-based voice runtime evaluate charters either way, and so do simulations that set <code>simulationContext.evaluateWithCharters</code>, where that setting is enabled. Charters can be read and edited in both states.</p>
-         * <p>True for agents created through <code>agents.create</code>.</p>
+         * <p>True for agents created through <code>agents.create</code>. Setting it to false while the agent is versioned (<code>versionedEntityTypes</code> isn't empty) is rejected with reason <code>CHARTER_MODE_REQUIRED</code>.</p>
          * <p>Shown in Agent Designer as &quot;Charters evaluation&quot;.</p>
          */
         _FinalStage charterMode(boolean charterMode);
@@ -129,10 +129,10 @@ public final class AgentMigrations {
 
         /**
          * <p>Whether the agent's charters decide how it answers. When false, chat conversations answer from the agent's pre-charters settings (such as the agent's <code>prompting.persona</code>, <code>prompting.additionalPromptText</code> and <code>prompting.rejectQuestionsWithoutKnowledge</code>) and skip charter evaluation. Voice calls on the consult-based voice runtime evaluate charters either way, and so do simulations that set <code>simulationContext.evaluateWithCharters</code>, where that setting is enabled. Charters can be read and edited in both states.</p>
-         * <p>True for agents created through <code>agents.create</code>.</p>
+         * <p>True for agents created through <code>agents.create</code>. Setting it to false while the agent is versioned (<code>versionedEntityTypes</code> isn't empty) is rejected with reason <code>CHARTER_MODE_REQUIRED</code>.</p>
          * <p>Shown in Agent Designer as &quot;Charters evaluation&quot;.</p>
          * <p>Whether the agent's charters decide how it answers. When false, chat conversations answer from the agent's pre-charters settings (such as the agent's <code>prompting.persona</code>, <code>prompting.additionalPromptText</code> and <code>prompting.rejectQuestionsWithoutKnowledge</code>) and skip charter evaluation. Voice calls on the consult-based voice runtime evaluate charters either way, and so do simulations that set <code>simulationContext.evaluateWithCharters</code>, where that setting is enabled. Charters can be read and edited in both states.</p>
-         * <p>True for agents created through <code>agents.create</code>.</p>
+         * <p>True for agents created through <code>agents.create</code>. Setting it to false while the agent is versioned (<code>versionedEntityTypes</code> isn't empty) is rejected with reason <code>CHARTER_MODE_REQUIRED</code>.</p>
          * <p>Shown in Agent Designer as &quot;Charters evaluation&quot;.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */

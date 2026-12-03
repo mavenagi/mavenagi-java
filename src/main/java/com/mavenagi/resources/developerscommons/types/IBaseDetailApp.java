@@ -3,18 +3,8 @@
  */
 package com.mavenagi.resources.developerscommons.types;
 
-import com.mavenagi.resources.commons.types.SettingsSchema;
-import java.util.List;
 import java.util.Optional;
 
-public interface IBaseDetailApp extends IBaseApp {
-    Optional<String> getInstallationInstructions();
-
-    Optional<String> getInstructions();
-
+public interface IBaseDetailApp extends IBaseApp, IAppDirectoryDetails {
     Optional<String> getPreviewUrl();
-
-    List<Link> getLinks();
-
-    SettingsSchema getSettingsSchema();
 }

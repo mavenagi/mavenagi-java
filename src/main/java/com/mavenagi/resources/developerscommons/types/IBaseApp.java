@@ -3,10 +3,9 @@
  */
 package com.mavenagi.resources.developerscommons.types;
 
-import java.util.List;
 import java.util.Optional;
 
-public interface IBaseApp {
+public interface IBaseApp extends IAppDirectoryListing {
     String getId();
 
     String getName();
@@ -17,15 +16,7 @@ public interface IBaseApp {
 
     AppVisibility getVisibility();
 
-    Optional<String> getDescription();
-
-    Optional<String> getShortDescription();
-
     Optional<String> getLogoUrl();
-
-    List<AppCategory> getCategories();
-
-    List<AppCapability> getCapabilities();
 
     Optional<Boolean> getIsAgentApp();
 }

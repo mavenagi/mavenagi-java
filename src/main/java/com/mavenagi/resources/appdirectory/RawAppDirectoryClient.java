@@ -231,8 +231,12 @@ public class RawAppDirectoryClient {
     }
 
     /**
-     * Installs the app on the agent, or updates settings for an existing installation. Re-runs the
-     * postInstall lifecycle hook on each call. Returns the app as <code>get</code> does once the install is
+     * Installs the app on the agent, or updates settings for an existing installation. Runs the
+     * app's preInstall hook first: the app may store different settings than the ones sent, or
+     * reject them with a 400. When the app names the rejected settings, the 400's <code>reason</code> is
+     * <code>INVALID_SETTINGS</code> and its <code>fieldErrors</code> name each one; otherwise it has no <code>reason</code>. If the app returned settings and the stored settings changed while
+     * the hook ran, answers 409; reload them and retry. Re-runs the postInstall lifecycle hook on
+     * each call. Returns the app as <code>get</code> does once the install is
      * done, with its settings and post-install <code>instructions</code> filled in for the agent.
      * <p>The app may not work yet. Finish its setup as <code>get</code> describes: follow <code>instructions</code>, hand
      * each <code>oauth</code> setting to a person to connect in Agent Designer, and check any knowledge
@@ -244,8 +248,12 @@ public class RawAppDirectoryClient {
     }
 
     /**
-     * Installs the app on the agent, or updates settings for an existing installation. Re-runs the
-     * postInstall lifecycle hook on each call. Returns the app as <code>get</code> does once the install is
+     * Installs the app on the agent, or updates settings for an existing installation. Runs the
+     * app's preInstall hook first: the app may store different settings than the ones sent, or
+     * reject them with a 400. When the app names the rejected settings, the 400's <code>reason</code> is
+     * <code>INVALID_SETTINGS</code> and its <code>fieldErrors</code> name each one; otherwise it has no <code>reason</code>. If the app returned settings and the stored settings changed while
+     * the hook ran, answers 409; reload them and retry. Re-runs the postInstall lifecycle hook on
+     * each call. Returns the app as <code>get</code> does once the install is
      * done, with its settings and post-install <code>instructions</code> filled in for the agent.
      * <p>The app may not work yet. Finish its setup as <code>get</code> describes: follow <code>instructions</code>, hand
      * each <code>oauth</code> setting to a person to connect in Agent Designer, and check any knowledge

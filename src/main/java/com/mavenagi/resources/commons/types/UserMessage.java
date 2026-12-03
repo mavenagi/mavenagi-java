@@ -48,6 +48,10 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
 
     private final MessageStatus status;
 
+    private final Optional<ChangeAuthor> createdBy;
+
+    private final Optional<ChangeAuthor> updatedBy;
+
     private final Optional<UserMessageResponseState> responseState;
 
     private final Optional<String> timezone;
@@ -67,6 +71,8 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
             Optional<String> agentUserId,
             Optional<String> userDisplayName,
             MessageStatus status,
+            Optional<ChangeAuthor> createdBy,
+            Optional<ChangeAuthor> updatedBy,
             Optional<UserMessageResponseState> responseState,
             Optional<String> timezone,
             Map<String, Object> additionalProperties) {
@@ -82,6 +88,8 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
         this.agentUserId = agentUserId;
         this.userDisplayName = userDisplayName;
         this.status = status;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.responseState = responseState;
         this.timezone = timezone;
         this.additionalProperties = additionalProperties;
@@ -197,6 +205,22 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
     }
 
     /**
+     * @return Who sent the request that added this message. This is the caller, such as an app or a person signed in through one, not necessarily the user in <code>userId</code>. Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
+     * @return Who last changed this message, as <code>updatedAt</code> dates it. Absent when no one was recorded.
+     */
+    @JsonProperty("updatedBy")
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
+    }
+
+    /**
      * @return Only present on newer messaged where <code>userMessageType</code> is <code>USER</code>.
      * Indicates the state of the answer to the user message.
      * <ul>
@@ -245,6 +269,8 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
                 && agentUserId.equals(other.agentUserId)
                 && userDisplayName.equals(other.userDisplayName)
                 && status.equals(other.status)
+                && createdBy.equals(other.createdBy)
+                && updatedBy.equals(other.updatedBy)
                 && responseState.equals(other.responseState)
                 && timezone.equals(other.timezone);
     }
@@ -264,6 +290,8 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
                 this.agentUserId,
                 this.userDisplayName,
                 this.status,
+                this.createdBy,
+                this.updatedBy,
                 this.responseState,
                 this.timezone);
     }
@@ -376,6 +404,20 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
         _FinalStage userDisplayName(String userDisplayName);
 
         /**
+         * <p>Who sent the request that added this message. This is the caller, such as an app or a person signed in through one, not necessarily the user in <code>userId</code>. Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
+         * <p>Who last changed this message, as <code>updatedAt</code> dates it. Absent when no one was recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
+
+        /**
          * <p>Only present on newer messaged where <code>userMessageType</code> is <code>USER</code>.
          * Indicates the state of the answer to the user message.</p>
          * <ul>
@@ -421,6 +463,10 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
 
         private Optional<UserMessageResponseState> responseState = Optional.empty();
 
+        private Optional<ChangeAuthor> updatedBy = Optional.empty();
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
+
         private Optional<String> userDisplayName = Optional.empty();
 
         private Optional<String> agentUserId = Optional.empty();
@@ -454,6 +500,8 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
             agentUserId(other.getAgentUserId());
             userDisplayName(other.getUserDisplayName());
             status(other.getStatus());
+            createdBy(other.getCreatedBy());
+            updatedBy(other.getUpdatedBy());
             responseState(other.getResponseState());
             timezone(other.getTimezone());
             return this;
@@ -582,6 +630,46 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
         @JsonSetter(value = "responseState", nulls = Nulls.SKIP)
         public _FinalStage responseState(Optional<UserMessageResponseState> responseState) {
             this.responseState = responseState;
+            return this;
+        }
+
+        /**
+         * <p>Who last changed this message, as <code>updatedAt</code> dates it. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed this message, as <code>updatedAt</code> dates it. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>Who sent the request that added this message. This is the caller, such as an app or a person signed in through one, not necessarily the user in <code>userId</code>. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who sent the request that added this message. This is the caller, such as an app or a person signed in through one, not necessarily the user in <code>userId</code>. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
             return this;
         }
 
@@ -763,6 +851,8 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
                     agentUserId,
                     userDisplayName,
                     status,
+                    createdBy,
+                    updatedBy,
                     responseState,
                     timezone,
                     additionalProperties);

@@ -52,7 +52,7 @@ public final class ChangeAuthor {
     }
 
     /**
-     * @return Who made the change, as their name read at the time; it does not change if they rename later. When an app acted for a person signed in to Maven, their name (absent if they have no name on record). When an app acted for no person, the app's ID. Changes recorded before people were tracked usually name the app. A change made with no signed-in caller, such as background setup work, reads &quot;Anonymous&quot;, and some older changes name a dashboard user.
+     * @return Who made the change, as their name read at the time; it does not change if they rename later. When an app acted for a person signed in to Maven, their name (absent if they have no name on record). When an app acted for no person, the app's ID. Changes recorded before people were tracked usually name the app. Work Maven ran on its own, such as analyzing a conversation in the background, reads &quot;Maven AGI&quot; with no <code>actingAppId</code>. A change made with no signed-in caller reads &quot;Anonymous&quot;, and some older changes name a dashboard user.
      */
     @JsonProperty("name")
     public Optional<String> getName() {
@@ -137,7 +137,7 @@ public final class ChangeAuthor {
         }
 
         /**
-         * <p>Who made the change, as their name read at the time; it does not change if they rename later. When an app acted for a person signed in to Maven, their name (absent if they have no name on record). When an app acted for no person, the app's ID. Changes recorded before people were tracked usually name the app. A change made with no signed-in caller, such as background setup work, reads &quot;Anonymous&quot;, and some older changes name a dashboard user.</p>
+         * <p>Who made the change, as their name read at the time; it does not change if they rename later. When an app acted for a person signed in to Maven, their name (absent if they have no name on record). When an app acted for no person, the app's ID. Changes recorded before people were tracked usually name the app. Work Maven ran on its own, such as analyzing a conversation in the background, reads &quot;Maven AGI&quot; with no <code>actingAppId</code>. A change made with no signed-in caller reads &quot;Anonymous&quot;, and some older changes name a dashboard user.</p>
          */
         @JsonSetter(value = "name", nulls = Nulls.SKIP)
         public Builder name(Optional<String> name) {

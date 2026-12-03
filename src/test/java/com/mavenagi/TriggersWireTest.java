@@ -453,7 +453,7 @@ public class TriggersWireTest {
     public void testPartialUpdate() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"triggerId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"enabled\":true,\"nextFireAt\":\"2024-01-15T09:30:00Z\",\"timingActive\":true,\"type\":\"CONVERSATION_CREATED\",\"condition\":{\"eventConditionType\":\"userEventName\",\"operator\":\"IN\",\"names\":[\"BUTTON_CLICKED\",\"BUTTON_CLICKED\"]},\"schedule\":{\"spec\":{\"scheduleType\":\"interval\",\"every\":\"DAY\",\"at\":\"at\",\"timezone\":\"timezone\",\"day\":\"MONDAY\"},\"endAt\":\"2024-01-15T09:30:00Z\",\"maxFires\":1},\"wait\":{\"waitType\":\"delay\",\"per\":\"AGENT\",\"after\":{\"value\":1,\"unit\":\"MINUTES\"}},\"rateLimit\":{\"max\":1,\"window\":{\"value\":1,\"unit\":\"MINUTES\"},\"per\":\"AGENT\"},\"name\":\"name\",\"description\":\"description\",\"createdAt\":\"2024-01-15T09:30:00Z\",\"updatedAt\":\"2024-01-15T09:30:00Z\",\"status\":\"ACTIVE\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"}}"));
+            .setBody("{\"triggerId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"enabled\":true,\"functionBinding\":{\"functionId\":{\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"versionId\":{\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"}},\"nextFireAt\":\"2024-01-15T09:30:00Z\",\"timingActive\":true,\"type\":\"CONVERSATION_CREATED\",\"condition\":{\"eventConditionType\":\"userEventName\",\"operator\":\"IN\",\"names\":[\"BUTTON_CLICKED\",\"BUTTON_CLICKED\"]},\"schedule\":{\"spec\":{\"scheduleType\":\"interval\",\"every\":\"DAY\",\"at\":\"at\",\"timezone\":\"timezone\",\"day\":\"MONDAY\"},\"endAt\":\"2024-01-15T09:30:00Z\",\"maxFires\":1},\"wait\":{\"waitType\":\"delay\",\"per\":\"AGENT\",\"after\":{\"value\":1,\"unit\":\"MINUTES\"}},\"rateLimit\":{\"max\":1,\"window\":{\"value\":1,\"unit\":\"MINUTES\"},\"per\":\"AGENT\"},\"name\":\"name\",\"description\":\"description\",\"createdAt\":\"2024-01-15T09:30:00Z\",\"updatedAt\":\"2024-01-15T09:30:00Z\",\"status\":\"ACTIVE\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"}}"));
         EventTriggerResponse response = client.triggers().partialUpdate(
             "triggerReferenceId",
             PartialUpdateRequest
@@ -503,6 +503,18 @@ public class TriggersWireTest {
             + "    \"referenceId\": \"x\"\n"
             + "  },\n"
             + "  \"enabled\": true,\n"
+            + "  \"functionBinding\": {\n"
+            + "    \"functionId\": {\n"
+            + "      \"type\": \"AGENT\",\n"
+            + "      \"appId\": \"appId\",\n"
+            + "      \"referenceId\": \"x\"\n"
+            + "    },\n"
+            + "    \"versionId\": {\n"
+            + "      \"type\": \"AGENT\",\n"
+            + "      \"appId\": \"appId\",\n"
+            + "      \"referenceId\": \"x\"\n"
+            + "    }\n"
+            + "  },\n"
             + "  \"nextFireAt\": \"2024-01-15T09:30:00Z\",\n"
             + "  \"timingActive\": true,\n"
             + "  \"type\": \"CONVERSATION_CREATED\",\n"

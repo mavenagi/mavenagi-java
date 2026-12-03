@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.commons.types.AppUserIdentifier;
+import com.mavenagi.resources.commons.types.ChangeAuthor;
 import com.mavenagi.resources.commons.types.ExecutionMode;
 import com.mavenagi.resources.commons.types.IntelligentFieldValueResponse;
 import java.time.OffsetDateTime;
@@ -35,6 +36,10 @@ public final class AgentUser {
 
     private final OffsetDateTime updatedAt;
 
+    private final Optional<ChangeAuthor> createdBy;
+
+    private final Optional<ChangeAuthor> updatedBy;
+
     private final Set<AppUserIdentifier> identifiers;
 
     private final Optional<String> defaultName;
@@ -51,6 +56,8 @@ public final class AgentUser {
             String id,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
+            Optional<ChangeAuthor> createdBy,
+            Optional<ChangeAuthor> updatedBy,
             Set<AppUserIdentifier> identifiers,
             Optional<String> defaultName,
             List<AppUserSummary> users,
@@ -60,6 +67,8 @@ public final class AgentUser {
         this.id = id;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.identifiers = identifiers;
         this.defaultName = defaultName;
         this.users = users;
@@ -90,6 +99,27 @@ public final class AgentUser {
     @JsonProperty("updatedAt")
     public OffsetDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    /**
+     * @return Who created the agent user: the caller of the first request that named one of its app users,
+     * either <code>users.createOrUpdate</code> or, for an anonymous user, a conversation, event, or feedback
+     * request naming a user Maven didn't know yet. Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
+     * @return Who last changed the agent user, as <code>updatedAt</code> dates it. A <code>users.createOrUpdate</code> that
+     * identifies a user who was anonymous changes it; a change to an app user's data or identifiers
+     * doesn't.
+     * Absent when no one was recorded.
+     */
+    @JsonProperty("updatedBy")
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
     }
 
     /**
@@ -149,6 +179,8 @@ public final class AgentUser {
         return id.equals(other.id)
                 && createdAt.equals(other.createdAt)
                 && updatedAt.equals(other.updatedAt)
+                && createdBy.equals(other.createdBy)
+                && updatedBy.equals(other.updatedBy)
                 && identifiers.equals(other.identifiers)
                 && defaultName.equals(other.defaultName)
                 && users.equals(other.users)
@@ -162,6 +194,8 @@ public final class AgentUser {
                 this.id,
                 this.createdAt,
                 this.updatedAt,
+                this.createdBy,
+                this.updatedBy,
                 this.identifiers,
                 this.defaultName,
                 this.users,
@@ -210,6 +244,25 @@ public final class AgentUser {
 
     public interface _FinalStage {
         AgentUser build();
+
+        /**
+         * <p>Who created the agent user: the caller of the first request that named one of its app users,
+         * either <code>users.createOrUpdate</code> or, for an anonymous user, a conversation, event, or feedback
+         * request naming a user Maven didn't know yet. Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
+         * <p>Who last changed the agent user, as <code>updatedAt</code> dates it. A <code>users.createOrUpdate</code> that
+         * identifies a user who was anonymous changes it; a change to an app user's data or identifiers
+         * doesn't.
+         * Absent when no one was recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
 
         /**
          * <p>All identifiers for the agent user. This is a merged set of identifiers from the app created users.</p>
@@ -265,6 +318,10 @@ public final class AgentUser {
 
         private Set<AppUserIdentifier> identifiers = new LinkedHashSet<>();
 
+        private Optional<ChangeAuthor> updatedBy = Optional.empty();
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -275,6 +332,8 @@ public final class AgentUser {
             id(other.getId());
             createdAt(other.getCreatedAt());
             updatedAt(other.getUpdatedAt());
+            createdBy(other.getCreatedBy());
+            updatedBy(other.getUpdatedBy());
             identifiers(other.getIdentifiers());
             defaultName(other.getDefaultName());
             users(other.getUsers());
@@ -447,12 +506,64 @@ public final class AgentUser {
             return this;
         }
 
+        /**
+         * <p>Who last changed the agent user, as <code>updatedAt</code> dates it. A <code>users.createOrUpdate</code> that
+         * identifies a user who was anonymous changes it; a change to an app user's data or identifiers
+         * doesn't.
+         * Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed the agent user, as <code>updatedAt</code> dates it. A <code>users.createOrUpdate</code> that
+         * identifies a user who was anonymous changes it; a change to an app user's data or identifiers
+         * doesn't.
+         * Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>Who created the agent user: the caller of the first request that named one of its app users,
+         * either <code>users.createOrUpdate</code> or, for an anonymous user, a conversation, event, or feedback
+         * request naming a user Maven didn't know yet. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who created the agent user: the caller of the first request that named one of its app users,
+         * either <code>users.createOrUpdate</code> or, for an anonymous user, a conversation, event, or feedback
+         * request naming a user Maven didn't know yet. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
+            return this;
+        }
+
         @java.lang.Override
         public AgentUser build() {
             return new AgentUser(
                     id,
                     createdAt,
                     updatedAt,
+                    createdBy,
+                    updatedBy,
                     identifiers,
                     defaultName,
                     users,

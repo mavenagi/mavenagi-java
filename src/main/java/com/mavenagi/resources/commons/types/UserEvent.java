@@ -40,6 +40,8 @@ public final class UserEvent implements IEventBaseNoId {
 
     private final Optional<OffsetDateTime> createdAt;
 
+    private final Optional<ChangeAuthor> createdBy;
+
     private final UserEventName eventName;
 
     private final EventUserInfo userInfo;
@@ -61,6 +63,7 @@ public final class UserEvent implements IEventBaseNoId {
             Optional<ExecutionMode> executionMode,
             EntityId id,
             Optional<OffsetDateTime> createdAt,
+            Optional<ChangeAuthor> createdBy,
             UserEventName eventName,
             EventUserInfo userInfo,
             Optional<List<FeedbackInfo>> feedbackInfo,
@@ -75,6 +78,7 @@ public final class UserEvent implements IEventBaseNoId {
         this.executionMode = executionMode;
         this.id = id;
         this.createdAt = createdAt;
+        this.createdBy = createdBy;
         this.eventName = eventName;
         this.userInfo = userInfo;
         this.feedbackInfo = feedbackInfo;
@@ -141,6 +145,18 @@ public final class UserEvent implements IEventBaseNoId {
     }
 
     /**
+     * @return Who recorded the event: the caller of <code>events.create</code>, or of <code>conversation.createFeedback</code> for
+     * feedback Maven also records as an event. That is the person an app acted for when they were
+     * signed in to Maven, or the app itself when it acted for no one. It is not the user the event is
+     * about, which is <code>userInfo</code>. A developer app's <code>eventCreatedOrUpdated</code> hook doesn't receive it.
+     * Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
      * @return The name of the event. Shown in Agent Designer as &quot;Event type&quot;.
      */
     @JsonProperty("eventName")
@@ -201,6 +217,7 @@ public final class UserEvent implements IEventBaseNoId {
                 && executionMode.equals(other.executionMode)
                 && id.equals(other.id)
                 && createdAt.equals(other.createdAt)
+                && createdBy.equals(other.createdBy)
                 && eventName.equals(other.eventName)
                 && userInfo.equals(other.userInfo)
                 && feedbackInfo.equals(other.feedbackInfo)
@@ -219,6 +236,7 @@ public final class UserEvent implements IEventBaseNoId {
                 this.executionMode,
                 this.id,
                 this.createdAt,
+                this.createdBy,
                 this.eventName,
                 this.userInfo,
                 this.feedbackInfo,
@@ -298,6 +316,17 @@ public final class UserEvent implements IEventBaseNoId {
         _FinalStage createdAt(OffsetDateTime createdAt);
 
         /**
+         * <p>Who recorded the event: the caller of <code>events.create</code>, or of <code>conversation.createFeedback</code> for
+         * feedback Maven also records as an event. That is the person an app acted for when they were
+         * signed in to Maven, or the app itself when it acted for no one. It is not the user the event is
+         * about, which is <code>userInfo</code>. A developer app's <code>eventCreatedOrUpdated</code> hook doesn't receive it.
+         * Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
          * <p>Any rating carried by the event. A <code>BUTTON_CLICKED</code> thumbs up or down sets a single entry
          * with <code>thumbUp</code> true or false.</p>
          */
@@ -334,6 +363,8 @@ public final class UserEvent implements IEventBaseNoId {
 
         private Optional<List<FeedbackInfo>> feedbackInfo = Optional.empty();
 
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
+
         private Optional<OffsetDateTime> createdAt = Optional.empty();
 
         private Optional<ExecutionMode> executionMode = Optional.empty();
@@ -363,6 +394,7 @@ public final class UserEvent implements IEventBaseNoId {
             executionMode(other.getExecutionMode());
             id(other.getId());
             createdAt(other.getCreatedAt());
+            createdBy(other.getCreatedBy());
             eventName(other.getEventName());
             userInfo(other.getUserInfo());
             feedbackInfo(other.getFeedbackInfo());
@@ -466,6 +498,34 @@ public final class UserEvent implements IEventBaseNoId {
         @JsonSetter(value = "feedbackInfo", nulls = Nulls.SKIP)
         public _FinalStage feedbackInfo(Optional<List<FeedbackInfo>> feedbackInfo) {
             this.feedbackInfo = feedbackInfo;
+            return this;
+        }
+
+        /**
+         * <p>Who recorded the event: the caller of <code>events.create</code>, or of <code>conversation.createFeedback</code> for
+         * feedback Maven also records as an event. That is the person an app acted for when they were
+         * signed in to Maven, or the app itself when it acted for no one. It is not the user the event is
+         * about, which is <code>userInfo</code>. A developer app's <code>eventCreatedOrUpdated</code> hook doesn't receive it.
+         * Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who recorded the event: the caller of <code>events.create</code>, or of <code>conversation.createFeedback</code> for
+         * feedback Maven also records as an event. That is the person an app acted for when they were
+         * signed in to Maven, or the app itself when it acted for no one. It is not the user the event is
+         * about, which is <code>userInfo</code>. A developer app's <code>eventCreatedOrUpdated</code> hook doesn't receive it.
+         * Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
             return this;
         }
 
@@ -589,6 +649,7 @@ public final class UserEvent implements IEventBaseNoId {
                     executionMode,
                     id,
                     createdAt,
+                    createdBy,
                     eventName,
                     userInfo,
                     feedbackInfo,

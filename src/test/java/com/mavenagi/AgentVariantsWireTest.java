@@ -481,7 +481,7 @@ public class AgentVariantsWireTest {
     public void testPatch() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"variantId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"status\":\"ACTIVE\",\"title\":\"title\",\"description\":\"description\",\"baseVariantId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"committedFromVariantId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"workingSetRevision\":1000000,\"createdAt\":\"2024-01-15T09:30:00Z\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedAt\":\"2024-01-15T09:30:00Z\"}"));
+            .setBody("{\"variantId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"status\":\"ACTIVE\",\"title\":\"title\",\"description\":\"description\",\"baseVariantId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"committedFromVariantId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"workingSetRevision\":1000000,\"createdAt\":\"2024-01-15T09:30:00Z\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedAt\":\"2024-01-15T09:30:00Z\",\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"}}"));
         AgentVariantResponse response = client.agentVariants().patch(
             "variantReferenceId",
             PatchAgentVariantRequest
@@ -561,7 +561,19 @@ public class AgentVariantsWireTest {
             + "    \"name\": \"name\",\n"
             + "    \"actingAppId\": \"actingAppId\"\n"
             + "  },\n"
-            + "  \"updatedAt\": \"2024-01-15T09:30:00Z\"\n"
+            + "  \"updatedAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "  \"updatedBy\": {\n"
+            + "    \"mavenUserId\": {\n"
+            + "      \"level\": \"AGENT\",\n"
+            + "      \"organizationId\": \"organizationId\",\n"
+            + "      \"agentId\": \"agentId\",\n"
+            + "      \"type\": \"AGENT\",\n"
+            + "      \"appId\": \"appId\",\n"
+            + "      \"referenceId\": \"x\"\n"
+            + "    },\n"
+            + "    \"name\": \"name\",\n"
+            + "    \"actingAppId\": \"actingAppId\"\n"
+            + "  }\n"
             + "}";
         JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
         JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);
@@ -1926,7 +1938,7 @@ public class AgentVariantsWireTest {
     public void testCommit() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"variantId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"status\":\"ACTIVE\",\"title\":\"title\",\"description\":\"description\",\"baseVariantId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"committedFromVariantId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"workingSetRevision\":1000000,\"createdAt\":\"2024-01-15T09:30:00Z\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedAt\":\"2024-01-15T09:30:00Z\"}"));
+            .setBody("{\"variantId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"status\":\"ACTIVE\",\"title\":\"title\",\"description\":\"description\",\"baseVariantId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"committedFromVariantId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"workingSetRevision\":1000000,\"createdAt\":\"2024-01-15T09:30:00Z\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedAt\":\"2024-01-15T09:30:00Z\",\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"}}"));
         AgentVariantResponse response = client.agentVariants().commit(
             "variantReferenceId",
             AgentVariantCommitRequest
@@ -2020,7 +2032,19 @@ public class AgentVariantsWireTest {
             + "    \"name\": \"name\",\n"
             + "    \"actingAppId\": \"actingAppId\"\n"
             + "  },\n"
-            + "  \"updatedAt\": \"2024-01-15T09:30:00Z\"\n"
+            + "  \"updatedAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "  \"updatedBy\": {\n"
+            + "    \"mavenUserId\": {\n"
+            + "      \"level\": \"AGENT\",\n"
+            + "      \"organizationId\": \"organizationId\",\n"
+            + "      \"agentId\": \"agentId\",\n"
+            + "      \"type\": \"AGENT\",\n"
+            + "      \"appId\": \"appId\",\n"
+            + "      \"referenceId\": \"x\"\n"
+            + "    },\n"
+            + "    \"name\": \"name\",\n"
+            + "    \"actingAppId\": \"actingAppId\"\n"
+            + "  }\n"
             + "}";
         JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
         JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);

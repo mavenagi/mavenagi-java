@@ -666,11 +666,18 @@ public class AsyncRawAgentsClient {
     }
 
     /**
-     * Get the agent's settings that can be versioned per agent variant (see <code>AgentSettingName</code>).
-     * <p>Name a variant exactly when a setting is versioned on the agent (listed in its
-     * <code>migrations.versionedEntityTypes</code>); otherwise it is a 400, with reason <code>VARIANT_REQUIRED</code> when no
-     * variant is named. Each versioned setting is returned as the variant sees it, its staged
-     * edit over its published snapshot; the rest as the agent holds them.</p>
+     * Get the agent's system fallback message and content-safety reply instructions.
+     * <p>Maven can turn on versioning for either setting. A versioned setting is listed in the
+     * agent's <code>migrations.versionedEntityTypes</code>, and its changes go through agent variants
+     * instead of applying to the agent directly.</p>
+     * <ul>
+     * <li>If either setting is versioned, name a variant. Each versioned setting comes back as
+     * that variant has it: its staged edit if there is one, otherwise what was last
+     * published; a setting that isn't versioned comes back as the agent has it. Without a
+     * variant, the request is rejected with reason <code>VARIANT_REQUIRED</code>.</li>
+     * <li>If neither setting is versioned, don't name a variant. Both come back as the agent has
+     * them. Naming a variant is a 400.</li>
+     * </ul>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<VersionedAgentSettings>> getVersionedSettings(
@@ -682,11 +689,18 @@ public class AsyncRawAgentsClient {
     }
 
     /**
-     * Get the agent's settings that can be versioned per agent variant (see <code>AgentSettingName</code>).
-     * <p>Name a variant exactly when a setting is versioned on the agent (listed in its
-     * <code>migrations.versionedEntityTypes</code>); otherwise it is a 400, with reason <code>VARIANT_REQUIRED</code> when no
-     * variant is named. Each versioned setting is returned as the variant sees it, its staged
-     * edit over its published snapshot; the rest as the agent holds them.</p>
+     * Get the agent's system fallback message and content-safety reply instructions.
+     * <p>Maven can turn on versioning for either setting. A versioned setting is listed in the
+     * agent's <code>migrations.versionedEntityTypes</code>, and its changes go through agent variants
+     * instead of applying to the agent directly.</p>
+     * <ul>
+     * <li>If either setting is versioned, name a variant. Each versioned setting comes back as
+     * that variant has it: its staged edit if there is one, otherwise what was last
+     * published; a setting that isn't versioned comes back as the agent has it. Without a
+     * variant, the request is rejected with reason <code>VARIANT_REQUIRED</code>.</li>
+     * <li>If neither setting is versioned, don't name a variant. Both come back as the agent has
+     * them. Naming a variant is a 400.</li>
+     * </ul>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<VersionedAgentSettings>> getVersionedSettings(
@@ -695,11 +709,18 @@ public class AsyncRawAgentsClient {
     }
 
     /**
-     * Get the agent's settings that can be versioned per agent variant (see <code>AgentSettingName</code>).
-     * <p>Name a variant exactly when a setting is versioned on the agent (listed in its
-     * <code>migrations.versionedEntityTypes</code>); otherwise it is a 400, with reason <code>VARIANT_REQUIRED</code> when no
-     * variant is named. Each versioned setting is returned as the variant sees it, its staged
-     * edit over its published snapshot; the rest as the agent holds them.</p>
+     * Get the agent's system fallback message and content-safety reply instructions.
+     * <p>Maven can turn on versioning for either setting. A versioned setting is listed in the
+     * agent's <code>migrations.versionedEntityTypes</code>, and its changes go through agent variants
+     * instead of applying to the agent directly.</p>
+     * <ul>
+     * <li>If either setting is versioned, name a variant. Each versioned setting comes back as
+     * that variant has it: its staged edit if there is one, otherwise what was last
+     * published; a setting that isn't versioned comes back as the agent has it. Without a
+     * variant, the request is rejected with reason <code>VARIANT_REQUIRED</code>.</li>
+     * <li>If neither setting is versioned, don't name a variant. Both come back as the agent has
+     * them. Naming a variant is a 400.</li>
+     * </ul>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<VersionedAgentSettings>> getVersionedSettings(
@@ -800,13 +821,17 @@ public class AsyncRawAgentsClient {
     }
 
     /**
-     * Update the agent's settings that can be versioned per agent variant (see <code>AgentSettingName</code>).
-     * Only the specified fields change; a null value clears one.
-     * <p>A specified setting that is versioned on the agent is staged in the named variant, live once
-     * the variant is published; the rest are updated on the agent directly. The variant rule of
-     * <code>getVersionedSettings</code> applies to the specified settings (to all, when none is specified).
-     * The response is what <code>getVersionedSettings</code> returns for the same variant; with none named,
-     * versioned settings are omitted.</p>
+     * Update the agent's system fallback message and content-safety reply instructions. Only the
+     * fields you send change; send null to clear one.
+     * <ul>
+     * <li>A versioned setting (listed in <code>migrations.versionedEntityTypes</code>) is staged in the
+     * variant you name, and goes live when that variant is published.</li>
+     * <li>A setting that isn't versioned is updated on the agent right away.</li>
+     * </ul>
+     * <p>Name a variant if any setting you send is versioned (or, when you send none, if either
+     * is versioned), and don't name one otherwise, as for <code>getVersionedSettings</code>.</p>
+     * <p>Returns what <code>getVersionedSettings</code> returns for the same variant. Without a variant,
+     * versioned settings are left out of the response.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<VersionedAgentSettings>> patchVersionedSettings(
@@ -818,13 +843,17 @@ public class AsyncRawAgentsClient {
     }
 
     /**
-     * Update the agent's settings that can be versioned per agent variant (see <code>AgentSettingName</code>).
-     * Only the specified fields change; a null value clears one.
-     * <p>A specified setting that is versioned on the agent is staged in the named variant, live once
-     * the variant is published; the rest are updated on the agent directly. The variant rule of
-     * <code>getVersionedSettings</code> applies to the specified settings (to all, when none is specified).
-     * The response is what <code>getVersionedSettings</code> returns for the same variant; with none named,
-     * versioned settings are omitted.</p>
+     * Update the agent's system fallback message and content-safety reply instructions. Only the
+     * fields you send change; send null to clear one.
+     * <ul>
+     * <li>A versioned setting (listed in <code>migrations.versionedEntityTypes</code>) is staged in the
+     * variant you name, and goes live when that variant is published.</li>
+     * <li>A setting that isn't versioned is updated on the agent right away.</li>
+     * </ul>
+     * <p>Name a variant if any setting you send is versioned (or, when you send none, if either
+     * is versioned), and don't name one otherwise, as for <code>getVersionedSettings</code>.</p>
+     * <p>Returns what <code>getVersionedSettings</code> returns for the same variant. Without a variant,
+     * versioned settings are left out of the response.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<VersionedAgentSettings>> patchVersionedSettings(
@@ -833,13 +862,17 @@ public class AsyncRawAgentsClient {
     }
 
     /**
-     * Update the agent's settings that can be versioned per agent variant (see <code>AgentSettingName</code>).
-     * Only the specified fields change; a null value clears one.
-     * <p>A specified setting that is versioned on the agent is staged in the named variant, live once
-     * the variant is published; the rest are updated on the agent directly. The variant rule of
-     * <code>getVersionedSettings</code> applies to the specified settings (to all, when none is specified).
-     * The response is what <code>getVersionedSettings</code> returns for the same variant; with none named,
-     * versioned settings are omitted.</p>
+     * Update the agent's system fallback message and content-safety reply instructions. Only the
+     * fields you send change; send null to clear one.
+     * <ul>
+     * <li>A versioned setting (listed in <code>migrations.versionedEntityTypes</code>) is staged in the
+     * variant you name, and goes live when that variant is published.</li>
+     * <li>A setting that isn't versioned is updated on the agent right away.</li>
+     * </ul>
+     * <p>Name a variant if any setting you send is versioned (or, when you send none, if either
+     * is versioned), and don't name one otherwise, as for <code>getVersionedSettings</code>.</p>
+     * <p>Returns what <code>getVersionedSettings</code> returns for the same variant. Without a variant,
+     * versioned settings are left out of the response.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<VersionedAgentSettings>> patchVersionedSettings(

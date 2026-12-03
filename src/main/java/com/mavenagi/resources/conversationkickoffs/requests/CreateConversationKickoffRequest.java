@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.commons.types.EntityIdBase;
+import com.mavenagi.resources.commons.types.FunctionVersionBinding;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -28,16 +29,20 @@ public final class CreateConversationKickoffRequest {
 
     private final Optional<String> description;
 
+    private final Optional<FunctionVersionBinding> functionBinding;
+
     private final Map<String, Object> additionalProperties;
 
     private CreateConversationKickoffRequest(
             EntityIdBase kickoffId,
             String name,
             Optional<String> description,
+            Optional<FunctionVersionBinding> functionBinding,
             Map<String, Object> additionalProperties) {
         this.kickoffId = kickoffId;
         this.name = name;
         this.description = description;
+        this.functionBinding = functionBinding;
         this.additionalProperties = additionalProperties;
     }
 
@@ -66,6 +71,15 @@ public final class CreateConversationKickoffRequest {
         return description;
     }
 
+    /**
+     * @return The Function version to bind this kickoff to. A bound kickoff runs exactly this
+     * version. Omitting it keeps the kickoff's existing binding.
+     */
+    @JsonProperty("functionBinding")
+    public Optional<FunctionVersionBinding> getFunctionBinding() {
+        return functionBinding;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -78,12 +92,15 @@ public final class CreateConversationKickoffRequest {
     }
 
     private boolean equalTo(CreateConversationKickoffRequest other) {
-        return kickoffId.equals(other.kickoffId) && name.equals(other.name) && description.equals(other.description);
+        return kickoffId.equals(other.kickoffId)
+                && name.equals(other.name)
+                && description.equals(other.description)
+                && functionBinding.equals(other.functionBinding);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.kickoffId, this.name, this.description);
+        return Objects.hash(this.kickoffId, this.name, this.description, this.functionBinding);
     }
 
     @java.lang.Override
@@ -121,6 +138,14 @@ public final class CreateConversationKickoffRequest {
         _FinalStage description(Optional<String> description);
 
         _FinalStage description(String description);
+
+        /**
+         * <p>The Function version to bind this kickoff to. A bound kickoff runs exactly this
+         * version. Omitting it keeps the kickoff's existing binding.</p>
+         */
+        _FinalStage functionBinding(Optional<FunctionVersionBinding> functionBinding);
+
+        _FinalStage functionBinding(FunctionVersionBinding functionBinding);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -128,6 +153,8 @@ public final class CreateConversationKickoffRequest {
         private EntityIdBase kickoffId;
 
         private String name;
+
+        private Optional<FunctionVersionBinding> functionBinding = Optional.empty();
 
         private Optional<String> description = Optional.empty();
 
@@ -141,6 +168,7 @@ public final class CreateConversationKickoffRequest {
             kickoffId(other.getKickoffId());
             name(other.getName());
             description(other.getDescription());
+            functionBinding(other.getFunctionBinding());
             return this;
         }
 
@@ -171,6 +199,28 @@ public final class CreateConversationKickoffRequest {
         }
 
         /**
+         * <p>The Function version to bind this kickoff to. A bound kickoff runs exactly this
+         * version. Omitting it keeps the kickoff's existing binding.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage functionBinding(FunctionVersionBinding functionBinding) {
+            this.functionBinding = Optional.ofNullable(functionBinding);
+            return this;
+        }
+
+        /**
+         * <p>The Function version to bind this kickoff to. A bound kickoff runs exactly this
+         * version. Omitting it keeps the kickoff's existing binding.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "functionBinding", nulls = Nulls.SKIP)
+        public _FinalStage functionBinding(Optional<FunctionVersionBinding> functionBinding) {
+            this.functionBinding = functionBinding;
+            return this;
+        }
+
+        /**
          * <p>What the kickoff does, shown to whoever manages the agent.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -192,7 +242,8 @@ public final class CreateConversationKickoffRequest {
 
         @java.lang.Override
         public CreateConversationKickoffRequest build() {
-            return new CreateConversationKickoffRequest(kickoffId, name, description, additionalProperties);
+            return new CreateConversationKickoffRequest(
+                    kickoffId, name, description, functionBinding, additionalProperties);
         }
     }
 }

@@ -16,6 +16,7 @@ import com.mavenagi.core.Nullable;
 import com.mavenagi.core.NullableNonemptyFilter;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.commons.types.EventCondition;
+import com.mavenagi.resources.commons.types.FunctionVersionBinding;
 import com.mavenagi.resources.triggers.types.TriggerRateLimit;
 import com.mavenagi.resources.triggers.types.TriggerSchedule;
 import com.mavenagi.resources.triggers.types.TriggerWait;
@@ -39,6 +40,8 @@ public final class PartialUpdateRequest {
 
     private final Optional<TriggerRateLimit> rateLimit;
 
+    private final Optional<FunctionVersionBinding> functionBinding;
+
     private final Map<String, Object> additionalProperties;
 
     private PartialUpdateRequest(
@@ -48,6 +51,7 @@ public final class PartialUpdateRequest {
             Optional<TriggerSchedule> schedule,
             Optional<TriggerWait> wait,
             Optional<TriggerRateLimit> rateLimit,
+            Optional<FunctionVersionBinding> functionBinding,
             Map<String, Object> additionalProperties) {
         this.appId = appId;
         this.enabled = enabled;
@@ -55,6 +59,7 @@ public final class PartialUpdateRequest {
         this.schedule = schedule;
         this.wait = wait;
         this.rateLimit = rateLimit;
+        this.functionBinding = functionBinding;
         this.additionalProperties = additionalProperties;
     }
 
@@ -118,6 +123,18 @@ public final class PartialUpdateRequest {
         return rateLimit;
     }
 
+    /**
+     * @return The Function version to bind this trigger to. A null value unbinds it, so the app's
+     * own handler runs it again.
+     */
+    @JsonIgnore
+    public Optional<FunctionVersionBinding> getFunctionBinding() {
+        if (functionBinding == null) {
+            return Optional.empty();
+        }
+        return functionBinding;
+    }
+
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("condition")
     private Optional<EventCondition> _getCondition() {
@@ -142,6 +159,12 @@ public final class PartialUpdateRequest {
         return rateLimit;
     }
 
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("functionBinding")
+    private Optional<FunctionVersionBinding> _getFunctionBinding() {
+        return functionBinding;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -159,12 +182,20 @@ public final class PartialUpdateRequest {
                 && condition.equals(other.condition)
                 && schedule.equals(other.schedule)
                 && wait.equals(other.wait)
-                && rateLimit.equals(other.rateLimit);
+                && rateLimit.equals(other.rateLimit)
+                && functionBinding.equals(other.functionBinding);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.appId, this.enabled, this.condition, this.schedule, this.wait, this.rateLimit);
+        return Objects.hash(
+                this.appId,
+                this.enabled,
+                this.condition,
+                this.schedule,
+                this.wait,
+                this.rateLimit,
+                this.functionBinding);
     }
 
     @java.lang.Override
@@ -190,6 +221,8 @@ public final class PartialUpdateRequest {
 
         private Optional<TriggerRateLimit> rateLimit = Optional.empty();
 
+        private Optional<FunctionVersionBinding> functionBinding = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -202,6 +235,7 @@ public final class PartialUpdateRequest {
             schedule(other.getSchedule());
             wait(other.getWait());
             rateLimit(other.getRateLimit());
+            functionBinding(other.getFunctionBinding());
             return this;
         }
 
@@ -333,8 +367,35 @@ public final class PartialUpdateRequest {
             return this;
         }
 
+        /**
+         * <p>The Function version to bind this trigger to. A null value unbinds it, so the app's
+         * own handler runs it again.</p>
+         */
+        @JsonSetter(value = "functionBinding", nulls = Nulls.SKIP)
+        public Builder functionBinding(Optional<FunctionVersionBinding> functionBinding) {
+            this.functionBinding = functionBinding;
+            return this;
+        }
+
+        public Builder functionBinding(FunctionVersionBinding functionBinding) {
+            this.functionBinding = Optional.ofNullable(functionBinding);
+            return this;
+        }
+
+        public Builder functionBinding(Nullable<FunctionVersionBinding> functionBinding) {
+            if (functionBinding.isNull()) {
+                this.functionBinding = null;
+            } else if (functionBinding.isEmpty()) {
+                this.functionBinding = Optional.empty();
+            } else {
+                this.functionBinding = Optional.of(functionBinding.get());
+            }
+            return this;
+        }
+
         public PartialUpdateRequest build() {
-            return new PartialUpdateRequest(appId, enabled, condition, schedule, wait, rateLimit, additionalProperties);
+            return new PartialUpdateRequest(
+                    appId, enabled, condition, schedule, wait, rateLimit, functionBinding, additionalProperties);
         }
     }
 }

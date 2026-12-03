@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
+import com.mavenagi.resources.commons.types.ChangeAuthor;
 import com.mavenagi.resources.commons.types.EntityId;
 import com.mavenagi.resources.commons.types.ExecutionMode;
 import java.time.OffsetDateTime;
@@ -27,6 +28,8 @@ public final class CapabilityExecutionBase implements ICapabilityExecutionBase, 
     private final EntityId subjectId;
 
     private final OffsetDateTime createdAt;
+
+    private final Optional<ChangeAuthor> createdBy;
 
     private final EntityId capabilityId;
 
@@ -49,6 +52,7 @@ public final class CapabilityExecutionBase implements ICapabilityExecutionBase, 
     private CapabilityExecutionBase(
             EntityId subjectId,
             OffsetDateTime createdAt,
+            Optional<ChangeAuthor> createdBy,
             EntityId capabilityId,
             CapabilityExecutionStatus status,
             Optional<CapabilityExecutionCompletionReason> completionReason,
@@ -60,6 +64,7 @@ public final class CapabilityExecutionBase implements ICapabilityExecutionBase, 
             Map<String, Object> additionalProperties) {
         this.subjectId = subjectId;
         this.createdAt = createdAt;
+        this.createdBy = createdBy;
         this.capabilityId = capabilityId;
         this.status = status;
         this.completionReason = completionReason;
@@ -90,6 +95,18 @@ public final class CapabilityExecutionBase implements ICapabilityExecutionBase, 
     @java.lang.Override
     public OffsetDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    /**
+     * @return Who the execution was recorded for. Event Triggers usually fire in the background, so
+     * most trigger executions read &quot;Maven AGI&quot; with no <code>actingAppId</code>; one recorded while
+     * handling a caller's request names that caller. Always absent on Conversation Kickoff
+     * executions, which record no author, and absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    @java.lang.Override
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
     }
 
     /**
@@ -178,6 +195,7 @@ public final class CapabilityExecutionBase implements ICapabilityExecutionBase, 
     private boolean equalTo(CapabilityExecutionBase other) {
         return subjectId.equals(other.subjectId)
                 && createdAt.equals(other.createdAt)
+                && createdBy.equals(other.createdBy)
                 && capabilityId.equals(other.capabilityId)
                 && status.equals(other.status)
                 && completionReason.equals(other.completionReason)
@@ -193,6 +211,7 @@ public final class CapabilityExecutionBase implements ICapabilityExecutionBase, 
         return Objects.hash(
                 this.subjectId,
                 this.createdAt,
+                this.createdBy,
                 this.capabilityId,
                 this.status,
                 this.completionReason,
@@ -261,6 +280,16 @@ public final class CapabilityExecutionBase implements ICapabilityExecutionBase, 
         CapabilityExecutionBase build();
 
         /**
+         * <p>Who the execution was recorded for. Event Triggers usually fire in the background, so
+         * most trigger executions read &quot;Maven AGI&quot; with no <code>actingAppId</code>; one recorded while
+         * handling a caller's request names that caller. Always absent on Conversation Kickoff
+         * executions, which record no author, and absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
          * <p>Why the execution ended the way it did. Absent while RUNNING.</p>
          */
         _FinalStage completionReason(Optional<CapabilityExecutionCompletionReason> completionReason);
@@ -320,6 +349,8 @@ public final class CapabilityExecutionBase implements ICapabilityExecutionBase, 
 
         private Optional<CapabilityExecutionCompletionReason> completionReason = Optional.empty();
 
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -329,6 +360,7 @@ public final class CapabilityExecutionBase implements ICapabilityExecutionBase, 
         public Builder from(CapabilityExecutionBase other) {
             subjectId(other.getSubjectId());
             createdAt(other.getCreatedAt());
+            createdBy(other.getCreatedBy());
             capabilityId(other.getCapabilityId());
             status(other.getStatus());
             completionReason(other.getCompletionReason());
@@ -499,11 +531,38 @@ public final class CapabilityExecutionBase implements ICapabilityExecutionBase, 
             return this;
         }
 
+        /**
+         * <p>Who the execution was recorded for. Event Triggers usually fire in the background, so
+         * most trigger executions read &quot;Maven AGI&quot; with no <code>actingAppId</code>; one recorded while
+         * handling a caller's request names that caller. Always absent on Conversation Kickoff
+         * executions, which record no author, and absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who the execution was recorded for. Event Triggers usually fire in the background, so
+         * most trigger executions read &quot;Maven AGI&quot; with no <code>actingAppId</code>; one recorded while
+         * handling a caller's request names that caller. Always absent on Conversation Kickoff
+         * executions, which record no author, and absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
+            return this;
+        }
+
         @java.lang.Override
         public CapabilityExecutionBase build() {
             return new CapabilityExecutionBase(
                     subjectId,
                     createdAt,
+                    createdBy,
                     capabilityId,
                     status,
                     completionReason,

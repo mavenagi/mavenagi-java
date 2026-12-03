@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.commons.types.ActionParameter;
 import com.mavenagi.resources.commons.types.EntityIdBase;
+import com.mavenagi.resources.commons.types.FunctionVersionBinding;
 import com.mavenagi.resources.commons.types.IActionBase;
 import com.mavenagi.resources.commons.types.IActionProperties;
 import com.mavenagi.resources.commons.types.Precondition;
@@ -47,6 +48,8 @@ public final class ActionRequest implements IActionBase, IActionProperties {
 
     private final EntityIdBase actionId;
 
+    private final Optional<FunctionVersionBinding> functionBinding;
+
     private final Map<String, Object> additionalProperties;
 
     private ActionRequest(
@@ -59,6 +62,7 @@ public final class ActionRequest implements IActionBase, IActionProperties {
             Optional<String> language,
             Optional<SideEffects> sideEffects,
             EntityIdBase actionId,
+            Optional<FunctionVersionBinding> functionBinding,
             Map<String, Object> additionalProperties) {
         this.name = name;
         this.description = description;
@@ -69,6 +73,7 @@ public final class ActionRequest implements IActionBase, IActionProperties {
         this.language = language;
         this.sideEffects = sideEffects;
         this.actionId = actionId;
+        this.functionBinding = functionBinding;
         this.additionalProperties = additionalProperties;
     }
 
@@ -155,6 +160,15 @@ public final class ActionRequest implements IActionBase, IActionProperties {
         return actionId;
     }
 
+    /**
+     * @return The Function version to bind this action to. A bound action runs exactly this version.
+     * Omitting it keeps the action's existing binding.
+     */
+    @JsonProperty("functionBinding")
+    public Optional<FunctionVersionBinding> getFunctionBinding() {
+        return functionBinding;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -175,7 +189,8 @@ public final class ActionRequest implements IActionBase, IActionProperties {
                 && userFormParameters.equals(other.userFormParameters)
                 && language.equals(other.language)
                 && sideEffects.equals(other.sideEffects)
-                && actionId.equals(other.actionId);
+                && actionId.equals(other.actionId)
+                && functionBinding.equals(other.functionBinding);
     }
 
     @java.lang.Override
@@ -189,7 +204,8 @@ public final class ActionRequest implements IActionBase, IActionProperties {
                 this.userFormParameters,
                 this.language,
                 this.sideEffects,
-                this.actionId);
+                this.actionId,
+                this.functionBinding);
     }
 
     @java.lang.Override
@@ -273,6 +289,14 @@ public final class ActionRequest implements IActionBase, IActionProperties {
         _FinalStage sideEffects(Optional<SideEffects> sideEffects);
 
         _FinalStage sideEffects(SideEffects sideEffects);
+
+        /**
+         * <p>The Function version to bind this action to. A bound action runs exactly this version.
+         * Omitting it keeps the action's existing binding.</p>
+         */
+        _FinalStage functionBinding(Optional<FunctionVersionBinding> functionBinding);
+
+        _FinalStage functionBinding(FunctionVersionBinding functionBinding);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -285,6 +309,8 @@ public final class ActionRequest implements IActionBase, IActionProperties {
         private boolean userInteractionRequired;
 
         private EntityIdBase actionId;
+
+        private Optional<FunctionVersionBinding> functionBinding = Optional.empty();
 
         private Optional<SideEffects> sideEffects = Optional.empty();
 
@@ -312,6 +338,7 @@ public final class ActionRequest implements IActionBase, IActionProperties {
             language(other.getLanguage());
             sideEffects(other.getSideEffects());
             actionId(other.getActionId());
+            functionBinding(other.getFunctionBinding());
             return this;
         }
 
@@ -360,6 +387,28 @@ public final class ActionRequest implements IActionBase, IActionProperties {
         @JsonSetter("actionId")
         public _FinalStage actionId(@NotNull EntityIdBase actionId) {
             this.actionId = Objects.requireNonNull(actionId, "actionId must not be null");
+            return this;
+        }
+
+        /**
+         * <p>The Function version to bind this action to. A bound action runs exactly this version.
+         * Omitting it keeps the action's existing binding.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage functionBinding(FunctionVersionBinding functionBinding) {
+            this.functionBinding = Optional.ofNullable(functionBinding);
+            return this;
+        }
+
+        /**
+         * <p>The Function version to bind this action to. A bound action runs exactly this version.
+         * Omitting it keeps the action's existing binding.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "functionBinding", nulls = Nulls.SKIP)
+        public _FinalStage functionBinding(Optional<FunctionVersionBinding> functionBinding) {
+            this.functionBinding = functionBinding;
             return this;
         }
 
@@ -496,6 +545,7 @@ public final class ActionRequest implements IActionBase, IActionProperties {
                     language,
                     sideEffects,
                     actionId,
+                    functionBinding,
                     additionalProperties);
         }
     }

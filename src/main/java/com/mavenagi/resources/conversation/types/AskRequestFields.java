@@ -94,8 +94,9 @@ public final class AskRequestFields implements IAskRequestFields {
     }
 
     /**
-     * @return The attachments to the message. Image attachments will be sent to the LLM as additional data.
-     * Non-image attachments can be stored and downloaded from the API but will not be sent to the LLM.
+     * @return The attachments to the message. Image and PDF attachments within the LLM's size limit are sent to the LLM as additional data.
+     * Other attachments can be stored and downloaded from the API but are not sent to the LLM.
+     * The bot message, as returned by <code>ask</code> or a conversation read, lists each attachment the LLM did not see in its <code>warnings</code>.
      */
     @JsonProperty("attachments")
     @java.lang.Override
@@ -210,8 +211,9 @@ public final class AskRequestFields implements IAskRequestFields {
         _FinalStage text(String text);
 
         /**
-         * <p>The attachments to the message. Image attachments will be sent to the LLM as additional data.
-         * Non-image attachments can be stored and downloaded from the API but will not be sent to the LLM.</p>
+         * <p>The attachments to the message. Image and PDF attachments within the LLM's size limit are sent to the LLM as additional data.
+         * Other attachments can be stored and downloaded from the API but are not sent to the LLM.
+         * The bot message, as returned by <code>ask</code> or a conversation read, lists each attachment the LLM did not see in its <code>warnings</code>.</p>
          */
         _FinalStage attachments(Optional<List<AttachmentRequest>> attachments);
 
@@ -361,8 +363,9 @@ public final class AskRequestFields implements IAskRequestFields {
         }
 
         /**
-         * <p>The attachments to the message. Image attachments will be sent to the LLM as additional data.
-         * Non-image attachments can be stored and downloaded from the API but will not be sent to the LLM.</p>
+         * <p>The attachments to the message. Image and PDF attachments within the LLM's size limit are sent to the LLM as additional data.
+         * Other attachments can be stored and downloaded from the API but are not sent to the LLM.
+         * The bot message, as returned by <code>ask</code> or a conversation read, lists each attachment the LLM did not see in its <code>warnings</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -372,8 +375,9 @@ public final class AskRequestFields implements IAskRequestFields {
         }
 
         /**
-         * <p>The attachments to the message. Image attachments will be sent to the LLM as additional data.
-         * Non-image attachments can be stored and downloaded from the API but will not be sent to the LLM.</p>
+         * <p>The attachments to the message. Image and PDF attachments within the LLM's size limit are sent to the LLM as additional data.
+         * Other attachments can be stored and downloaded from the API but are not sent to the LLM.
+         * The bot message, as returned by <code>ask</code> or a conversation read, lists each attachment the LLM did not see in its <code>warnings</code>.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "attachments", nulls = Nulls.SKIP)

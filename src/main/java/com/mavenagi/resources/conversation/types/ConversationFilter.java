@@ -408,7 +408,7 @@ public final class ConversationFilter {
     }
 
     /**
-     * @return Filter by the charters that any bot-response message on a conversation matched.
+     * @return Filter by the charters that any bot reply on a conversation matched, Copilot suggestions included.
      * References without a matching charter for the calling agent contribute nothing
      * to the filter — they neither error nor warn, they simply produce no matches.
      */
@@ -418,7 +418,7 @@ public final class ConversationFilter {
     }
 
     /**
-     * @return Filter by whether any bot-response message in the conversation ran in charter mode.
+     * @return Filter by whether any bot reply in the conversation, Copilot suggestions included, ran in charter mode.
      * Omit to match every conversation regardless of charter state.
      */
     @JsonProperty("anyMsgCharterMode")
@@ -1067,7 +1067,7 @@ public final class ConversationFilter {
         }
 
         /**
-         * <p>Filter by the charters that any bot-response message on a conversation matched.
+         * <p>Filter by the charters that any bot reply on a conversation matched, Copilot suggestions included.
          * References without a matching charter for the calling agent contribute nothing
          * to the filter — they neither error nor warn, they simply produce no matches.</p>
          */
@@ -1083,7 +1083,7 @@ public final class ConversationFilter {
         }
 
         /**
-         * <p>Filter by whether any bot-response message in the conversation ran in charter mode.
+         * <p>Filter by whether any bot reply in the conversation, Copilot suggestions included, ran in charter mode.
          * Omit to match every conversation regardless of charter state.</p>
          */
         @JsonSetter(value = "anyMsgCharterMode", nulls = Nulls.SKIP)

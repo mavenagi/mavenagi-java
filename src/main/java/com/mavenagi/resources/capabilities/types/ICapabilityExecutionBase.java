@@ -3,11 +3,15 @@
  */
 package com.mavenagi.resources.capabilities.types;
 
+import com.mavenagi.resources.commons.types.ChangeAuthor;
 import com.mavenagi.resources.commons.types.EntityId;
 import java.time.OffsetDateTime;
+import java.util.Optional;
 
 public interface ICapabilityExecutionBase extends ICapabilityRunBase {
     EntityId getSubjectId();
 
     OffsetDateTime getCreatedAt();
+
+    Optional<ChangeAuthor> getCreatedBy();
 }

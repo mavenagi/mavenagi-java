@@ -52,6 +52,8 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
 
     private final EntityId actionId;
 
+    private final Optional<FunctionVersionBinding> functionBinding;
+
     private final Optional<String> instructions;
 
     private final LlmInclusionStatus llmInclusionStatus;
@@ -79,6 +81,7 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
             Optional<ChangeAuthor> createdBy,
             Optional<ChangeAuthor> updatedBy,
             EntityId actionId,
+            Optional<FunctionVersionBinding> functionBinding,
             Optional<String> instructions,
             LlmInclusionStatus llmInclusionStatus,
             Optional<EntityId> segmentId,
@@ -99,6 +102,7 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
         this.createdBy = createdBy;
         this.updatedBy = updatedBy;
         this.actionId = actionId;
+        this.functionBinding = functionBinding;
         this.instructions = instructions;
         this.llmInclusionStatus = llmInclusionStatus;
         this.segmentId = segmentId;
@@ -238,6 +242,14 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
     }
 
     /**
+     * @return The Function version this action runs. Absent when the app's own handler runs it.
+     */
+    @JsonProperty("functionBinding")
+    public Optional<FunctionVersionBinding> getFunctionBinding() {
+        return functionBinding;
+    }
+
+    /**
      * @return The instructions given to the LLM when determining whether to execute the action.
      * This field defaults to the <code>description</code> field if not provided. Use the <code>patch</code> API to update.
      */
@@ -312,6 +324,7 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
                 && createdBy.equals(other.createdBy)
                 && updatedBy.equals(other.updatedBy)
                 && actionId.equals(other.actionId)
+                && functionBinding.equals(other.functionBinding)
                 && instructions.equals(other.instructions)
                 && llmInclusionStatus.equals(other.llmInclusionStatus)
                 && segmentId.equals(other.segmentId)
@@ -336,6 +349,7 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
                 this.createdBy,
                 this.updatedBy,
                 this.actionId,
+                this.functionBinding,
                 this.instructions,
                 this.llmInclusionStatus,
                 this.segmentId,
@@ -484,6 +498,13 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
         _FinalStage updatedBy(ChangeAuthor updatedBy);
 
         /**
+         * <p>The Function version this action runs. Absent when the app's own handler runs it.</p>
+         */
+        _FinalStage functionBinding(Optional<FunctionVersionBinding> functionBinding);
+
+        _FinalStage functionBinding(FunctionVersionBinding functionBinding);
+
+        /**
          * <p>The instructions given to the LLM when determining whether to execute the action.
          * This field defaults to the <code>description</code> field if not provided. Use the <code>patch</code> API to update.</p>
          */
@@ -540,6 +561,8 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
 
         private Optional<String> instructions = Optional.empty();
 
+        private Optional<FunctionVersionBinding> functionBinding = Optional.empty();
+
         private Optional<ChangeAuthor> updatedBy = Optional.empty();
 
         private Optional<ChangeAuthor> createdBy = Optional.empty();
@@ -577,6 +600,7 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
             createdBy(other.getCreatedBy());
             updatedBy(other.getUpdatedBy());
             actionId(other.getActionId());
+            functionBinding(other.getFunctionBinding());
             instructions(other.getInstructions());
             llmInclusionStatus(other.getLlmInclusionStatus());
             segmentId(other.getSegmentId());
@@ -758,6 +782,26 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
         @JsonSetter(value = "instructions", nulls = Nulls.SKIP)
         public _FinalStage instructions(Optional<String> instructions) {
             this.instructions = instructions;
+            return this;
+        }
+
+        /**
+         * <p>The Function version this action runs. Absent when the app's own handler runs it.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage functionBinding(FunctionVersionBinding functionBinding) {
+            this.functionBinding = Optional.ofNullable(functionBinding);
+            return this;
+        }
+
+        /**
+         * <p>The Function version this action runs. Absent when the app's own handler runs it.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "functionBinding", nulls = Nulls.SKIP)
+        public _FinalStage functionBinding(Optional<FunctionVersionBinding> functionBinding) {
+            this.functionBinding = functionBinding;
             return this;
         }
 
@@ -961,6 +1005,7 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
                     createdBy,
                     updatedBy,
                     actionId,
+                    functionBinding,
                     instructions,
                     llmInclusionStatus,
                     segmentId,

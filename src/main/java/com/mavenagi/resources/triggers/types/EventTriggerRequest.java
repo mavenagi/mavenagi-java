@@ -15,6 +15,7 @@ import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.commons.types.EntityIdBase;
 import com.mavenagi.resources.commons.types.EventCondition;
 import com.mavenagi.resources.commons.types.EventTriggerType;
+import com.mavenagi.resources.commons.types.FunctionVersionBinding;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -40,6 +41,8 @@ public final class EventTriggerRequest implements IEventTriggerBase {
 
     private final EntityIdBase triggerId;
 
+    private final Optional<FunctionVersionBinding> functionBinding;
+
     private final Map<String, Object> additionalProperties;
 
     private EventTriggerRequest(
@@ -51,6 +54,7 @@ public final class EventTriggerRequest implements IEventTriggerBase {
             Optional<String> name,
             String description,
             EntityIdBase triggerId,
+            Optional<FunctionVersionBinding> functionBinding,
             Map<String, Object> additionalProperties) {
         this.type = type;
         this.condition = condition;
@@ -60,6 +64,7 @@ public final class EventTriggerRequest implements IEventTriggerBase {
         this.name = name;
         this.description = description;
         this.triggerId = triggerId;
+        this.functionBinding = functionBinding;
         this.additionalProperties = additionalProperties;
     }
 
@@ -147,6 +152,15 @@ public final class EventTriggerRequest implements IEventTriggerBase {
         return triggerId;
     }
 
+    /**
+     * @return The Function version to bind this trigger to. A bound trigger runs exactly this version.
+     * Omitting it keeps the trigger's existing binding.
+     */
+    @JsonProperty("functionBinding")
+    public Optional<FunctionVersionBinding> getFunctionBinding() {
+        return functionBinding;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -166,7 +180,8 @@ public final class EventTriggerRequest implements IEventTriggerBase {
                 && rateLimit.equals(other.rateLimit)
                 && name.equals(other.name)
                 && description.equals(other.description)
-                && triggerId.equals(other.triggerId);
+                && triggerId.equals(other.triggerId)
+                && functionBinding.equals(other.functionBinding);
     }
 
     @java.lang.Override
@@ -179,7 +194,8 @@ public final class EventTriggerRequest implements IEventTriggerBase {
                 this.rateLimit,
                 this.name,
                 this.description,
-                this.triggerId);
+                this.triggerId,
+                this.functionBinding);
     }
 
     @java.lang.Override
@@ -266,6 +282,14 @@ public final class EventTriggerRequest implements IEventTriggerBase {
         _FinalStage name(Optional<String> name);
 
         _FinalStage name(String name);
+
+        /**
+         * <p>The Function version to bind this trigger to. A bound trigger runs exactly this version.
+         * Omitting it keeps the trigger's existing binding.</p>
+         */
+        _FinalStage functionBinding(Optional<FunctionVersionBinding> functionBinding);
+
+        _FinalStage functionBinding(FunctionVersionBinding functionBinding);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -275,6 +299,8 @@ public final class EventTriggerRequest implements IEventTriggerBase {
         private String description;
 
         private EntityIdBase triggerId;
+
+        private Optional<FunctionVersionBinding> functionBinding = Optional.empty();
 
         private Optional<String> name = Optional.empty();
 
@@ -301,6 +327,7 @@ public final class EventTriggerRequest implements IEventTriggerBase {
             name(other.getName());
             description(other.getDescription());
             triggerId(other.getTriggerId());
+            functionBinding(other.getFunctionBinding());
             return this;
         }
 
@@ -345,6 +372,28 @@ public final class EventTriggerRequest implements IEventTriggerBase {
         @JsonSetter("triggerId")
         public _FinalStage triggerId(@NotNull EntityIdBase triggerId) {
             this.triggerId = Objects.requireNonNull(triggerId, "triggerId must not be null");
+            return this;
+        }
+
+        /**
+         * <p>The Function version to bind this trigger to. A bound trigger runs exactly this version.
+         * Omitting it keeps the trigger's existing binding.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage functionBinding(FunctionVersionBinding functionBinding) {
+            this.functionBinding = Optional.ofNullable(functionBinding);
+            return this;
+        }
+
+        /**
+         * <p>The Function version to bind this trigger to. A bound trigger runs exactly this version.
+         * Omitting it keeps the trigger's existing binding.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "functionBinding", nulls = Nulls.SKIP)
+        public _FinalStage functionBinding(Optional<FunctionVersionBinding> functionBinding) {
+            this.functionBinding = functionBinding;
             return this;
         }
 
@@ -473,7 +522,16 @@ public final class EventTriggerRequest implements IEventTriggerBase {
         @java.lang.Override
         public EventTriggerRequest build() {
             return new EventTriggerRequest(
-                    type, condition, schedule, wait, rateLimit, name, description, triggerId, additionalProperties);
+                    type,
+                    condition,
+                    schedule,
+                    wait,
+                    rateLimit,
+                    name,
+                    description,
+                    triggerId,
+                    functionBinding,
+                    additionalProperties);
         }
     }
 }

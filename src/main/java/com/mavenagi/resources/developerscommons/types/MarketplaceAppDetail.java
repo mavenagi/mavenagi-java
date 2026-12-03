@@ -23,16 +23,9 @@ import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = MarketplaceAppDetail.Builder.class)
-public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
-    private final Optional<String> installationInstructions;
-
-    private final Optional<String> instructions;
-
+public final class MarketplaceAppDetail
+        implements IBaseDetailApp, IBaseApp, IAppDirectoryDetails, IAppDirectoryListing {
     private final Optional<String> previewUrl;
-
-    private final List<Link> links;
-
-    private final SettingsSchema settingsSchema;
 
     private final String id;
 
@@ -44,17 +37,25 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
 
     private final AppVisibility visibility;
 
+    private final Optional<String> logoUrl;
+
+    private final Optional<Boolean> isAgentApp;
+
+    private final Optional<String> installationInstructions;
+
+    private final Optional<String> instructions;
+
+    private final List<Link> links;
+
+    private final SettingsSchema settingsSchema;
+
     private final Optional<String> description;
 
     private final Optional<String> shortDescription;
 
-    private final Optional<String> logoUrl;
-
     private final List<AppCategory> categories;
 
     private final List<AppCapability> capabilities;
-
-    private final Optional<Boolean> isAgentApp;
 
     private final AppInstalled installed;
 
@@ -63,63 +64,44 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
     private final Map<String, Object> additionalProperties;
 
     private MarketplaceAppDetail(
-            Optional<String> installationInstructions,
-            Optional<String> instructions,
             Optional<String> previewUrl,
-            List<Link> links,
-            SettingsSchema settingsSchema,
             String id,
             String name,
             String developerOrganizationId,
             Optional<DeveloperOrganization> creator,
             AppVisibility visibility,
+            Optional<String> logoUrl,
+            Optional<Boolean> isAgentApp,
+            Optional<String> installationInstructions,
+            Optional<String> instructions,
+            List<Link> links,
+            SettingsSchema settingsSchema,
             Optional<String> description,
             Optional<String> shortDescription,
-            Optional<String> logoUrl,
             List<AppCategory> categories,
             List<AppCapability> capabilities,
-            Optional<Boolean> isAgentApp,
             AppInstalled installed,
             Optional<Object> settings,
             Map<String, Object> additionalProperties) {
-        this.installationInstructions = installationInstructions;
-        this.instructions = instructions;
         this.previewUrl = previewUrl;
-        this.links = links;
-        this.settingsSchema = settingsSchema;
         this.id = id;
         this.name = name;
         this.developerOrganizationId = developerOrganizationId;
         this.creator = creator;
         this.visibility = visibility;
+        this.logoUrl = logoUrl;
+        this.isAgentApp = isAgentApp;
+        this.installationInstructions = installationInstructions;
+        this.instructions = instructions;
+        this.links = links;
+        this.settingsSchema = settingsSchema;
         this.description = description;
         this.shortDescription = shortDescription;
-        this.logoUrl = logoUrl;
         this.categories = categories;
         this.capabilities = capabilities;
-        this.isAgentApp = isAgentApp;
         this.installed = installed;
         this.settings = settings;
         this.additionalProperties = additionalProperties;
-    }
-
-    /**
-     * @return Guidance shown while installing the app, for example how to obtain the credentials it asks for.
-     * May use <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/placeholders">placeholders</a> such as <code>${agentId}</code>.
-     */
-    @JsonProperty("installationInstructions")
-    @java.lang.Override
-    public Optional<String> getInstallationInstructions() {
-        return installationInstructions;
-    }
-
-    /**
-     * @return Guidance shown once the app is installed. May use <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/placeholders">placeholders</a>, settings included.
-     */
-    @JsonProperty("instructions")
-    @java.lang.Override
-    public Optional<String> getInstructions() {
-        return instructions;
     }
 
     /**
@@ -130,26 +112,6 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
     @java.lang.Override
     public Optional<String> getPreviewUrl() {
         return previewUrl;
-    }
-
-    /**
-     * @return Supporting links published by the author, such as documentation or a privacy policy. Their URLs
-     * may use <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/placeholders">placeholders</a> such as <code>${appHost}</code>, but never settings: links are public.
-     */
-    @JsonProperty("links")
-    @java.lang.Override
-    public List<Link> getLinks() {
-        return links;
-    }
-
-    /**
-     * @return The settings the app accepts. Drives the install form, and describes which values are files
-     * rather than plain values.
-     */
-    @JsonProperty("settingsSchema")
-    @java.lang.Override
-    public SettingsSchema getSettingsSchema() {
-        return settingsSchema;
     }
 
     /**
@@ -200,6 +162,63 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
     }
 
     /**
+     * @return URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.
+     */
+    @JsonProperty("logoUrl")
+    @java.lang.Override
+    public Optional<String> getLogoUrl() {
+        return logoUrl;
+    }
+
+    /**
+     * @return Whether this app is an auto-provisioned agent app created for a specific agent.
+     */
+    @JsonProperty("isAgentApp")
+    @java.lang.Override
+    public Optional<Boolean> getIsAgentApp() {
+        return isAgentApp;
+    }
+
+    /**
+     * @return Guidance shown while installing the app, for example how to obtain the credentials it asks for.
+     * May use <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/placeholders">placeholders</a> such as <code>${agentId}</code>.
+     */
+    @JsonProperty("installationInstructions")
+    @java.lang.Override
+    public Optional<String> getInstallationInstructions() {
+        return installationInstructions;
+    }
+
+    /**
+     * @return Guidance shown once the app is installed. May use <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/placeholders">placeholders</a>, settings included.
+     */
+    @JsonProperty("instructions")
+    @java.lang.Override
+    public Optional<String> getInstructions() {
+        return instructions;
+    }
+
+    /**
+     * @return Supporting links published by the author, such as documentation or a privacy policy. Their URLs
+     * may use <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/placeholders">placeholders</a> such as <code>${appHost}</code>, but never settings: links are public.
+     */
+    @JsonProperty("links")
+    @java.lang.Override
+    public List<Link> getLinks() {
+        return links;
+    }
+
+    /**
+     * @return The settings the app accepts. Drives the install form, and describes which values are files
+     * rather than plain values.
+     */
+    @JsonProperty("settingsSchema")
+    @java.lang.Override
+    public SettingsSchema getSettingsSchema() {
+        return settingsSchema;
+    }
+
+    /**
      * @return Full description shown on the app's detail page.
      */
     @JsonProperty("description")
@@ -215,15 +234,6 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
     @java.lang.Override
     public Optional<String> getShortDescription() {
         return shortDescription;
-    }
-
-    /**
-     * @return URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.
-     */
-    @JsonProperty("logoUrl")
-    @java.lang.Override
-    public Optional<String> getLogoUrl() {
-        return logoUrl;
     }
 
     /**
@@ -245,15 +255,6 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
     }
 
     /**
-     * @return Whether this app is an auto-provisioned agent app created for a specific agent.
-     */
-    @JsonProperty("isAgentApp")
-    @java.lang.Override
-    public Optional<Boolean> getIsAgentApp() {
-        return isAgentApp;
-    }
-
-    /**
      * @return Whether this app is currently installed on the agent the request was scoped to.
      */
     @JsonProperty("installed")
@@ -264,13 +265,16 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
     /**
      * @return The installation's stored configuration, as an object keyed by setting key. Present only
      * when the app is installed on this agent. The keys mirror the app's <code>settingsSchema</code>, and a
-     * key is absent when it has never been set.
+     * key is absent when it has never been set, except <code>image</code> and <code>section</code> keys, which are
+     * always present.
      * <p>Values nest the way the schema does: a <code>section</code> entry holds an object of its fields, a
      * <code>oneOf</code> entry an object of the selected option's fields alongside its <code>type</code> discriminator,
      * and a <code>complexarray</code> entry a list of such objects.</p>
      * <p>Two entry types do not return what is stored:</p>
      * <ul>
-     * <li><code>image</code> entries return a short-lived presigned download URL, never the file's bytes.</li>
+     * <li><code>image</code> entries return a short-lived presigned download URL, never the file's bytes. The
+     * URL is returned whether or not a file was ever uploaded, so it does not show that an
+     * image is set. Only an image that was removed returns an empty string.</li>
      * <li><code>oauth</code> entries return <code>accessToken</code> redacted, with <code>scopes</code> and <code>status</code> intact, so the
      * connection still reads as connected without exposing the token.</li>
      * </ul>
@@ -300,22 +304,22 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
     }
 
     private boolean equalTo(MarketplaceAppDetail other) {
-        return installationInstructions.equals(other.installationInstructions)
-                && instructions.equals(other.instructions)
-                && previewUrl.equals(other.previewUrl)
-                && links.equals(other.links)
-                && settingsSchema.equals(other.settingsSchema)
+        return previewUrl.equals(other.previewUrl)
                 && id.equals(other.id)
                 && name.equals(other.name)
                 && developerOrganizationId.equals(other.developerOrganizationId)
                 && creator.equals(other.creator)
                 && visibility.equals(other.visibility)
+                && logoUrl.equals(other.logoUrl)
+                && isAgentApp.equals(other.isAgentApp)
+                && installationInstructions.equals(other.installationInstructions)
+                && instructions.equals(other.instructions)
+                && links.equals(other.links)
+                && settingsSchema.equals(other.settingsSchema)
                 && description.equals(other.description)
                 && shortDescription.equals(other.shortDescription)
-                && logoUrl.equals(other.logoUrl)
                 && categories.equals(other.categories)
                 && capabilities.equals(other.capabilities)
-                && isAgentApp.equals(other.isAgentApp)
                 && installed.equals(other.installed)
                 && settings.equals(other.settings);
     }
@@ -323,22 +327,22 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
-                this.installationInstructions,
-                this.instructions,
                 this.previewUrl,
-                this.links,
-                this.settingsSchema,
                 this.id,
                 this.name,
                 this.developerOrganizationId,
                 this.creator,
                 this.visibility,
+                this.logoUrl,
+                this.isAgentApp,
+                this.installationInstructions,
+                this.instructions,
+                this.links,
+                this.settingsSchema,
                 this.description,
                 this.shortDescription,
-                this.logoUrl,
                 this.categories,
                 this.capabilities,
-                this.isAgentApp,
                 this.installed,
                 this.settings);
     }
@@ -348,18 +352,8 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
         return ObjectMappers.stringify(this);
     }
 
-    public static SettingsSchemaStage builder() {
+    public static IdStage builder() {
         return new Builder();
-    }
-
-    public interface SettingsSchemaStage {
-        /**
-         * <p>The settings the app accepts. Drives the install form, and describes which values are files
-         * rather than plain values.</p>
-         */
-        IdStage settingsSchema(@NotNull SettingsSchema settingsSchema);
-
-        Builder from(MarketplaceAppDetail other);
     }
 
     public interface IdStage {
@@ -367,6 +361,8 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
          * <p>Unique, immutable identifier for the app, used as <code>appId</code> everywhere in the API.</p>
          */
         NameStage id(@NotNull String id);
+
+        Builder from(MarketplaceAppDetail other);
     }
 
     public interface NameStage {
@@ -389,7 +385,15 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
          * authoring organization and any organization it has been shared with; IN_DEVELOPMENT is not
          * yet listed.</p>
          */
-        InstalledStage visibility(@NotNull AppVisibility visibility);
+        SettingsSchemaStage visibility(@NotNull AppVisibility visibility);
+    }
+
+    public interface SettingsSchemaStage {
+        /**
+         * <p>The settings the app accepts. Drives the install form, and describes which values are files
+         * rather than plain values.</p>
+         */
+        InstalledStage settingsSchema(@NotNull SettingsSchema settingsSchema);
     }
 
     public interface InstalledStage {
@@ -401,6 +405,35 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
 
     public interface _FinalStage {
         MarketplaceAppDetail build();
+
+        /**
+         * <p>URL of a preview image or demo for the app's detail page. May use <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/placeholders">placeholders</a> such as
+         * <code>${appHost}</code> and <code>${settings.region}</code>.</p>
+         */
+        _FinalStage previewUrl(Optional<String> previewUrl);
+
+        _FinalStage previewUrl(String previewUrl);
+
+        /**
+         * <p>Public profile of the authoring organization, for attribution in the directory.</p>
+         */
+        _FinalStage creator(Optional<DeveloperOrganization> creator);
+
+        _FinalStage creator(DeveloperOrganization creator);
+
+        /**
+         * <p>URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.</p>
+         */
+        _FinalStage logoUrl(Optional<String> logoUrl);
+
+        _FinalStage logoUrl(String logoUrl);
+
+        /**
+         * <p>Whether this app is an auto-provisioned agent app created for a specific agent.</p>
+         */
+        _FinalStage isAgentApp(Optional<Boolean> isAgentApp);
+
+        _FinalStage isAgentApp(Boolean isAgentApp);
 
         /**
          * <p>Guidance shown while installing the app, for example how to obtain the credentials it asks for.
@@ -418,14 +451,6 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
         _FinalStage instructions(String instructions);
 
         /**
-         * <p>URL of a preview image or demo for the app's detail page. May use <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/placeholders">placeholders</a> such as
-         * <code>${appHost}</code> and <code>${settings.region}</code>.</p>
-         */
-        _FinalStage previewUrl(Optional<String> previewUrl);
-
-        _FinalStage previewUrl(String previewUrl);
-
-        /**
          * <p>Supporting links published by the author, such as documentation or a privacy policy. Their URLs
          * may use <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/placeholders">placeholders</a> such as <code>${appHost}</code>, but never settings: links are public.</p>
          */
@@ -434,13 +459,6 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
         _FinalStage addLinks(Link links);
 
         _FinalStage addAllLinks(List<Link> links);
-
-        /**
-         * <p>Public profile of the authoring organization, for attribution in the directory.</p>
-         */
-        _FinalStage creator(Optional<DeveloperOrganization> creator);
-
-        _FinalStage creator(DeveloperOrganization creator);
 
         /**
          * <p>Full description shown on the app's detail page.</p>
@@ -455,13 +473,6 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
         _FinalStage shortDescription(Optional<String> shortDescription);
 
         _FinalStage shortDescription(String shortDescription);
-
-        /**
-         * <p>URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.</p>
-         */
-        _FinalStage logoUrl(Optional<String> logoUrl);
-
-        _FinalStage logoUrl(String logoUrl);
 
         /**
          * <p>Categories the app is filed under in the directory.</p>
@@ -482,22 +493,18 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
         _FinalStage addAllCapabilities(List<AppCapability> capabilities);
 
         /**
-         * <p>Whether this app is an auto-provisioned agent app created for a specific agent.</p>
-         */
-        _FinalStage isAgentApp(Optional<Boolean> isAgentApp);
-
-        _FinalStage isAgentApp(Boolean isAgentApp);
-
-        /**
          * <p>The installation's stored configuration, as an object keyed by setting key. Present only
          * when the app is installed on this agent. The keys mirror the app's <code>settingsSchema</code>, and a
-         * key is absent when it has never been set.</p>
+         * key is absent when it has never been set, except <code>image</code> and <code>section</code> keys, which are
+         * always present.</p>
          * <p>Values nest the way the schema does: a <code>section</code> entry holds an object of its fields, a
          * <code>oneOf</code> entry an object of the selected option's fields alongside its <code>type</code> discriminator,
          * and a <code>complexarray</code> entry a list of such objects.</p>
          * <p>Two entry types do not return what is stored:</p>
          * <ul>
-         * <li><code>image</code> entries return a short-lived presigned download URL, never the file's bytes.</li>
+         * <li><code>image</code> entries return a short-lived presigned download URL, never the file's bytes. The
+         * URL is returned whether or not a file was ever uploaded, so it does not show that an
+         * image is set. Only an image that was removed returns an empty string.</li>
          * <li><code>oauth</code> entries return <code>accessToken</code> redacted, with <code>scopes</code> and <code>status</code> intact, so the
          * connection still reads as connected without exposing the token.</li>
          * </ul>
@@ -517,15 +524,13 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder
-            implements SettingsSchemaStage,
-                    IdStage,
+            implements IdStage,
                     NameStage,
                     DeveloperOrganizationIdStage,
                     VisibilityStage,
+                    SettingsSchemaStage,
                     InstalledStage,
                     _FinalStage {
-        private SettingsSchema settingsSchema;
-
         private String id;
 
         private String name;
@@ -534,31 +539,33 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
 
         private AppVisibility visibility;
 
+        private SettingsSchema settingsSchema;
+
         private AppInstalled installed;
 
         private Optional<Object> settings = Optional.empty();
-
-        private Optional<Boolean> isAgentApp = Optional.empty();
 
         private List<AppCapability> capabilities = new ArrayList<>();
 
         private List<AppCategory> categories = new ArrayList<>();
 
-        private Optional<String> logoUrl = Optional.empty();
-
         private Optional<String> shortDescription = Optional.empty();
 
         private Optional<String> description = Optional.empty();
 
-        private Optional<DeveloperOrganization> creator = Optional.empty();
-
         private List<Link> links = new ArrayList<>();
-
-        private Optional<String> previewUrl = Optional.empty();
 
         private Optional<String> instructions = Optional.empty();
 
         private Optional<String> installationInstructions = Optional.empty();
+
+        private Optional<Boolean> isAgentApp = Optional.empty();
+
+        private Optional<String> logoUrl = Optional.empty();
+
+        private Optional<DeveloperOrganization> creator = Optional.empty();
+
+        private Optional<String> previewUrl = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -567,38 +574,24 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
 
         @java.lang.Override
         public Builder from(MarketplaceAppDetail other) {
-            installationInstructions(other.getInstallationInstructions());
-            instructions(other.getInstructions());
             previewUrl(other.getPreviewUrl());
-            links(other.getLinks());
-            settingsSchema(other.getSettingsSchema());
             id(other.getId());
             name(other.getName());
             developerOrganizationId(other.getDeveloperOrganizationId());
             creator(other.getCreator());
             visibility(other.getVisibility());
+            logoUrl(other.getLogoUrl());
+            isAgentApp(other.getIsAgentApp());
+            installationInstructions(other.getInstallationInstructions());
+            instructions(other.getInstructions());
+            links(other.getLinks());
+            settingsSchema(other.getSettingsSchema());
             description(other.getDescription());
             shortDescription(other.getShortDescription());
-            logoUrl(other.getLogoUrl());
             categories(other.getCategories());
             capabilities(other.getCapabilities());
-            isAgentApp(other.getIsAgentApp());
             installed(other.getInstalled());
             settings(other.getSettings());
-            return this;
-        }
-
-        /**
-         * <p>The settings the app accepts. Drives the install form, and describes which values are files
-         * rather than plain values.</p>
-         * <p>The settings the app accepts. Drives the install form, and describes which values are files
-         * rather than plain values.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        @JsonSetter("settingsSchema")
-        public IdStage settingsSchema(@NotNull SettingsSchema settingsSchema) {
-            this.settingsSchema = Objects.requireNonNull(settingsSchema, "settingsSchema must not be null");
             return this;
         }
 
@@ -650,8 +643,22 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
          */
         @java.lang.Override
         @JsonSetter("visibility")
-        public InstalledStage visibility(@NotNull AppVisibility visibility) {
+        public SettingsSchemaStage visibility(@NotNull AppVisibility visibility) {
             this.visibility = Objects.requireNonNull(visibility, "visibility must not be null");
+            return this;
+        }
+
+        /**
+         * <p>The settings the app accepts. Drives the install form, and describes which values are files
+         * rather than plain values.</p>
+         * <p>The settings the app accepts. Drives the install form, and describes which values are files
+         * rather than plain values.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("settingsSchema")
+        public InstalledStage settingsSchema(@NotNull SettingsSchema settingsSchema) {
+            this.settingsSchema = Objects.requireNonNull(settingsSchema, "settingsSchema must not be null");
             return this;
         }
 
@@ -670,13 +677,16 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
         /**
          * <p>The installation's stored configuration, as an object keyed by setting key. Present only
          * when the app is installed on this agent. The keys mirror the app's <code>settingsSchema</code>, and a
-         * key is absent when it has never been set.</p>
+         * key is absent when it has never been set, except <code>image</code> and <code>section</code> keys, which are
+         * always present.</p>
          * <p>Values nest the way the schema does: a <code>section</code> entry holds an object of its fields, a
          * <code>oneOf</code> entry an object of the selected option's fields alongside its <code>type</code> discriminator,
          * and a <code>complexarray</code> entry a list of such objects.</p>
          * <p>Two entry types do not return what is stored:</p>
          * <ul>
-         * <li><code>image</code> entries return a short-lived presigned download URL, never the file's bytes.</li>
+         * <li><code>image</code> entries return a short-lived presigned download URL, never the file's bytes. The
+         * URL is returned whether or not a file was ever uploaded, so it does not show that an
+         * image is set. Only an image that was removed returns an empty string.</li>
          * <li><code>oauth</code> entries return <code>accessToken</code> redacted, with <code>scopes</code> and <code>status</code> intact, so the
          * connection still reads as connected without exposing the token.</li>
          * </ul>
@@ -699,13 +709,16 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
         /**
          * <p>The installation's stored configuration, as an object keyed by setting key. Present only
          * when the app is installed on this agent. The keys mirror the app's <code>settingsSchema</code>, and a
-         * key is absent when it has never been set.</p>
+         * key is absent when it has never been set, except <code>image</code> and <code>section</code> keys, which are
+         * always present.</p>
          * <p>Values nest the way the schema does: a <code>section</code> entry holds an object of its fields, a
          * <code>oneOf</code> entry an object of the selected option's fields alongside its <code>type</code> discriminator,
          * and a <code>complexarray</code> entry a list of such objects.</p>
          * <p>Two entry types do not return what is stored:</p>
          * <ul>
-         * <li><code>image</code> entries return a short-lived presigned download URL, never the file's bytes.</li>
+         * <li><code>image</code> entries return a short-lived presigned download URL, never the file's bytes. The
+         * URL is returned whether or not a file was ever uploaded, so it does not show that an
+         * image is set. Only an image that was removed returns an empty string.</li>
          * <li><code>oauth</code> entries return <code>accessToken</code> redacted, with <code>scopes</code> and <code>status</code> intact, so the
          * connection still reads as connected without exposing the token.</li>
          * </ul>
@@ -722,26 +735,6 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
         @JsonSetter(value = "settings", nulls = Nulls.SKIP)
         public _FinalStage settings(Optional<Object> settings) {
             this.settings = settings;
-            return this;
-        }
-
-        /**
-         * <p>Whether this app is an auto-provisioned agent app created for a specific agent.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage isAgentApp(Boolean isAgentApp) {
-            this.isAgentApp = Optional.ofNullable(isAgentApp);
-            return this;
-        }
-
-        /**
-         * <p>Whether this app is an auto-provisioned agent app created for a specific agent.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "isAgentApp", nulls = Nulls.SKIP)
-        public _FinalStage isAgentApp(Optional<Boolean> isAgentApp) {
-            this.isAgentApp = isAgentApp;
             return this;
         }
 
@@ -816,26 +809,6 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
         }
 
         /**
-         * <p>URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage logoUrl(String logoUrl) {
-            this.logoUrl = Optional.ofNullable(logoUrl);
-            return this;
-        }
-
-        /**
-         * <p>URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "logoUrl", nulls = Nulls.SKIP)
-        public _FinalStage logoUrl(Optional<String> logoUrl) {
-            this.logoUrl = logoUrl;
-            return this;
-        }
-
-        /**
          * <p>One-line summary shown on the app's card in the directory listing.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -876,26 +849,6 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
         }
 
         /**
-         * <p>Public profile of the authoring organization, for attribution in the directory.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage creator(DeveloperOrganization creator) {
-            this.creator = Optional.ofNullable(creator);
-            return this;
-        }
-
-        /**
-         * <p>Public profile of the authoring organization, for attribution in the directory.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "creator", nulls = Nulls.SKIP)
-        public _FinalStage creator(Optional<DeveloperOrganization> creator) {
-            this.creator = creator;
-            return this;
-        }
-
-        /**
          * <p>Supporting links published by the author, such as documentation or a privacy policy. Their URLs
          * may use <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/placeholders">placeholders</a> such as <code>${appHost}</code>, but never settings: links are public.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
@@ -930,28 +883,6 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
             if (links != null) {
                 this.links.addAll(links);
             }
-            return this;
-        }
-
-        /**
-         * <p>URL of a preview image or demo for the app's detail page. May use <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/placeholders">placeholders</a> such as
-         * <code>${appHost}</code> and <code>${settings.region}</code>.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage previewUrl(String previewUrl) {
-            this.previewUrl = Optional.ofNullable(previewUrl);
-            return this;
-        }
-
-        /**
-         * <p>URL of a preview image or demo for the app's detail page. May use <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/placeholders">placeholders</a> such as
-         * <code>${appHost}</code> and <code>${settings.region}</code>.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "previewUrl", nulls = Nulls.SKIP)
-        public _FinalStage previewUrl(Optional<String> previewUrl) {
-            this.previewUrl = previewUrl;
             return this;
         }
 
@@ -997,25 +928,107 @@ public final class MarketplaceAppDetail implements IBaseDetailApp, IBaseApp {
             return this;
         }
 
+        /**
+         * <p>Whether this app is an auto-provisioned agent app created for a specific agent.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage isAgentApp(Boolean isAgentApp) {
+            this.isAgentApp = Optional.ofNullable(isAgentApp);
+            return this;
+        }
+
+        /**
+         * <p>Whether this app is an auto-provisioned agent app created for a specific agent.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "isAgentApp", nulls = Nulls.SKIP)
+        public _FinalStage isAgentApp(Optional<Boolean> isAgentApp) {
+            this.isAgentApp = isAgentApp;
+            return this;
+        }
+
+        /**
+         * <p>URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage logoUrl(String logoUrl) {
+            this.logoUrl = Optional.ofNullable(logoUrl);
+            return this;
+        }
+
+        /**
+         * <p>URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "logoUrl", nulls = Nulls.SKIP)
+        public _FinalStage logoUrl(Optional<String> logoUrl) {
+            this.logoUrl = logoUrl;
+            return this;
+        }
+
+        /**
+         * <p>Public profile of the authoring organization, for attribution in the directory.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage creator(DeveloperOrganization creator) {
+            this.creator = Optional.ofNullable(creator);
+            return this;
+        }
+
+        /**
+         * <p>Public profile of the authoring organization, for attribution in the directory.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "creator", nulls = Nulls.SKIP)
+        public _FinalStage creator(Optional<DeveloperOrganization> creator) {
+            this.creator = creator;
+            return this;
+        }
+
+        /**
+         * <p>URL of a preview image or demo for the app's detail page. May use <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/placeholders">placeholders</a> such as
+         * <code>${appHost}</code> and <code>${settings.region}</code>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage previewUrl(String previewUrl) {
+            this.previewUrl = Optional.ofNullable(previewUrl);
+            return this;
+        }
+
+        /**
+         * <p>URL of a preview image or demo for the app's detail page. May use <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/placeholders">placeholders</a> such as
+         * <code>${appHost}</code> and <code>${settings.region}</code>.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "previewUrl", nulls = Nulls.SKIP)
+        public _FinalStage previewUrl(Optional<String> previewUrl) {
+            this.previewUrl = previewUrl;
+            return this;
+        }
+
         @java.lang.Override
         public MarketplaceAppDetail build() {
             return new MarketplaceAppDetail(
-                    installationInstructions,
-                    instructions,
                     previewUrl,
-                    links,
-                    settingsSchema,
                     id,
                     name,
                     developerOrganizationId,
                     creator,
                     visibility,
+                    logoUrl,
+                    isAgentApp,
+                    installationInstructions,
+                    instructions,
+                    links,
+                    settingsSchema,
                     description,
                     shortDescription,
-                    logoUrl,
                     categories,
                     capabilities,
-                    isAgentApp,
                     installed,
                     settings,
                     additionalProperties);

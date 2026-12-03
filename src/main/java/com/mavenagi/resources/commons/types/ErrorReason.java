@@ -10,22 +10,30 @@ public final class ErrorReason {
     public static final ErrorReason WORKING_SET_HAS_UNVERSIONED_EDITS =
             new ErrorReason(Value.WORKING_SET_HAS_UNVERSIONED_EDITS, "WORKING_SET_HAS_UNVERSIONED_EDITS");
 
-    public static final ErrorReason VARIANT_HAS_STAGED_EDITS =
-            new ErrorReason(Value.VARIANT_HAS_STAGED_EDITS, "VARIANT_HAS_STAGED_EDITS");
+    public static final ErrorReason CHARTER_MODE_REQUIRED =
+            new ErrorReason(Value.CHARTER_MODE_REQUIRED, "CHARTER_MODE_REQUIRED");
 
     public static final ErrorReason VARIANT_LIVE = new ErrorReason(Value.VARIANT_LIVE, "VARIANT_LIVE");
 
     public static final ErrorReason VARIANT_REQUIRED = new ErrorReason(Value.VARIANT_REQUIRED, "VARIANT_REQUIRED");
 
+    public static final ErrorReason STALE_WORKING_SET = new ErrorReason(Value.STALE_WORKING_SET, "STALE_WORKING_SET");
+
+    public static final ErrorReason INVALID_SETTINGS = new ErrorReason(Value.INVALID_SETTINGS, "INVALID_SETTINGS");
+
+    public static final ErrorReason NOTHING_TO_COMMIT = new ErrorReason(Value.NOTHING_TO_COMMIT, "NOTHING_TO_COMMIT");
+
+    public static final ErrorReason VARIANT_NOT_ACTIVE =
+            new ErrorReason(Value.VARIANT_NOT_ACTIVE, "VARIANT_NOT_ACTIVE");
+
+    public static final ErrorReason VARIANT_HAS_STAGED_EDITS =
+            new ErrorReason(Value.VARIANT_HAS_STAGED_EDITS, "VARIANT_HAS_STAGED_EDITS");
+
     public static final ErrorReason STALE_TRAFFIC_REVISION =
             new ErrorReason(Value.STALE_TRAFFIC_REVISION, "STALE_TRAFFIC_REVISION");
 
-    public static final ErrorReason STALE_WORKING_SET = new ErrorReason(Value.STALE_WORKING_SET, "STALE_WORKING_SET");
-
     public static final ErrorReason INTELLIGENT_FIELD_TYPE_CHANGED =
             new ErrorReason(Value.INTELLIGENT_FIELD_TYPE_CHANGED, "INTELLIGENT_FIELD_TYPE_CHANGED");
-
-    public static final ErrorReason NOTHING_TO_COMMIT = new ErrorReason(Value.NOTHING_TO_COMMIT, "NOTHING_TO_COMMIT");
 
     public static final ErrorReason VARIANT_ALREADY_EXISTS =
             new ErrorReason(Value.VARIANT_ALREADY_EXISTS, "VARIANT_ALREADY_EXISTS");
@@ -35,9 +43,6 @@ public final class ErrorReason {
 
     public static final ErrorReason CANNOT_ARCHIVE_LIVE_VARIANT =
             new ErrorReason(Value.CANNOT_ARCHIVE_LIVE_VARIANT, "CANNOT_ARCHIVE_LIVE_VARIANT");
-
-    public static final ErrorReason VARIANT_NOT_ACTIVE =
-            new ErrorReason(Value.VARIANT_NOT_ACTIVE, "VARIANT_NOT_ACTIVE");
 
     private final Value value;
 
@@ -72,28 +77,32 @@ public final class ErrorReason {
         switch (value) {
             case WORKING_SET_HAS_UNVERSIONED_EDITS:
                 return visitor.visitWorkingSetHasUnversionedEdits();
-            case VARIANT_HAS_STAGED_EDITS:
-                return visitor.visitVariantHasStagedEdits();
+            case CHARTER_MODE_REQUIRED:
+                return visitor.visitCharterModeRequired();
             case VARIANT_LIVE:
                 return visitor.visitVariantLive();
             case VARIANT_REQUIRED:
                 return visitor.visitVariantRequired();
-            case STALE_TRAFFIC_REVISION:
-                return visitor.visitStaleTrafficRevision();
             case STALE_WORKING_SET:
                 return visitor.visitStaleWorkingSet();
-            case INTELLIGENT_FIELD_TYPE_CHANGED:
-                return visitor.visitIntelligentFieldTypeChanged();
+            case INVALID_SETTINGS:
+                return visitor.visitInvalidSettings();
             case NOTHING_TO_COMMIT:
                 return visitor.visitNothingToCommit();
+            case VARIANT_NOT_ACTIVE:
+                return visitor.visitVariantNotActive();
+            case VARIANT_HAS_STAGED_EDITS:
+                return visitor.visitVariantHasStagedEdits();
+            case STALE_TRAFFIC_REVISION:
+                return visitor.visitStaleTrafficRevision();
+            case INTELLIGENT_FIELD_TYPE_CHANGED:
+                return visitor.visitIntelligentFieldTypeChanged();
             case VARIANT_ALREADY_EXISTS:
                 return visitor.visitVariantAlreadyExists();
             case VARIANT_LIMIT_REACHED:
                 return visitor.visitVariantLimitReached();
             case CANNOT_ARCHIVE_LIVE_VARIANT:
                 return visitor.visitCannotArchiveLiveVariant();
-            case VARIANT_NOT_ACTIVE:
-                return visitor.visitVariantNotActive();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -105,28 +114,32 @@ public final class ErrorReason {
         switch (value) {
             case "WORKING_SET_HAS_UNVERSIONED_EDITS":
                 return WORKING_SET_HAS_UNVERSIONED_EDITS;
-            case "VARIANT_HAS_STAGED_EDITS":
-                return VARIANT_HAS_STAGED_EDITS;
+            case "CHARTER_MODE_REQUIRED":
+                return CHARTER_MODE_REQUIRED;
             case "VARIANT_LIVE":
                 return VARIANT_LIVE;
             case "VARIANT_REQUIRED":
                 return VARIANT_REQUIRED;
-            case "STALE_TRAFFIC_REVISION":
-                return STALE_TRAFFIC_REVISION;
             case "STALE_WORKING_SET":
                 return STALE_WORKING_SET;
-            case "INTELLIGENT_FIELD_TYPE_CHANGED":
-                return INTELLIGENT_FIELD_TYPE_CHANGED;
+            case "INVALID_SETTINGS":
+                return INVALID_SETTINGS;
             case "NOTHING_TO_COMMIT":
                 return NOTHING_TO_COMMIT;
+            case "VARIANT_NOT_ACTIVE":
+                return VARIANT_NOT_ACTIVE;
+            case "VARIANT_HAS_STAGED_EDITS":
+                return VARIANT_HAS_STAGED_EDITS;
+            case "STALE_TRAFFIC_REVISION":
+                return STALE_TRAFFIC_REVISION;
+            case "INTELLIGENT_FIELD_TYPE_CHANGED":
+                return INTELLIGENT_FIELD_TYPE_CHANGED;
             case "VARIANT_ALREADY_EXISTS":
                 return VARIANT_ALREADY_EXISTS;
             case "VARIANT_LIMIT_REACHED":
                 return VARIANT_LIMIT_REACHED;
             case "CANNOT_ARCHIVE_LIVE_VARIANT":
                 return CANNOT_ARCHIVE_LIVE_VARIANT;
-            case "VARIANT_NOT_ACTIVE":
-                return VARIANT_NOT_ACTIVE;
             default:
                 return new ErrorReason(Value.UNKNOWN, value);
         }
@@ -153,9 +166,13 @@ public final class ErrorReason {
 
         VARIANT_REQUIRED,
 
+        CHARTER_MODE_REQUIRED,
+
         INTELLIGENT_FIELD_TYPE_CHANGED,
 
         WORKING_SET_HAS_UNVERSIONED_EDITS,
+
+        INVALID_SETTINGS,
 
         UNKNOWN
     }
@@ -181,9 +198,13 @@ public final class ErrorReason {
 
         T visitVariantRequired();
 
+        T visitCharterModeRequired();
+
         T visitIntelligentFieldTypeChanged();
 
         T visitWorkingSetHasUnversionedEdits();
+
+        T visitInvalidSettings();
 
         T visitUnknown(String unknownType);
     }

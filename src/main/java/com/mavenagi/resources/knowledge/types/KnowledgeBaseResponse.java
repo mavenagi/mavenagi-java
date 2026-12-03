@@ -67,6 +67,8 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
 
     private final Optional<KnowledgeBaseVersionProgress> progress;
 
+    private final Optional<KnowledgeBaseFunctionBindings> functionBindings;
+
     private final Map<String, Object> additionalProperties;
 
     private KnowledgeBaseResponse(
@@ -89,6 +91,7 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
             Optional<String> url,
             Optional<KnowledgeBaseIndexingProgressState> indexingState,
             Optional<KnowledgeBaseVersionProgress> progress,
+            Optional<KnowledgeBaseFunctionBindings> functionBindings,
             Map<String, Object> additionalProperties) {
         this.name = name;
         this.precondition = precondition;
@@ -109,6 +112,7 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
         this.url = url;
         this.indexingState = indexingState;
         this.progress = progress;
+        this.functionBindings = functionBindings;
         this.additionalProperties = additionalProperties;
     }
 
@@ -273,6 +277,14 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
         return progress;
     }
 
+    /**
+     * @return The Function versions that sync this knowledge base. Absent when the app's own handler syncs it.
+     */
+    @JsonProperty("functionBindings")
+    public Optional<KnowledgeBaseFunctionBindings> getFunctionBindings() {
+        return functionBindings;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -303,7 +315,8 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
                 && segmentIds.equals(other.segmentIds)
                 && url.equals(other.url)
                 && indexingState.equals(other.indexingState)
-                && progress.equals(other.progress);
+                && progress.equals(other.progress)
+                && functionBindings.equals(other.functionBindings);
     }
 
     @java.lang.Override
@@ -327,7 +340,8 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
                 this.segmentIds,
                 this.url,
                 this.indexingState,
-                this.progress);
+                this.progress,
+                this.functionBindings);
     }
 
     @java.lang.Override
@@ -489,6 +503,13 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
         _FinalStage progress(Optional<KnowledgeBaseVersionProgress> progress);
 
         _FinalStage progress(KnowledgeBaseVersionProgress progress);
+
+        /**
+         * <p>The Function versions that sync this knowledge base. Absent when the app's own handler syncs it.</p>
+         */
+        _FinalStage functionBindings(Optional<KnowledgeBaseFunctionBindings> functionBindings);
+
+        _FinalStage functionBindings(KnowledgeBaseFunctionBindings functionBindings);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -517,6 +538,8 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
         private LlmInclusionStatus llmInclusionStatus;
 
         private KnowledgeBaseRefreshFrequency refreshFrequency;
+
+        private Optional<KnowledgeBaseFunctionBindings> functionBindings = Optional.empty();
 
         private Optional<KnowledgeBaseVersionProgress> progress = Optional.empty();
 
@@ -566,6 +589,7 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
             url(other.getUrl());
             indexingState(other.getIndexingState());
             progress(other.getProgress());
+            functionBindings(other.getFunctionBindings());
             return this;
         }
 
@@ -667,6 +691,26 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
         @JsonSetter("refreshFrequency")
         public _FinalStage refreshFrequency(@NotNull KnowledgeBaseRefreshFrequency refreshFrequency) {
             this.refreshFrequency = Objects.requireNonNull(refreshFrequency, "refreshFrequency must not be null");
+            return this;
+        }
+
+        /**
+         * <p>The Function versions that sync this knowledge base. Absent when the app's own handler syncs it.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage functionBindings(KnowledgeBaseFunctionBindings functionBindings) {
+            this.functionBindings = Optional.ofNullable(functionBindings);
+            return this;
+        }
+
+        /**
+         * <p>The Function versions that sync this knowledge base. Absent when the app's own handler syncs it.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "functionBindings", nulls = Nulls.SKIP)
+        public _FinalStage functionBindings(Optional<KnowledgeBaseFunctionBindings> functionBindings) {
+            this.functionBindings = functionBindings;
             return this;
         }
 
@@ -969,6 +1013,7 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
                     url,
                     indexingState,
                     progress,
+                    functionBindings,
                     additionalProperties);
         }
     }

@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -28,6 +29,8 @@ public final class ErrorMessage {
 
     private final Optional<ErrorReason> reason;
 
+    private final Optional<List<FieldError>> fieldErrors;
+
     private final Map<String, Object> additionalProperties;
 
     private ErrorMessage(
@@ -35,11 +38,13 @@ public final class ErrorMessage {
             Optional<String> error,
             Optional<String> message,
             Optional<ErrorReason> reason,
+            Optional<List<FieldError>> fieldErrors,
             Map<String, Object> additionalProperties) {
         this.status = status;
         this.error = error;
         this.message = message;
         this.reason = reason;
+        this.fieldErrors = fieldErrors;
         this.additionalProperties = additionalProperties;
     }
 
@@ -75,6 +80,14 @@ public final class ErrorMessage {
         return reason;
     }
 
+    /**
+     * @return The fields the request was rejected for, each with its own message. Set with reason <code>INVALID_SETTINGS</code>.
+     */
+    @JsonProperty("fieldErrors")
+    public Optional<List<FieldError>> getFieldErrors() {
+        return fieldErrors;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -90,12 +103,13 @@ public final class ErrorMessage {
         return status.equals(other.status)
                 && error.equals(other.error)
                 && message.equals(other.message)
-                && reason.equals(other.reason);
+                && reason.equals(other.reason)
+                && fieldErrors.equals(other.fieldErrors);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.status, this.error, this.message, this.reason);
+        return Objects.hash(this.status, this.error, this.message, this.reason, this.fieldErrors);
     }
 
     @java.lang.Override
@@ -117,6 +131,8 @@ public final class ErrorMessage {
 
         private Optional<ErrorReason> reason = Optional.empty();
 
+        private Optional<List<FieldError>> fieldErrors = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -127,6 +143,7 @@ public final class ErrorMessage {
             error(other.getError());
             message(other.getMessage());
             reason(other.getReason());
+            fieldErrors(other.getFieldErrors());
             return this;
         }
 
@@ -186,8 +203,22 @@ public final class ErrorMessage {
             return this;
         }
 
+        /**
+         * <p>The fields the request was rejected for, each with its own message. Set with reason <code>INVALID_SETTINGS</code>.</p>
+         */
+        @JsonSetter(value = "fieldErrors", nulls = Nulls.SKIP)
+        public Builder fieldErrors(Optional<List<FieldError>> fieldErrors) {
+            this.fieldErrors = fieldErrors;
+            return this;
+        }
+
+        public Builder fieldErrors(List<FieldError> fieldErrors) {
+            this.fieldErrors = Optional.ofNullable(fieldErrors);
+            return this;
+        }
+
         public ErrorMessage build() {
-            return new ErrorMessage(status, error, message, reason, additionalProperties);
+            return new ErrorMessage(status, error, message, reason, fieldErrors, additionalProperties);
         }
     }
 }

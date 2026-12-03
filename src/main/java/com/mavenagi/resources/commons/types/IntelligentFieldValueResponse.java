@@ -36,6 +36,8 @@ public final class IntelligentFieldValueResponse {
 
     private final Optional<OffsetDateTime> createdAt;
 
+    private final Optional<ChangeAuthor> createdBy;
+
     private final Map<String, Object> additionalProperties;
 
     private IntelligentFieldValueResponse(
@@ -46,6 +48,7 @@ public final class IntelligentFieldValueResponse {
             Optional<Double> confidence,
             Optional<String> rationale,
             Optional<OffsetDateTime> createdAt,
+            Optional<ChangeAuthor> createdBy,
             Map<String, Object> additionalProperties) {
         this.fieldId = fieldId;
         this.name = name;
@@ -54,6 +57,7 @@ public final class IntelligentFieldValueResponse {
         this.confidence = confidence;
         this.rationale = rationale;
         this.createdAt = createdAt;
+        this.createdBy = createdBy;
         this.additionalProperties = additionalProperties;
     }
 
@@ -113,6 +117,19 @@ public final class IntelligentFieldValueResponse {
         return createdAt;
     }
 
+    /**
+     * @return Who recorded this value. Most values are computed in the background and read &quot;Maven AGI&quot;
+     * with no <code>actingAppId</code>. A value computed for a caller's request can name that caller
+     * instead, or read &quot;Anonymous&quot; when it was saved with no signed-in caller. Only
+     * <code>intelligentFields.searchValues</code> returns it; the values a conversation or agent user
+     * response carries come from the search index, which stores no author, so they never have
+     * it. Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -131,13 +148,21 @@ public final class IntelligentFieldValueResponse {
                 && value.equals(other.value)
                 && confidence.equals(other.confidence)
                 && rationale.equals(other.rationale)
-                && createdAt.equals(other.createdAt);
+                && createdAt.equals(other.createdAt)
+                && createdBy.equals(other.createdBy);
     }
 
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
-                this.fieldId, this.name, this.entityId, this.value, this.confidence, this.rationale, this.createdAt);
+                this.fieldId,
+                this.name,
+                this.entityId,
+                this.value,
+                this.confidence,
+                this.rationale,
+                this.createdAt,
+                this.createdBy);
     }
 
     @java.lang.Override
@@ -202,6 +227,18 @@ public final class IntelligentFieldValueResponse {
         _FinalStage createdAt(Optional<OffsetDateTime> createdAt);
 
         _FinalStage createdAt(OffsetDateTime createdAt);
+
+        /**
+         * <p>Who recorded this value. Most values are computed in the background and read &quot;Maven AGI&quot;
+         * with no <code>actingAppId</code>. A value computed for a caller's request can name that caller
+         * instead, or read &quot;Anonymous&quot; when it was saved with no signed-in caller. Only
+         * <code>intelligentFields.searchValues</code> returns it; the values a conversation or agent user
+         * response carries come from the search index, which stores no author, so they never have
+         * it. Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -211,6 +248,8 @@ public final class IntelligentFieldValueResponse {
         private String name;
 
         private EntityId entityId;
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
 
         private Optional<OffsetDateTime> createdAt = Optional.empty();
 
@@ -234,6 +273,7 @@ public final class IntelligentFieldValueResponse {
             confidence(other.getConfidence());
             rationale(other.getRationale());
             createdAt(other.getCreatedAt());
+            createdBy(other.getCreatedBy());
             return this;
         }
 
@@ -270,6 +310,36 @@ public final class IntelligentFieldValueResponse {
         @JsonSetter("entityId")
         public _FinalStage entityId(@NotNull EntityId entityId) {
             this.entityId = Objects.requireNonNull(entityId, "entityId must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Who recorded this value. Most values are computed in the background and read &quot;Maven AGI&quot;
+         * with no <code>actingAppId</code>. A value computed for a caller's request can name that caller
+         * instead, or read &quot;Anonymous&quot; when it was saved with no signed-in caller. Only
+         * <code>intelligentFields.searchValues</code> returns it; the values a conversation or agent user
+         * response carries come from the search index, which stores no author, so they never have
+         * it. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who recorded this value. Most values are computed in the background and read &quot;Maven AGI&quot;
+         * with no <code>actingAppId</code>. A value computed for a caller's request can name that caller
+         * instead, or read &quot;Anonymous&quot; when it was saved with no signed-in caller. Only
+         * <code>intelligentFields.searchValues</code> returns it; the values a conversation or agent user
+         * response carries come from the search index, which stores no author, so they never have
+         * it. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
             return this;
         }
 
@@ -356,7 +426,7 @@ public final class IntelligentFieldValueResponse {
         @java.lang.Override
         public IntelligentFieldValueResponse build() {
             return new IntelligentFieldValueResponse(
-                    fieldId, name, entityId, value, confidence, rationale, createdAt, additionalProperties);
+                    fieldId, name, entityId, value, confidence, rationale, createdAt, createdBy, additionalProperties);
         }
     }
 }

@@ -44,6 +44,12 @@ public final class BotMessage implements IConversationMessageBase {
 
     private final Optional<BotMessageStatusReason> statusReason;
 
+    private final Optional<List<BotMessageWarning>> warnings;
+
+    private final Optional<ChangeAuthor> createdBy;
+
+    private final Optional<ChangeAuthor> updatedBy;
+
     private final Map<String, Object> additionalProperties;
 
     private BotMessage(
@@ -57,6 +63,9 @@ public final class BotMessage implements IConversationMessageBase {
             MessageStatus status,
             Optional<BotLogic> logic,
             Optional<BotMessageStatusReason> statusReason,
+            Optional<List<BotMessageWarning>> warnings,
+            Optional<ChangeAuthor> createdBy,
+            Optional<ChangeAuthor> updatedBy,
             Map<String, Object> additionalProperties) {
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
@@ -68,6 +77,9 @@ public final class BotMessage implements IConversationMessageBase {
         this.status = status;
         this.logic = logic;
         this.statusReason = statusReason;
+        this.warnings = warnings;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.additionalProperties = additionalProperties;
     }
 
@@ -147,6 +159,31 @@ public final class BotMessage implements IConversationMessageBase {
         return statusReason;
     }
 
+    /**
+     * @return Problems the agent ran into while generating this response that did not stop it from answering,
+     * such as a user attachment the model could not read. Empty or absent when there were none.
+     */
+    @JsonProperty("warnings")
+    public Optional<List<BotMessageWarning>> getWarnings() {
+        return warnings;
+    }
+
+    /**
+     * @return Whoever's request produced this message, such as the app or person that called <code>ask</code>, rather than the agent that wrote the reply. Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
+     * @return Who last changed this message. Saving more of a streamed reply's text can move <code>updatedAt</code> without changing it. Absent when no one was recorded.
+     */
+    @JsonProperty("updatedBy")
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -168,7 +205,10 @@ public final class BotMessage implements IConversationMessageBase {
                 && metadata.equals(other.metadata)
                 && status.equals(other.status)
                 && logic.equals(other.logic)
-                && statusReason.equals(other.statusReason);
+                && statusReason.equals(other.statusReason)
+                && warnings.equals(other.warnings)
+                && createdBy.equals(other.createdBy)
+                && updatedBy.equals(other.updatedBy);
     }
 
     @java.lang.Override
@@ -183,7 +223,10 @@ public final class BotMessage implements IConversationMessageBase {
                 this.metadata,
                 this.status,
                 this.logic,
-                this.statusReason);
+                this.statusReason,
+                this.warnings,
+                this.createdBy,
+                this.updatedBy);
     }
 
     @java.lang.Override
@@ -264,6 +307,28 @@ public final class BotMessage implements IConversationMessageBase {
         _FinalStage statusReason(Optional<BotMessageStatusReason> statusReason);
 
         _FinalStage statusReason(BotMessageStatusReason statusReason);
+
+        /**
+         * <p>Problems the agent ran into while generating this response that did not stop it from answering,
+         * such as a user attachment the model could not read. Empty or absent when there were none.</p>
+         */
+        _FinalStage warnings(Optional<List<BotMessageWarning>> warnings);
+
+        _FinalStage warnings(List<BotMessageWarning> warnings);
+
+        /**
+         * <p>Whoever's request produced this message, such as the app or person that called <code>ask</code>, rather than the agent that wrote the reply. Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
+         * <p>Who last changed this message. Saving more of a streamed reply's text can move <code>updatedAt</code> without changing it. Absent when no one was recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -276,6 +341,12 @@ public final class BotMessage implements IConversationMessageBase {
         private BotResponseMetadata metadata;
 
         private MessageStatus status;
+
+        private Optional<ChangeAuthor> updatedBy = Optional.empty();
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
+
+        private Optional<List<BotMessageWarning>> warnings = Optional.empty();
 
         private Optional<BotMessageStatusReason> statusReason = Optional.empty();
 
@@ -306,6 +377,9 @@ public final class BotMessage implements IConversationMessageBase {
             status(other.getStatus());
             logic(other.getLogic());
             statusReason(other.getStatusReason());
+            warnings(other.getWarnings());
+            createdBy(other.getCreatedBy());
+            updatedBy(other.getUpdatedBy());
             return this;
         }
 
@@ -340,6 +414,68 @@ public final class BotMessage implements IConversationMessageBase {
         @JsonSetter("status")
         public _FinalStage status(@NotNull MessageStatus status) {
             this.status = Objects.requireNonNull(status, "status must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Who last changed this message. Saving more of a streamed reply's text can move <code>updatedAt</code> without changing it. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed this message. Saving more of a streamed reply's text can move <code>updatedAt</code> without changing it. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>Whoever's request produced this message, such as the app or person that called <code>ask</code>, rather than the agent that wrote the reply. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Whoever's request produced this message, such as the app or person that called <code>ask</code>, rather than the agent that wrote the reply. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
+            return this;
+        }
+
+        /**
+         * <p>Problems the agent ran into while generating this response that did not stop it from answering,
+         * such as a user attachment the model could not read. Empty or absent when there were none.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage warnings(List<BotMessageWarning> warnings) {
+            this.warnings = Optional.ofNullable(warnings);
+            return this;
+        }
+
+        /**
+         * <p>Problems the agent ran into while generating this response that did not stop it from answering,
+         * such as a user attachment the model could not read. Empty or absent when there were none.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "warnings", nulls = Nulls.SKIP)
+        public _FinalStage warnings(Optional<List<BotMessageWarning>> warnings) {
+            this.warnings = warnings;
             return this;
         }
 
@@ -490,6 +626,9 @@ public final class BotMessage implements IConversationMessageBase {
                     status,
                     logic,
                     statusReason,
+                    warnings,
+                    createdBy,
+                    updatedBy,
                     additionalProperties);
         }
     }

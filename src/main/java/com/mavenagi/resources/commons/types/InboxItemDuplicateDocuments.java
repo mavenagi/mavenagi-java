@@ -31,6 +31,10 @@ public final class InboxItemDuplicateDocuments implements IInboxItemBase {
 
     private final OffsetDateTime updatedAt;
 
+    private final Optional<ChangeAuthor> createdBy;
+
+    private final Optional<ChangeAuthor> updatedBy;
+
     private final InboxItemStatus status;
 
     private final InboxItemSeverity severity;
@@ -51,6 +55,8 @@ public final class InboxItemDuplicateDocuments implements IInboxItemBase {
             EntityId id,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
+            Optional<ChangeAuthor> createdBy,
+            Optional<ChangeAuthor> updatedBy,
             InboxItemStatus status,
             InboxItemSeverity severity,
             Optional<Set<String>> tags,
@@ -62,6 +68,8 @@ public final class InboxItemDuplicateDocuments implements IInboxItemBase {
         this.id = id;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.status = status;
         this.severity = severity;
         this.tags = tags;
@@ -97,6 +105,29 @@ public final class InboxItemDuplicateDocuments implements IInboxItemBase {
     @java.lang.Override
     public OffsetDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    /**
+     * @return Who raised the inbox item. Maven raises missing-knowledge and duplicate-document items in
+     * the background, so they read &quot;Maven AGI&quot; with no <code>actingAppId</code>. A custom item names the
+     * app that created it, or the person it acted for. Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    @java.lang.Override
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
+     * @return Who last changed the inbox item, as <code>updatedAt</code> dates it, such as by changing its status.
+     * &quot;Maven AGI&quot; when Maven last changed it in the background. An item that changes because a
+     * fix was applied to another item names whoever applied that fix. Absent when no one was
+     * recorded.
+     */
+    @JsonProperty("updatedBy")
+    @java.lang.Override
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
     }
 
     /**
@@ -173,6 +204,8 @@ public final class InboxItemDuplicateDocuments implements IInboxItemBase {
         return id.equals(other.id)
                 && createdAt.equals(other.createdAt)
                 && updatedAt.equals(other.updatedAt)
+                && createdBy.equals(other.createdBy)
+                && updatedBy.equals(other.updatedBy)
                 && status.equals(other.status)
                 && severity.equals(other.severity)
                 && tags.equals(other.tags)
@@ -188,6 +221,8 @@ public final class InboxItemDuplicateDocuments implements IInboxItemBase {
                 this.id,
                 this.createdAt,
                 this.updatedAt,
+                this.createdBy,
+                this.updatedBy,
                 this.status,
                 this.severity,
                 this.tags,
@@ -254,6 +289,25 @@ public final class InboxItemDuplicateDocuments implements IInboxItemBase {
         InboxItemDuplicateDocuments build();
 
         /**
+         * <p>Who raised the inbox item. Maven raises missing-knowledge and duplicate-document items in
+         * the background, so they read &quot;Maven AGI&quot; with no <code>actingAppId</code>. A custom item names the
+         * app that created it, or the person it acted for. Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
+         * <p>Who last changed the inbox item, as <code>updatedAt</code> dates it, such as by changing its status.
+         * &quot;Maven AGI&quot; when Maven last changed it in the background. An item that changes because a
+         * fix was applied to another item names whoever applied that fix. Absent when no one was
+         * recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
+
+        /**
          * <p>A set of tags associated with the inbox item that are used for filtering.</p>
          */
         _FinalStage tags(Optional<Set<String>> tags);
@@ -317,6 +371,10 @@ public final class InboxItemDuplicateDocuments implements IInboxItemBase {
 
         private Optional<Set<String>> tags = Optional.empty();
 
+        private Optional<ChangeAuthor> updatedBy = Optional.empty();
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -327,6 +385,8 @@ public final class InboxItemDuplicateDocuments implements IInboxItemBase {
             id(other.getId());
             createdAt(other.getCreatedAt());
             updatedAt(other.getUpdatedAt());
+            createdBy(other.getCreatedBy());
+            updatedBy(other.getUpdatedBy());
             status(other.getStatus());
             severity(other.getSeverity());
             tags(other.getTags());
@@ -534,12 +594,64 @@ public final class InboxItemDuplicateDocuments implements IInboxItemBase {
             return this;
         }
 
+        /**
+         * <p>Who last changed the inbox item, as <code>updatedAt</code> dates it, such as by changing its status.
+         * &quot;Maven AGI&quot; when Maven last changed it in the background. An item that changes because a
+         * fix was applied to another item names whoever applied that fix. Absent when no one was
+         * recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed the inbox item, as <code>updatedAt</code> dates it, such as by changing its status.
+         * &quot;Maven AGI&quot; when Maven last changed it in the background. An item that changes because a
+         * fix was applied to another item names whoever applied that fix. Absent when no one was
+         * recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>Who raised the inbox item. Maven raises missing-knowledge and duplicate-document items in
+         * the background, so they read &quot;Maven AGI&quot; with no <code>actingAppId</code>. A custom item names the
+         * app that created it, or the person it acted for. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who raised the inbox item. Maven raises missing-knowledge and duplicate-document items in
+         * the background, so they read &quot;Maven AGI&quot; with no <code>actingAppId</code>. A custom item names the
+         * app that created it, or the person it acted for. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
+            return this;
+        }
+
         @java.lang.Override
         public InboxItemDuplicateDocuments build() {
             return new InboxItemDuplicateDocuments(
                     id,
                     createdAt,
                     updatedAt,
+                    createdBy,
+                    updatedBy,
                     status,
                     severity,
                     tags,

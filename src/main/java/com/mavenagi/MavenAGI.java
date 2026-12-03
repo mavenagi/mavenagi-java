@@ -10,6 +10,7 @@ import com.mavenagi.resources.agents.AgentsClient;
 import com.mavenagi.resources.agentvariants.AgentVariantsClient;
 import com.mavenagi.resources.analytics.AnalyticsClient;
 import com.mavenagi.resources.appdirectory.AppDirectoryClient;
+import com.mavenagi.resources.apps.AppsClient;
 import com.mavenagi.resources.appsettings.AppSettingsClient;
 import com.mavenagi.resources.assets.AssetsClient;
 import com.mavenagi.resources.capabilities.CapabilitiesClient;
@@ -44,6 +45,8 @@ public class MavenAGI {
     protected final Supplier<AppDirectoryClient> appDirectoryClient;
 
     protected final Supplier<AppSettingsClient> appSettingsClient;
+
+    protected final Supplier<AppsClient> appsClient;
 
     protected final Supplier<AssetsClient> assetsClient;
 
@@ -87,6 +90,7 @@ public class MavenAGI {
         this.analyticsClient = Suppliers.memoize(() -> new AnalyticsClient(clientOptions));
         this.appDirectoryClient = Suppliers.memoize(() -> new AppDirectoryClient(clientOptions));
         this.appSettingsClient = Suppliers.memoize(() -> new AppSettingsClient(clientOptions));
+        this.appsClient = Suppliers.memoize(() -> new AppsClient(clientOptions));
         this.assetsClient = Suppliers.memoize(() -> new AssetsClient(clientOptions));
         this.capabilitiesClient = Suppliers.memoize(() -> new CapabilitiesClient(clientOptions));
         this.chartersClient = Suppliers.memoize(() -> new ChartersClient(clientOptions));
@@ -128,6 +132,10 @@ public class MavenAGI {
 
     public AppSettingsClient appSettings() {
         return this.appSettingsClient.get();
+    }
+
+    public AppsClient apps() {
+        return this.appsClient.get();
     }
 
     public AssetsClient assets() {

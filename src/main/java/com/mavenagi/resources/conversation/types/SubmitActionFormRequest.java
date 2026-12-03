@@ -55,7 +55,7 @@ public final class SubmitActionFormRequest {
     }
 
     /**
-     * @return Transient data which the Maven platform will not persist. This data will only be forwarded to actions taken. For example, one may put in user tokens as transient data.
+     * @return Transient data which the Maven platform will not persist. It is forwarded to the submitted form's action and to any actions the agent runs in its response to the submission, whichever app owns each action. For example, one may put in user tokens as transient data.
      */
     @JsonProperty("transientData")
     public Optional<Map<String, String>> getTransientData() {
@@ -112,7 +112,7 @@ public final class SubmitActionFormRequest {
         _FinalStage parameters(String key, ActionFormRequestParamValue value);
 
         /**
-         * <p>Transient data which the Maven platform will not persist. This data will only be forwarded to actions taken. For example, one may put in user tokens as transient data.</p>
+         * <p>Transient data which the Maven platform will not persist. It is forwarded to the submitted form's action and to any actions the agent runs in its response to the submission, whichever app owns each action. For example, one may put in user tokens as transient data.</p>
          */
         _FinalStage transientData(Optional<Map<String, String>> transientData);
 
@@ -148,7 +148,7 @@ public final class SubmitActionFormRequest {
         }
 
         /**
-         * <p>Transient data which the Maven platform will not persist. This data will only be forwarded to actions taken. For example, one may put in user tokens as transient data.</p>
+         * <p>Transient data which the Maven platform will not persist. It is forwarded to the submitted form's action and to any actions the agent runs in its response to the submission, whichever app owns each action. For example, one may put in user tokens as transient data.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -158,7 +158,7 @@ public final class SubmitActionFormRequest {
         }
 
         /**
-         * <p>Transient data which the Maven platform will not persist. This data will only be forwarded to actions taken. For example, one may put in user tokens as transient data.</p>
+         * <p>Transient data which the Maven platform will not persist. It is forwarded to the submitted form's action and to any actions the agent runs in its response to the submission, whichever app owns each action. For example, one may put in user tokens as transient data.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "transientData", nulls = Nulls.SKIP)

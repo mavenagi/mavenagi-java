@@ -154,7 +154,7 @@ public class ConversationClient {
      * Non-simulation conversations remain visible; they cannot be fully removed from the system.</p>
      * <p>&lt;Warning&gt;This is a destructive operation and cannot be undone. &lt;br/&gt;&lt;br/&gt;
      * What is wiped: the conversation's <code>subject</code> and <code>analysis.agentResponse</code> are cleared, and <code>analysis.userRequest</code> is replaced with <code>reason</code>.
-     * Every message's text, from the user and the agent alike, is replaced with <code>reason</code>, and its attachments, follow-up questions, backend LLM prompt and history, the data actions returned, and action arguments are cleared.
+     * Every message's text, from the user and the agent alike, is replaced with <code>reason</code>, and its attachments and attachment warnings, follow-up questions, backend LLM prompt and history, the data actions returned, and action arguments are cleared.
      * Evaluation results for the conversation are deleted, the payloads recorded on its trigger and action executions are cleared, and the message recorded on each of its Conversation Kickoff executions is cleared. &lt;br/&gt;&lt;br/&gt;
      * What is kept: the conversation's metadata, each message's charts, structured answer and app-supplied metadata, the conversation's intelligent field values, its feedback and events, and the users who took part. To wipe a user's data, use <code>DELETE /users/{userId}</code> or <code>DELETE /agentusers/{agentUserId}</code>.&lt;/Warning&gt;</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>delete:conversations</code>&lt;/Note&gt;</p>
@@ -172,7 +172,7 @@ public class ConversationClient {
      * Non-simulation conversations remain visible; they cannot be fully removed from the system.</p>
      * <p>&lt;Warning&gt;This is a destructive operation and cannot be undone. &lt;br/&gt;&lt;br/&gt;
      * What is wiped: the conversation's <code>subject</code> and <code>analysis.agentResponse</code> are cleared, and <code>analysis.userRequest</code> is replaced with <code>reason</code>.
-     * Every message's text, from the user and the agent alike, is replaced with <code>reason</code>, and its attachments, follow-up questions, backend LLM prompt and history, the data actions returned, and action arguments are cleared.
+     * Every message's text, from the user and the agent alike, is replaced with <code>reason</code>, and its attachments and attachment warnings, follow-up questions, backend LLM prompt and history, the data actions returned, and action arguments are cleared.
      * Evaluation results for the conversation are deleted, the payloads recorded on its trigger and action executions are cleared, and the message recorded on each of its Conversation Kickoff executions is cleared. &lt;br/&gt;&lt;br/&gt;
      * What is kept: the conversation's metadata, each message's charts, structured answer and app-supplied metadata, the conversation's intelligent field values, its feedback and events, and the users who took part. To wipe a user's data, use <code>DELETE /users/{userId}</code> or <code>DELETE /agentusers/{agentUserId}</code>.&lt;/Warning&gt;</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>delete:conversations</code>&lt;/Note&gt;</p>

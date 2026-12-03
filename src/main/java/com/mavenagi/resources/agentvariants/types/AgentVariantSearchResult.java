@@ -44,6 +44,8 @@ public final class AgentVariantSearchResult implements IAgentVariantResponse {
 
     private final Optional<OffsetDateTime> updatedAt;
 
+    private final Optional<ChangeAuthor> updatedBy;
+
     private final AgentVariantTraffic traffic;
 
     private final int stagedEditCount;
@@ -61,6 +63,7 @@ public final class AgentVariantSearchResult implements IAgentVariantResponse {
             Optional<OffsetDateTime> createdAt,
             Optional<ChangeAuthor> createdBy,
             Optional<OffsetDateTime> updatedAt,
+            Optional<ChangeAuthor> updatedBy,
             AgentVariantTraffic traffic,
             int stagedEditCount,
             Map<String, Object> additionalProperties) {
@@ -74,6 +77,7 @@ public final class AgentVariantSearchResult implements IAgentVariantResponse {
         this.createdAt = createdAt;
         this.createdBy = createdBy;
         this.updatedAt = updatedAt;
+        this.updatedBy = updatedBy;
         this.traffic = traffic;
         this.stagedEditCount = stagedEditCount;
         this.additionalProperties = additionalProperties;
@@ -161,12 +165,21 @@ public final class AgentVariantSearchResult implements IAgentVariantResponse {
     }
 
     /**
-     * @return The date and time the agent variant was last updated
+     * @return When the agent variant last changed. It moves when <code>createOrUpdate</code> or <code>patch</code> changes the variant's title, description, or status (archiving, unarchiving, or bringing back a deleted variant), when <code>delete</code> deletes it (including when it is a descendant of the deleted variant), and whenever <code>workingSetRevision</code> advances (a staged edit, an un-staged one, a discard, or a commit that clears its working set). A traffic change doesn't move it. A variant made by <code>commit</code> starts with its <code>createdAt</code>.
      */
     @JsonProperty("updatedAt")
     @java.lang.Override
     public Optional<OffsetDateTime> getUpdatedAt() {
         return updatedAt;
+    }
+
+    /**
+     * @return Who last changed the agent variant, as <code>updatedAt</code> dates it, so it also names whoever last staged, un-staged, or discarded an edit in the variant. A variant made by <code>commit</code> starts with whoever made the commit. Absent when no one was recorded.
+     */
+    @JsonProperty("updatedBy")
+    @java.lang.Override
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
     }
 
     /**
@@ -207,6 +220,7 @@ public final class AgentVariantSearchResult implements IAgentVariantResponse {
                 && createdAt.equals(other.createdAt)
                 && createdBy.equals(other.createdBy)
                 && updatedAt.equals(other.updatedAt)
+                && updatedBy.equals(other.updatedBy)
                 && traffic.equals(other.traffic)
                 && stagedEditCount == other.stagedEditCount;
     }
@@ -224,6 +238,7 @@ public final class AgentVariantSearchResult implements IAgentVariantResponse {
                 this.createdAt,
                 this.createdBy,
                 this.updatedAt,
+                this.updatedBy,
                 this.traffic,
                 this.stagedEditCount);
     }
@@ -320,11 +335,18 @@ public final class AgentVariantSearchResult implements IAgentVariantResponse {
         _FinalStage createdBy(ChangeAuthor createdBy);
 
         /**
-         * <p>The date and time the agent variant was last updated</p>
+         * <p>When the agent variant last changed. It moves when <code>createOrUpdate</code> or <code>patch</code> changes the variant's title, description, or status (archiving, unarchiving, or bringing back a deleted variant), when <code>delete</code> deletes it (including when it is a descendant of the deleted variant), and whenever <code>workingSetRevision</code> advances (a staged edit, an un-staged one, a discard, or a commit that clears its working set). A traffic change doesn't move it. A variant made by <code>commit</code> starts with its <code>createdAt</code>.</p>
          */
         _FinalStage updatedAt(Optional<OffsetDateTime> updatedAt);
 
         _FinalStage updatedAt(OffsetDateTime updatedAt);
+
+        /**
+         * <p>Who last changed the agent variant, as <code>updatedAt</code> dates it, so it also names whoever last staged, un-staged, or discarded an edit in the variant. A variant made by <code>commit</code> starts with whoever made the commit. Absent when no one was recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -344,6 +366,8 @@ public final class AgentVariantSearchResult implements IAgentVariantResponse {
         private AgentVariantTraffic traffic;
 
         private int stagedEditCount;
+
+        private Optional<ChangeAuthor> updatedBy = Optional.empty();
 
         private Optional<OffsetDateTime> updatedAt = Optional.empty();
 
@@ -376,6 +400,7 @@ public final class AgentVariantSearchResult implements IAgentVariantResponse {
             createdAt(other.getCreatedAt());
             createdBy(other.getCreatedBy());
             updatedAt(other.getUpdatedAt());
+            updatedBy(other.getUpdatedBy());
             traffic(other.getTraffic());
             stagedEditCount(other.getStagedEditCount());
             return this;
@@ -442,7 +467,27 @@ public final class AgentVariantSearchResult implements IAgentVariantResponse {
         }
 
         /**
-         * <p>The date and time the agent variant was last updated</p>
+         * <p>Who last changed the agent variant, as <code>updatedAt</code> dates it, so it also names whoever last staged, un-staged, or discarded an edit in the variant. A variant made by <code>commit</code> starts with whoever made the commit. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed the agent variant, as <code>updatedAt</code> dates it, so it also names whoever last staged, un-staged, or discarded an edit in the variant. A variant made by <code>commit</code> starts with whoever made the commit. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>When the agent variant last changed. It moves when <code>createOrUpdate</code> or <code>patch</code> changes the variant's title, description, or status (archiving, unarchiving, or bringing back a deleted variant), when <code>delete</code> deletes it (including when it is a descendant of the deleted variant), and whenever <code>workingSetRevision</code> advances (a staged edit, an un-staged one, a discard, or a commit that clears its working set). A traffic change doesn't move it. A variant made by <code>commit</code> starts with its <code>createdAt</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -452,7 +497,7 @@ public final class AgentVariantSearchResult implements IAgentVariantResponse {
         }
 
         /**
-         * <p>The date and time the agent variant was last updated</p>
+         * <p>When the agent variant last changed. It moves when <code>createOrUpdate</code> or <code>patch</code> changes the variant's title, description, or status (archiving, unarchiving, or bringing back a deleted variant), when <code>delete</code> deletes it (including when it is a descendant of the deleted variant), and whenever <code>workingSetRevision</code> advances (a staged edit, an un-staged one, a discard, or a commit that clears its working set). A traffic change doesn't move it. A variant made by <code>commit</code> starts with its <code>createdAt</code>.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "updatedAt", nulls = Nulls.SKIP)
@@ -594,6 +639,7 @@ public final class AgentVariantSearchResult implements IAgentVariantResponse {
                     createdAt,
                     createdBy,
                     updatedAt,
+                    updatedBy,
                     traffic,
                     stagedEditCount,
                     additionalProperties);

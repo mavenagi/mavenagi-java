@@ -10,6 +10,7 @@ import com.mavenagi.resources.agents.AsyncAgentsClient;
 import com.mavenagi.resources.agentvariants.AsyncAgentVariantsClient;
 import com.mavenagi.resources.analytics.AsyncAnalyticsClient;
 import com.mavenagi.resources.appdirectory.AsyncAppDirectoryClient;
+import com.mavenagi.resources.apps.AsyncAppsClient;
 import com.mavenagi.resources.appsettings.AsyncAppSettingsClient;
 import com.mavenagi.resources.assets.AsyncAssetsClient;
 import com.mavenagi.resources.capabilities.AsyncCapabilitiesClient;
@@ -44,6 +45,8 @@ public class AsyncMavenAGI {
     protected final Supplier<AsyncAppDirectoryClient> appDirectoryClient;
 
     protected final Supplier<AsyncAppSettingsClient> appSettingsClient;
+
+    protected final Supplier<AsyncAppsClient> appsClient;
 
     protected final Supplier<AsyncAssetsClient> assetsClient;
 
@@ -87,6 +90,7 @@ public class AsyncMavenAGI {
         this.analyticsClient = Suppliers.memoize(() -> new AsyncAnalyticsClient(clientOptions));
         this.appDirectoryClient = Suppliers.memoize(() -> new AsyncAppDirectoryClient(clientOptions));
         this.appSettingsClient = Suppliers.memoize(() -> new AsyncAppSettingsClient(clientOptions));
+        this.appsClient = Suppliers.memoize(() -> new AsyncAppsClient(clientOptions));
         this.assetsClient = Suppliers.memoize(() -> new AsyncAssetsClient(clientOptions));
         this.capabilitiesClient = Suppliers.memoize(() -> new AsyncCapabilitiesClient(clientOptions));
         this.chartersClient = Suppliers.memoize(() -> new AsyncChartersClient(clientOptions));
@@ -128,6 +132,10 @@ public class AsyncMavenAGI {
 
     public AsyncAppSettingsClient appSettings() {
         return this.appSettingsClient.get();
+    }
+
+    public AsyncAppsClient apps() {
+        return this.appsClient.get();
     }
 
     public AsyncAssetsClient assets() {

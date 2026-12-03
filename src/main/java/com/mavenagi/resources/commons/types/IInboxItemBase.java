@@ -14,6 +14,10 @@ public interface IInboxItemBase {
 
     OffsetDateTime getUpdatedAt();
 
+    Optional<ChangeAuthor> getCreatedBy();
+
+    Optional<ChangeAuthor> getUpdatedBy();
+
     InboxItemStatus getStatus();
 
     InboxItemSeverity getSeverity();

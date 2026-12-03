@@ -36,6 +36,8 @@ public final class Feedback implements IFeedbackBase {
 
     private final Optional<OffsetDateTime> createdAt;
 
+    private final Optional<ChangeAuthor> createdBy;
+
     private final Map<String, Object> additionalProperties;
 
     private Feedback(
@@ -46,6 +48,7 @@ public final class Feedback implements IFeedbackBase {
             EntityId conversationMessageId,
             Optional<EntityId> userId,
             Optional<OffsetDateTime> createdAt,
+            Optional<ChangeAuthor> createdBy,
             Map<String, Object> additionalProperties) {
         this.type = type;
         this.text = text;
@@ -54,6 +57,7 @@ public final class Feedback implements IFeedbackBase {
         this.conversationMessageId = conversationMessageId;
         this.userId = userId;
         this.createdAt = createdAt;
+        this.createdBy = createdBy;
         this.additionalProperties = additionalProperties;
     }
 
@@ -115,6 +119,18 @@ public final class Feedback implements IFeedbackBase {
         return createdAt;
     }
 
+    /**
+     * @return Who recorded the feedback through <code>createFeedback</code>: the person an app acted for when they were
+     * signed in to Maven, or the app itself when it acted for no one. This is the caller, not the
+     * user the feedback came from, which is <code>userId</code>. Only the <code>createFeedback</code> response returns
+     * it; the <code>Feedback</code> sent to a developer app's <code>feedbackCreatedOrUpdated</code> hook doesn't carry it.
+     * Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -133,7 +149,8 @@ public final class Feedback implements IFeedbackBase {
                 && conversationId.equals(other.conversationId)
                 && conversationMessageId.equals(other.conversationMessageId)
                 && userId.equals(other.userId)
-                && createdAt.equals(other.createdAt);
+                && createdAt.equals(other.createdAt)
+                && createdBy.equals(other.createdBy);
     }
 
     @java.lang.Override
@@ -145,7 +162,8 @@ public final class Feedback implements IFeedbackBase {
                 this.conversationId,
                 this.conversationMessageId,
                 this.userId,
-                this.createdAt);
+                this.createdAt,
+                this.createdBy);
     }
 
     @java.lang.Override
@@ -210,6 +228,17 @@ public final class Feedback implements IFeedbackBase {
         _FinalStage createdAt(Optional<OffsetDateTime> createdAt);
 
         _FinalStage createdAt(OffsetDateTime createdAt);
+
+        /**
+         * <p>Who recorded the feedback through <code>createFeedback</code>: the person an app acted for when they were
+         * signed in to Maven, or the app itself when it acted for no one. This is the caller, not the
+         * user the feedback came from, which is <code>userId</code>. Only the <code>createFeedback</code> response returns
+         * it; the <code>Feedback</code> sent to a developer app's <code>feedbackCreatedOrUpdated</code> hook doesn't carry it.
+         * Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -222,6 +251,8 @@ public final class Feedback implements IFeedbackBase {
         private EntityId conversationId;
 
         private EntityId conversationMessageId;
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
 
         private Optional<OffsetDateTime> createdAt = Optional.empty();
 
@@ -243,6 +274,7 @@ public final class Feedback implements IFeedbackBase {
             conversationMessageId(other.getConversationMessageId());
             userId(other.getUserId());
             createdAt(other.getCreatedAt());
+            createdBy(other.getCreatedBy());
             return this;
         }
 
@@ -292,6 +324,34 @@ public final class Feedback implements IFeedbackBase {
         public _FinalStage conversationMessageId(@NotNull EntityId conversationMessageId) {
             this.conversationMessageId =
                     Objects.requireNonNull(conversationMessageId, "conversationMessageId must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Who recorded the feedback through <code>createFeedback</code>: the person an app acted for when they were
+         * signed in to Maven, or the app itself when it acted for no one. This is the caller, not the
+         * user the feedback came from, which is <code>userId</code>. Only the <code>createFeedback</code> response returns
+         * it; the <code>Feedback</code> sent to a developer app's <code>feedbackCreatedOrUpdated</code> hook doesn't carry it.
+         * Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who recorded the feedback through <code>createFeedback</code>: the person an app acted for when they were
+         * signed in to Maven, or the app itself when it acted for no one. This is the caller, not the
+         * user the feedback came from, which is <code>userId</code>. Only the <code>createFeedback</code> response returns
+         * it; the <code>Feedback</code> sent to a developer app's <code>feedbackCreatedOrUpdated</code> hook doesn't carry it.
+         * Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
             return this;
         }
 
@@ -365,6 +425,7 @@ public final class Feedback implements IFeedbackBase {
                     conversationMessageId,
                     userId,
                     createdAt,
+                    createdBy,
                     additionalProperties);
         }
     }

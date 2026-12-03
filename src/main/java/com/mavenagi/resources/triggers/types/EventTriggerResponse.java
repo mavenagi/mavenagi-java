@@ -17,6 +17,7 @@ import com.mavenagi.resources.commons.types.ChangeAuthor;
 import com.mavenagi.resources.commons.types.EntityId;
 import com.mavenagi.resources.commons.types.EventCondition;
 import com.mavenagi.resources.commons.types.EventTriggerType;
+import com.mavenagi.resources.commons.types.FunctionVersionBinding;
 import com.mavenagi.resources.commons.types.ICapabilityBase;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
@@ -56,6 +57,8 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
 
     private final boolean enabled;
 
+    private final Optional<FunctionVersionBinding> functionBinding;
+
     private final Optional<OffsetDateTime> nextFireAt;
 
     private final Optional<Boolean> timingActive;
@@ -77,6 +80,7 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
             Optional<ChangeAuthor> updatedBy,
             EntityId triggerId,
             boolean enabled,
+            Optional<FunctionVersionBinding> functionBinding,
             Optional<OffsetDateTime> nextFireAt,
             Optional<Boolean> timingActive,
             Map<String, Object> additionalProperties) {
@@ -94,6 +98,7 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
         this.updatedBy = updatedBy;
         this.triggerId = triggerId;
         this.enabled = enabled;
+        this.functionBinding = functionBinding;
         this.nextFireAt = nextFireAt;
         this.timingActive = timingActive;
         this.additionalProperties = additionalProperties;
@@ -242,6 +247,14 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
     }
 
     /**
+     * @return The Function version this trigger runs. Absent when the app's own handler runs it.
+     */
+    @JsonProperty("functionBinding")
+    public Optional<FunctionVersionBinding> getFunctionBinding() {
+        return functionBinding;
+    }
+
+    /**
      * @return When a scheduled trigger is next due, approximately. Absent for event triggers, for a
      * disabled or uninstalled trigger, and for a schedule that has ended (past <code>endAt</code>, or
      * after <code>maxFires</code> fires).
@@ -287,6 +300,7 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
                 && updatedBy.equals(other.updatedBy)
                 && triggerId.equals(other.triggerId)
                 && enabled == other.enabled
+                && functionBinding.equals(other.functionBinding)
                 && nextFireAt.equals(other.nextFireAt)
                 && timingActive.equals(other.timingActive);
     }
@@ -308,6 +322,7 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
                 this.updatedBy,
                 this.triggerId,
                 this.enabled,
+                this.functionBinding,
                 this.nextFireAt,
                 this.timingActive);
     }
@@ -443,6 +458,13 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
         _FinalStage updatedBy(ChangeAuthor updatedBy);
 
         /**
+         * <p>The Function version this trigger runs. Absent when the app's own handler runs it.</p>
+         */
+        _FinalStage functionBinding(Optional<FunctionVersionBinding> functionBinding);
+
+        _FinalStage functionBinding(FunctionVersionBinding functionBinding);
+
+        /**
          * <p>When a scheduled trigger is next due, approximately. Absent for event triggers, for a
          * disabled or uninstalled trigger, and for a schedule that has ended (past <code>endAt</code>, or
          * after <code>maxFires</code> fires).</p>
@@ -489,6 +511,8 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
 
         private Optional<OffsetDateTime> nextFireAt = Optional.empty();
 
+        private Optional<FunctionVersionBinding> functionBinding = Optional.empty();
+
         private Optional<ChangeAuthor> updatedBy = Optional.empty();
 
         private Optional<ChangeAuthor> createdBy = Optional.empty();
@@ -524,6 +548,7 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
             updatedBy(other.getUpdatedBy());
             triggerId(other.getTriggerId());
             enabled(other.getEnabled());
+            functionBinding(other.getFunctionBinding());
             nextFireAt(other.getNextFireAt());
             timingActive(other.getTimingActive());
             return this;
@@ -670,6 +695,26 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
         @JsonSetter(value = "nextFireAt", nulls = Nulls.SKIP)
         public _FinalStage nextFireAt(Optional<OffsetDateTime> nextFireAt) {
             this.nextFireAt = nextFireAt;
+            return this;
+        }
+
+        /**
+         * <p>The Function version this trigger runs. Absent when the app's own handler runs it.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage functionBinding(FunctionVersionBinding functionBinding) {
+            this.functionBinding = Optional.ofNullable(functionBinding);
+            return this;
+        }
+
+        /**
+         * <p>The Function version this trigger runs. Absent when the app's own handler runs it.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "functionBinding", nulls = Nulls.SKIP)
+        public _FinalStage functionBinding(Optional<FunctionVersionBinding> functionBinding) {
+            this.functionBinding = functionBinding;
             return this;
         }
 
@@ -854,6 +899,7 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
                     updatedBy,
                     triggerId,
                     enabled,
+                    functionBinding,
                     nextFireAt,
                     timingActive,
                     additionalProperties);

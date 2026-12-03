@@ -15,10 +15,13 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.Nullable;
 import com.mavenagi.core.NullableNonemptyFilter;
 import com.mavenagi.core.ObjectMappers;
+import com.mavenagi.resources.commons.types.ActionParameter;
 import com.mavenagi.resources.commons.types.EntityId;
+import com.mavenagi.resources.commons.types.FunctionVersionBinding;
 import com.mavenagi.resources.commons.types.LlmInclusionStatus;
 import com.mavenagi.resources.commons.types.SideEffects;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -36,6 +39,10 @@ public final class ActionPatchRequest {
 
     private final Optional<SideEffects> sideEffects;
 
+    private final Optional<FunctionVersionBinding> functionBinding;
+
+    private final Optional<List<ActionParameter>> userFormParameters;
+
     private final Map<String, Object> additionalProperties;
 
     private ActionPatchRequest(
@@ -44,12 +51,16 @@ public final class ActionPatchRequest {
             Optional<LlmInclusionStatus> llmInclusionStatus,
             Optional<EntityId> segmentId,
             Optional<SideEffects> sideEffects,
+            Optional<FunctionVersionBinding> functionBinding,
+            Optional<List<ActionParameter>> userFormParameters,
             Map<String, Object> additionalProperties) {
         this.appId = appId;
         this.instructions = instructions;
         this.llmInclusionStatus = llmInclusionStatus;
         this.segmentId = segmentId;
         this.sideEffects = sideEffects;
+        this.functionBinding = functionBinding;
+        this.userFormParameters = userFormParameters;
         this.additionalProperties = additionalProperties;
     }
 
@@ -102,6 +113,28 @@ public final class ActionPatchRequest {
         return sideEffects;
     }
 
+    /**
+     * @return The Function version to bind this action to. A null value unbinds it, so the app's
+     * own handler runs it again.
+     */
+    @JsonIgnore
+    public Optional<FunctionVersionBinding> getFunctionBinding() {
+        if (functionBinding == null) {
+            return Optional.empty();
+        }
+        return functionBinding;
+    }
+
+    /**
+     * @return The parameters the action collects. A bound action's parameters must match its
+     * Function version's exactly, so moving to a version that declares different
+     * parameters sends them with <code>functionBinding</code> in the same request.
+     */
+    @JsonProperty("userFormParameters")
+    public Optional<List<ActionParameter>> getUserFormParameters() {
+        return userFormParameters;
+    }
+
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("segmentId")
     private Optional<EntityId> _getSegmentId() {
@@ -112,6 +145,12 @@ public final class ActionPatchRequest {
     @JsonProperty("sideEffects")
     private Optional<SideEffects> _getSideEffects() {
         return sideEffects;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("functionBinding")
+    private Optional<FunctionVersionBinding> _getFunctionBinding() {
+        return functionBinding;
     }
 
     @java.lang.Override
@@ -130,12 +169,21 @@ public final class ActionPatchRequest {
                 && instructions.equals(other.instructions)
                 && llmInclusionStatus.equals(other.llmInclusionStatus)
                 && segmentId.equals(other.segmentId)
-                && sideEffects.equals(other.sideEffects);
+                && sideEffects.equals(other.sideEffects)
+                && functionBinding.equals(other.functionBinding)
+                && userFormParameters.equals(other.userFormParameters);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.appId, this.instructions, this.llmInclusionStatus, this.segmentId, this.sideEffects);
+        return Objects.hash(
+                this.appId,
+                this.instructions,
+                this.llmInclusionStatus,
+                this.segmentId,
+                this.sideEffects,
+                this.functionBinding,
+                this.userFormParameters);
     }
 
     @java.lang.Override
@@ -159,6 +207,10 @@ public final class ActionPatchRequest {
 
         private Optional<SideEffects> sideEffects = Optional.empty();
 
+        private Optional<FunctionVersionBinding> functionBinding = Optional.empty();
+
+        private Optional<List<ActionParameter>> userFormParameters = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -170,6 +222,8 @@ public final class ActionPatchRequest {
             llmInclusionStatus(other.getLlmInclusionStatus());
             segmentId(other.getSegmentId());
             sideEffects(other.getSideEffects());
+            functionBinding(other.getFunctionBinding());
+            userFormParameters(other.getUserFormParameters());
             return this;
         }
 
@@ -268,9 +322,58 @@ public final class ActionPatchRequest {
             return this;
         }
 
+        /**
+         * <p>The Function version to bind this action to. A null value unbinds it, so the app's
+         * own handler runs it again.</p>
+         */
+        @JsonSetter(value = "functionBinding", nulls = Nulls.SKIP)
+        public Builder functionBinding(Optional<FunctionVersionBinding> functionBinding) {
+            this.functionBinding = functionBinding;
+            return this;
+        }
+
+        public Builder functionBinding(FunctionVersionBinding functionBinding) {
+            this.functionBinding = Optional.ofNullable(functionBinding);
+            return this;
+        }
+
+        public Builder functionBinding(Nullable<FunctionVersionBinding> functionBinding) {
+            if (functionBinding.isNull()) {
+                this.functionBinding = null;
+            } else if (functionBinding.isEmpty()) {
+                this.functionBinding = Optional.empty();
+            } else {
+                this.functionBinding = Optional.of(functionBinding.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>The parameters the action collects. A bound action's parameters must match its
+         * Function version's exactly, so moving to a version that declares different
+         * parameters sends them with <code>functionBinding</code> in the same request.</p>
+         */
+        @JsonSetter(value = "userFormParameters", nulls = Nulls.SKIP)
+        public Builder userFormParameters(Optional<List<ActionParameter>> userFormParameters) {
+            this.userFormParameters = userFormParameters;
+            return this;
+        }
+
+        public Builder userFormParameters(List<ActionParameter> userFormParameters) {
+            this.userFormParameters = Optional.ofNullable(userFormParameters);
+            return this;
+        }
+
         public ActionPatchRequest build() {
             return new ActionPatchRequest(
-                    appId, instructions, llmInclusionStatus, segmentId, sideEffects, additionalProperties);
+                    appId,
+                    instructions,
+                    llmInclusionStatus,
+                    segmentId,
+                    sideEffects,
+                    functionBinding,
+                    userFormParameters,
+                    additionalProperties);
         }
     }
 }

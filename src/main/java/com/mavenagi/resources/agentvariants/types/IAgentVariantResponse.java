@@ -28,4 +28,6 @@ public interface IAgentVariantResponse {
     Optional<ChangeAuthor> getCreatedBy();
 
     Optional<OffsetDateTime> getUpdatedAt();
+
+    Optional<ChangeAuthor> getUpdatedBy();
 }

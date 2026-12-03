@@ -15,6 +15,7 @@ import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.commons.types.CapabilityStatus;
 import com.mavenagi.resources.commons.types.ChangeAuthor;
 import com.mavenagi.resources.commons.types.EntityId;
+import com.mavenagi.resources.commons.types.FunctionVersionBinding;
 import com.mavenagi.resources.commons.types.ICapabilityBase;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
@@ -42,6 +43,8 @@ public final class ConversationKickoff implements ICapabilityBase {
 
     private final EntityId kickoffId;
 
+    private final Optional<FunctionVersionBinding> functionBinding;
+
     private final Map<String, Object> additionalProperties;
 
     private ConversationKickoff(
@@ -53,6 +56,7 @@ public final class ConversationKickoff implements ICapabilityBase {
             Optional<ChangeAuthor> createdBy,
             Optional<ChangeAuthor> updatedBy,
             EntityId kickoffId,
+            Optional<FunctionVersionBinding> functionBinding,
             Map<String, Object> additionalProperties) {
         this.name = name;
         this.description = description;
@@ -62,6 +66,7 @@ public final class ConversationKickoff implements ICapabilityBase {
         this.createdBy = createdBy;
         this.updatedBy = updatedBy;
         this.kickoffId = kickoffId;
+        this.functionBinding = functionBinding;
         this.additionalProperties = additionalProperties;
     }
 
@@ -138,6 +143,14 @@ public final class ConversationKickoff implements ICapabilityBase {
         return kickoffId;
     }
 
+    /**
+     * @return The Function version this kickoff runs. Absent when the app's own handler runs it.
+     */
+    @JsonProperty("functionBinding")
+    public Optional<FunctionVersionBinding> getFunctionBinding() {
+        return functionBinding;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -157,7 +170,8 @@ public final class ConversationKickoff implements ICapabilityBase {
                 && status.equals(other.status)
                 && createdBy.equals(other.createdBy)
                 && updatedBy.equals(other.updatedBy)
-                && kickoffId.equals(other.kickoffId);
+                && kickoffId.equals(other.kickoffId)
+                && functionBinding.equals(other.functionBinding);
     }
 
     @java.lang.Override
@@ -170,7 +184,8 @@ public final class ConversationKickoff implements ICapabilityBase {
                 this.status,
                 this.createdBy,
                 this.updatedBy,
-                this.kickoffId);
+                this.kickoffId,
+                this.functionBinding);
     }
 
     @java.lang.Override
@@ -244,6 +259,13 @@ public final class ConversationKickoff implements ICapabilityBase {
         _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
 
         _FinalStage updatedBy(ChangeAuthor updatedBy);
+
+        /**
+         * <p>The Function version this kickoff runs. Absent when the app's own handler runs it.</p>
+         */
+        _FinalStage functionBinding(Optional<FunctionVersionBinding> functionBinding);
+
+        _FinalStage functionBinding(FunctionVersionBinding functionBinding);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -258,6 +280,8 @@ public final class ConversationKickoff implements ICapabilityBase {
         private CapabilityStatus status;
 
         private EntityId kickoffId;
+
+        private Optional<FunctionVersionBinding> functionBinding = Optional.empty();
 
         private Optional<ChangeAuthor> updatedBy = Optional.empty();
 
@@ -280,6 +304,7 @@ public final class ConversationKickoff implements ICapabilityBase {
             createdBy(other.getCreatedBy());
             updatedBy(other.getUpdatedBy());
             kickoffId(other.getKickoffId());
+            functionBinding(other.getFunctionBinding());
             return this;
         }
 
@@ -342,6 +367,26 @@ public final class ConversationKickoff implements ICapabilityBase {
         @JsonSetter("kickoffId")
         public _FinalStage kickoffId(@NotNull EntityId kickoffId) {
             this.kickoffId = Objects.requireNonNull(kickoffId, "kickoffId must not be null");
+            return this;
+        }
+
+        /**
+         * <p>The Function version this kickoff runs. Absent when the app's own handler runs it.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage functionBinding(FunctionVersionBinding functionBinding) {
+            this.functionBinding = Optional.ofNullable(functionBinding);
+            return this;
+        }
+
+        /**
+         * <p>The Function version this kickoff runs. Absent when the app's own handler runs it.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "functionBinding", nulls = Nulls.SKIP)
+        public _FinalStage functionBinding(Optional<FunctionVersionBinding> functionBinding) {
+            this.functionBinding = functionBinding;
             return this;
         }
 
@@ -418,6 +463,7 @@ public final class ConversationKickoff implements ICapabilityBase {
                     createdBy,
                     updatedBy,
                     kickoffId,
+                    functionBinding,
                     additionalProperties);
         }
     }

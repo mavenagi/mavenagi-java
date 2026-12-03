@@ -20,6 +20,10 @@ public interface IBaseConversationResponse {
 
     Optional<OffsetDateTime> getUpdatedAt();
 
+    Optional<ChangeAuthor> getCreatedBy();
+
+    Optional<ChangeAuthor> getUpdatedBy();
+
     Optional<Set<String>> getTags();
 
     Optional<Map<String, String>> getMetadata();
