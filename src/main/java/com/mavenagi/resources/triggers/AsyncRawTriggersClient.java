@@ -447,8 +447,12 @@ public class AsyncRawTriggersClient {
     }
 
     /**
-     * Updates an event trigger. <code>enabled</code>, <code>condition</code>, <code>schedule</code>, <code>wait</code> and <code>rateLimit</code> are
-     * the editable fields.
+     * Updates an event trigger. <code>type</code>, <code>enabled</code>, <code>condition</code>, <code>schedule</code>, <code>wait</code> and
+     * <code>rateLimit</code> are the editable fields. To change its name or description, use the
+     * capabilities PATCH.
+     * <p>Only an <code>EVENT_CREATED</code> trigger can have a <code>condition</code>, <code>schedule</code>, <code>wait</code> or <code>rateLimit</code>.
+     * To change <code>type</code> to anything else, set each of those that the trigger has to null in the
+     * same request. Otherwise the request fails with a 400.</p>
      * <p>While timing is not available for the agent, setting <code>schedule</code>, <code>wait</code> or <code>rateLimit</code>
      * answers 400. Clearing one with an explicit null still succeeds; a trigger whose
      * <code>timingActive</code> is false is delivered again once none of the three is left.</p>
@@ -461,8 +465,12 @@ public class AsyncRawTriggersClient {
     }
 
     /**
-     * Updates an event trigger. <code>enabled</code>, <code>condition</code>, <code>schedule</code>, <code>wait</code> and <code>rateLimit</code> are
-     * the editable fields.
+     * Updates an event trigger. <code>type</code>, <code>enabled</code>, <code>condition</code>, <code>schedule</code>, <code>wait</code> and
+     * <code>rateLimit</code> are the editable fields. To change its name or description, use the
+     * capabilities PATCH.
+     * <p>Only an <code>EVENT_CREATED</code> trigger can have a <code>condition</code>, <code>schedule</code>, <code>wait</code> or <code>rateLimit</code>.
+     * To change <code>type</code> to anything else, set each of those that the trigger has to null in the
+     * same request. Otherwise the request fails with a 400.</p>
      * <p>While timing is not available for the agent, setting <code>schedule</code>, <code>wait</code> or <code>rateLimit</code>
      * answers 400. Clearing one with an explicit null still succeeds; a trigger whose
      * <code>timingActive</code> is false is delivered again once none of the three is left.</p>
@@ -476,8 +484,12 @@ public class AsyncRawTriggersClient {
     }
 
     /**
-     * Updates an event trigger. <code>enabled</code>, <code>condition</code>, <code>schedule</code>, <code>wait</code> and <code>rateLimit</code> are
-     * the editable fields.
+     * Updates an event trigger. <code>type</code>, <code>enabled</code>, <code>condition</code>, <code>schedule</code>, <code>wait</code> and
+     * <code>rateLimit</code> are the editable fields. To change its name or description, use the
+     * capabilities PATCH.
+     * <p>Only an <code>EVENT_CREATED</code> trigger can have a <code>condition</code>, <code>schedule</code>, <code>wait</code> or <code>rateLimit</code>.
+     * To change <code>type</code> to anything else, set each of those that the trigger has to null in the
+     * same request. Otherwise the request fails with a 400.</p>
      * <p>While timing is not available for the agent, setting <code>schedule</code>, <code>wait</code> or <code>rateLimit</code>
      * answers 400. Clearing one with an explicit null still succeeds; a trigger whose
      * <code>timingActive</code> is false is delivered again once none of the three is left.</p>
@@ -496,6 +508,9 @@ public class AsyncRawTriggersClient {
                     httpUrl, "appId", request.getAppId().get(), false);
         }
         Map<String, Object> properties = new HashMap<>();
+        if (request.getType().isPresent()) {
+            properties.put("type", request.getType());
+        }
         if (request.getEnabled().isPresent()) {
             properties.put("enabled", request.getEnabled());
         }

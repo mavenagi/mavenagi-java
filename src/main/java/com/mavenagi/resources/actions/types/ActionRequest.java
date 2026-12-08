@@ -163,6 +163,11 @@ public final class ActionRequest implements IActionBase, IActionProperties {
     /**
      * @return The Function version to bind this action to. A bound action runs exactly this version.
      * Omitting it keeps the action's existing binding.
+     * <p>Bind a Function only to a action that your own app created, for example through Agent
+     * Designer or the Maven MCP server. An installed app registers its actions again on every
+     * install and update, which replaces what it set, so a action it owns can stop matching the
+     * Function. To run new code in place of such a action, create a new action owned by your app
+     * and bind that. The Function itself can belong to any app.</p>
      */
     @JsonProperty("functionBinding")
     public Optional<FunctionVersionBinding> getFunctionBinding() {
@@ -293,6 +298,11 @@ public final class ActionRequest implements IActionBase, IActionProperties {
         /**
          * <p>The Function version to bind this action to. A bound action runs exactly this version.
          * Omitting it keeps the action's existing binding.</p>
+         * <p>Bind a Function only to a action that your own app created, for example through Agent
+         * Designer or the Maven MCP server. An installed app registers its actions again on every
+         * install and update, which replaces what it set, so a action it owns can stop matching the
+         * Function. To run new code in place of such a action, create a new action owned by your app
+         * and bind that. The Function itself can belong to any app.</p>
          */
         _FinalStage functionBinding(Optional<FunctionVersionBinding> functionBinding);
 
@@ -393,6 +403,11 @@ public final class ActionRequest implements IActionBase, IActionProperties {
         /**
          * <p>The Function version to bind this action to. A bound action runs exactly this version.
          * Omitting it keeps the action's existing binding.</p>
+         * <p>Bind a Function only to a action that your own app created, for example through Agent
+         * Designer or the Maven MCP server. An installed app registers its actions again on every
+         * install and update, which replaces what it set, so a action it owns can stop matching the
+         * Function. To run new code in place of such a action, create a new action owned by your app
+         * and bind that. The Function itself can belong to any app.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -404,6 +419,11 @@ public final class ActionRequest implements IActionBase, IActionProperties {
         /**
          * <p>The Function version to bind this action to. A bound action runs exactly this version.
          * Omitting it keeps the action's existing binding.</p>
+         * <p>Bind a Function only to a action that your own app created, for example through Agent
+         * Designer or the Maven MCP server. An installed app registers its actions again on every
+         * install and update, which replaces what it set, so a action it owns can stop matching the
+         * Function. To run new code in place of such a action, create a new action owned by your app
+         * and bind that. The Function itself can belong to any app.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "functionBinding", nulls = Nulls.SKIP)

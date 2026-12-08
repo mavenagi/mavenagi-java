@@ -10,6 +10,8 @@ public final class SystemEventName {
     public static final SystemEventName USER_MESSAGE_CREATED =
             new SystemEventName(Value.USER_MESSAGE_CREATED, "USER_MESSAGE_CREATED");
 
+    public static final SystemEventName AGENT_CREATED = new SystemEventName(Value.AGENT_CREATED, "AGENT_CREATED");
+
     public static final SystemEventName SYNC_FAILED = new SystemEventName(Value.SYNC_FAILED, "SYNC_FAILED");
 
     public static final SystemEventName BOT_REPLY_CREATED =
@@ -30,8 +32,6 @@ public final class SystemEventName {
 
     public static final SystemEventName NOTIFICATION_DELIVERED =
             new SystemEventName(Value.NOTIFICATION_DELIVERED, "NOTIFICATION_DELIVERED");
-
-    public static final SystemEventName AGENT_CREATED = new SystemEventName(Value.AGENT_CREATED, "AGENT_CREATED");
 
     public static final SystemEventName APP_UPDATED = new SystemEventName(Value.APP_UPDATED, "APP_UPDATED");
 
@@ -85,6 +85,8 @@ public final class SystemEventName {
         switch (value) {
             case USER_MESSAGE_CREATED:
                 return visitor.visitUserMessageCreated();
+            case AGENT_CREATED:
+                return visitor.visitAgentCreated();
             case SYNC_FAILED:
                 return visitor.visitSyncFailed();
             case BOT_REPLY_CREATED:
@@ -101,8 +103,6 @@ public final class SystemEventName {
                 return visitor.visitTriggerScheduleFired();
             case NOTIFICATION_DELIVERED:
                 return visitor.visitNotificationDelivered();
-            case AGENT_CREATED:
-                return visitor.visitAgentCreated();
             case APP_UPDATED:
                 return visitor.visitAppUpdated();
             case INTEGRATION_CONNECTED:
@@ -128,6 +128,8 @@ public final class SystemEventName {
         switch (value) {
             case "USER_MESSAGE_CREATED":
                 return USER_MESSAGE_CREATED;
+            case "AGENT_CREATED":
+                return AGENT_CREATED;
             case "SYNC_FAILED":
                 return SYNC_FAILED;
             case "BOT_REPLY_CREATED":
@@ -144,8 +146,6 @@ public final class SystemEventName {
                 return TRIGGER_SCHEDULE_FIRED;
             case "NOTIFICATION_DELIVERED":
                 return NOTIFICATION_DELIVERED;
-            case "AGENT_CREATED":
-                return AGENT_CREATED;
             case "APP_UPDATED":
                 return APP_UPDATED;
             case "INTEGRATION_CONNECTED":

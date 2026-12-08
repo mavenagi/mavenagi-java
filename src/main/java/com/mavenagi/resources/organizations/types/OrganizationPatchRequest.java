@@ -24,12 +24,18 @@ public final class OrganizationPatchRequest {
 
     private final Optional<String> defaultLanguage;
 
+    private final Optional<OrganizationStatus> status;
+
     private final Map<String, Object> additionalProperties;
 
     private OrganizationPatchRequest(
-            Optional<String> name, Optional<String> defaultLanguage, Map<String, Object> additionalProperties) {
+            Optional<String> name,
+            Optional<String> defaultLanguage,
+            Optional<OrganizationStatus> status,
+            Map<String, Object> additionalProperties) {
         this.name = name;
         this.defaultLanguage = defaultLanguage;
+        this.status = status;
         this.additionalProperties = additionalProperties;
     }
 
@@ -49,6 +55,14 @@ public final class OrganizationPatchRequest {
         return defaultLanguage;
     }
 
+    /**
+     * @return Archive the organization with <code>INACTIVE</code>, or bring an archived organization back with <code>ACTIVE</code>. Archiving fails with a conflict while any of the organization's agents is <code>ACTIVE</code>: archive the agents first. See <code>Organization.status</code>.
+     */
+    @JsonProperty("status")
+    public Optional<OrganizationStatus> getStatus() {
+        return status;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -61,12 +75,12 @@ public final class OrganizationPatchRequest {
     }
 
     private boolean equalTo(OrganizationPatchRequest other) {
-        return name.equals(other.name) && defaultLanguage.equals(other.defaultLanguage);
+        return name.equals(other.name) && defaultLanguage.equals(other.defaultLanguage) && status.equals(other.status);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.name, this.defaultLanguage);
+        return Objects.hash(this.name, this.defaultLanguage, this.status);
     }
 
     @java.lang.Override
@@ -84,6 +98,8 @@ public final class OrganizationPatchRequest {
 
         private Optional<String> defaultLanguage = Optional.empty();
 
+        private Optional<OrganizationStatus> status = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -92,6 +108,7 @@ public final class OrganizationPatchRequest {
         public Builder from(OrganizationPatchRequest other) {
             name(other.getName());
             defaultLanguage(other.getDefaultLanguage());
+            status(other.getStatus());
             return this;
         }
 
@@ -123,8 +140,22 @@ public final class OrganizationPatchRequest {
             return this;
         }
 
+        /**
+         * <p>Archive the organization with <code>INACTIVE</code>, or bring an archived organization back with <code>ACTIVE</code>. Archiving fails with a conflict while any of the organization's agents is <code>ACTIVE</code>: archive the agents first. See <code>Organization.status</code>.</p>
+         */
+        @JsonSetter(value = "status", nulls = Nulls.SKIP)
+        public Builder status(Optional<OrganizationStatus> status) {
+            this.status = status;
+            return this;
+        }
+
+        public Builder status(OrganizationStatus status) {
+            this.status = Optional.ofNullable(status);
+            return this;
+        }
+
         public OrganizationPatchRequest build() {
-            return new OrganizationPatchRequest(name, defaultLanguage, additionalProperties);
+            return new OrganizationPatchRequest(name, defaultLanguage, status, additionalProperties);
         }
     }
 }

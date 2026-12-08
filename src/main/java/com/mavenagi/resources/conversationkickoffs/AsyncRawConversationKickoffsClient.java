@@ -18,6 +18,7 @@ import com.mavenagi.resources.commons.errors.ServerError;
 import com.mavenagi.resources.commons.errors.TooManyRequestsError;
 import com.mavenagi.resources.commons.types.ErrorMessage;
 import com.mavenagi.resources.conversationkickoffs.requests.CreateConversationKickoffRequest;
+import com.mavenagi.resources.conversationkickoffs.requests.PatchConversationKickoffRequest;
 import com.mavenagi.resources.conversationkickoffs.types.ConversationKickoff;
 import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
@@ -25,6 +26,7 @@ import okhttp3.Call;
 import okhttp3.Callback;
 import okhttp3.Headers;
 import okhttp3.HttpUrl;
+import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
@@ -82,6 +84,125 @@ public class AsyncRawConversationKickoffsClient {
                 .method("PUT", body)
                 .headers(Headers.of(clientOptions.headers(requestOptions)))
                 .addHeader("Content-Type", "application/json")
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        CompletableFuture<MavenAGIHttpResponse<ConversationKickoff>> future = new CompletableFuture<>();
+        client.newCall(okhttpRequest).enqueue(new Callback() {
+            @Override
+            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                try (ResponseBody responseBody = response.body()) {
+                    if (response.isSuccessful()) {
+                        future.complete(new MavenAGIHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBody.string(), ConversationKickoff.class),
+                                response));
+                        return;
+                    }
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                    try {
+                        switch (response.code()) {
+                            case 400:
+                                future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 404:
+                                future.completeExceptionally(new NotFoundError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 413:
+                                future.completeExceptionally(new PayloadTooLargeError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 500:
+                                future.completeExceptionally(new ServerError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                        }
+                    } catch (JsonProcessingException ignored) {
+                        // unable to map error response, throwing generic error
+                    }
+                    future.completeExceptionally(new MavenAGIApiException(
+                            "Error with status code " + response.code(),
+                            response.code(),
+                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                            response));
+                    return;
+                } catch (IOException e) {
+                    future.completeExceptionally(new MavenAGIException("Network error executing HTTP request", e));
+                }
+            }
+
+            @Override
+            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                future.completeExceptionally(new MavenAGIException("Network error executing HTTP request", e));
+            }
+        });
+        return future;
+    }
+
+    /**
+     * Update a Conversation Kickoff's Function binding: bind it to another version of its
+     * Function, such as a newer release or an earlier one, or unbind it.
+     * <p>The <code>appId</code> field can be provided to update a kickoff owned by a different app. All other
+     * fields overwrite the existing value only if provided.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<MavenAGIHttpResponse<ConversationKickoff>> patch(String kickoffReferenceId) {
+        return patch(
+                kickoffReferenceId, PatchConversationKickoffRequest.builder().build());
+    }
+
+    /**
+     * Update a Conversation Kickoff's Function binding: bind it to another version of its
+     * Function, such as a newer release or an earlier one, or unbind it.
+     * <p>The <code>appId</code> field can be provided to update a kickoff owned by a different app. All other
+     * fields overwrite the existing value only if provided.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<MavenAGIHttpResponse<ConversationKickoff>> patch(
+            String kickoffReferenceId, PatchConversationKickoffRequest request) {
+        return patch(kickoffReferenceId, request, null);
+    }
+
+    /**
+     * Update a Conversation Kickoff's Function binding: bind it to another version of its
+     * Function, such as a newer release or an earlier one, or unbind it.
+     * <p>The <code>appId</code> field can be provided to update a kickoff owned by a different app. All other
+     * fields overwrite the existing value only if provided.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<MavenAGIHttpResponse<ConversationKickoff>> patch(
+            String kickoffReferenceId, PatchConversationKickoffRequest request, RequestOptions requestOptions) {
+        HttpUrl httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("v1/conversation-kickoffs")
+                .addPathSegment(kickoffReferenceId)
+                .build();
+        RequestBody body;
+        try {
+            body = RequestBody.create(
+                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request),
+                    MediaType.parse("application/merge-patch+json"));
+        } catch (JsonProcessingException e) {
+            throw new MavenAGIException("Failed to serialize request", e);
+        }
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl)
+                .method("PATCH", body)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Content-Type", "application/merge-patch+json")
                 .addHeader("Accept", "application/json")
                 .build();
         OkHttpClient client = clientOptions.httpClient();

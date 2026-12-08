@@ -155,6 +155,11 @@ public final class EventTriggerRequest implements IEventTriggerBase {
     /**
      * @return The Function version to bind this trigger to. A bound trigger runs exactly this version.
      * Omitting it keeps the trigger's existing binding.
+     * <p>Bind a Function only to a trigger that your own app created, for example through Agent
+     * Designer or the Maven MCP server. An installed app registers its triggers again on every
+     * install and update, which replaces what it set, so a trigger it owns can stop matching the
+     * Function. To run new code in place of such a trigger, create a new trigger owned by your app
+     * and bind that. The Function itself can belong to any app.</p>
      */
     @JsonProperty("functionBinding")
     public Optional<FunctionVersionBinding> getFunctionBinding() {
@@ -286,6 +291,11 @@ public final class EventTriggerRequest implements IEventTriggerBase {
         /**
          * <p>The Function version to bind this trigger to. A bound trigger runs exactly this version.
          * Omitting it keeps the trigger's existing binding.</p>
+         * <p>Bind a Function only to a trigger that your own app created, for example through Agent
+         * Designer or the Maven MCP server. An installed app registers its triggers again on every
+         * install and update, which replaces what it set, so a trigger it owns can stop matching the
+         * Function. To run new code in place of such a trigger, create a new trigger owned by your app
+         * and bind that. The Function itself can belong to any app.</p>
          */
         _FinalStage functionBinding(Optional<FunctionVersionBinding> functionBinding);
 
@@ -378,6 +388,11 @@ public final class EventTriggerRequest implements IEventTriggerBase {
         /**
          * <p>The Function version to bind this trigger to. A bound trigger runs exactly this version.
          * Omitting it keeps the trigger's existing binding.</p>
+         * <p>Bind a Function only to a trigger that your own app created, for example through Agent
+         * Designer or the Maven MCP server. An installed app registers its triggers again on every
+         * install and update, which replaces what it set, so a trigger it owns can stop matching the
+         * Function. To run new code in place of such a trigger, create a new trigger owned by your app
+         * and bind that. The Function itself can belong to any app.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -389,6 +404,11 @@ public final class EventTriggerRequest implements IEventTriggerBase {
         /**
          * <p>The Function version to bind this trigger to. A bound trigger runs exactly this version.
          * Omitting it keeps the trigger's existing binding.</p>
+         * <p>Bind a Function only to a trigger that your own app created, for example through Agent
+         * Designer or the Maven MCP server. An installed app registers its triggers again on every
+         * install and update, which replaces what it set, so a trigger it owns can stop matching the
+         * Function. To run new code in place of such a trigger, create a new trigger owned by your app
+         * and bind that. The Function itself can belong to any app.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "functionBinding", nulls = Nulls.SKIP)

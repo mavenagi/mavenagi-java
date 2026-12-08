@@ -17,6 +17,7 @@ import com.mavenagi.core.NullableNonemptyFilter;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.agents.types.AgentEnvironment;
 import com.mavenagi.resources.agents.types.AgentMigrationsPatch;
+import com.mavenagi.resources.agents.types.AgentStatus;
 import com.mavenagi.resources.commons.types.EntityIdWithoutAgent;
 import com.mavenagi.resources.commons.types.LlmPersona;
 import com.mavenagi.resources.commons.types.PiiCategory;
@@ -32,6 +33,8 @@ public final class AgentPatchRequest {
     private final Optional<String> name;
 
     private final Optional<AgentEnvironment> environment;
+
+    private final Optional<AgentStatus> status;
 
     private final Optional<String> defaultTimezone;
 
@@ -58,6 +61,7 @@ public final class AgentPatchRequest {
     private AgentPatchRequest(
             Optional<String> name,
             Optional<AgentEnvironment> environment,
+            Optional<AgentStatus> status,
             Optional<String> defaultTimezone,
             Optional<Set<PiiCategory>> enabledPiiCategories,
             Optional<AgentMigrationsPatch> migrations,
@@ -71,6 +75,7 @@ public final class AgentPatchRequest {
             Map<String, Object> additionalProperties) {
         this.name = name;
         this.environment = environment;
+        this.status = status;
         this.defaultTimezone = defaultTimezone;
         this.enabledPiiCategories = enabledPiiCategories;
         this.migrations = migrations;
@@ -98,6 +103,14 @@ public final class AgentPatchRequest {
     @JsonProperty("environment")
     public Optional<AgentEnvironment> getEnvironment() {
         return environment;
+    }
+
+    /**
+     * @return Archive the agent with <code>INACTIVE</code>, or bring an archived agent back with <code>ACTIVE</code>. See <code>Agent.status</code>.
+     */
+    @JsonProperty("status")
+    public Optional<AgentStatus> getStatus() {
+        return status;
     }
 
     /**
@@ -247,6 +260,7 @@ public final class AgentPatchRequest {
     private boolean equalTo(AgentPatchRequest other) {
         return name.equals(other.name)
                 && environment.equals(other.environment)
+                && status.equals(other.status)
                 && defaultTimezone.equals(other.defaultTimezone)
                 && enabledPiiCategories.equals(other.enabledPiiCategories)
                 && migrations.equals(other.migrations)
@@ -264,6 +278,7 @@ public final class AgentPatchRequest {
         return Objects.hash(
                 this.name,
                 this.environment,
+                this.status,
                 this.defaultTimezone,
                 this.enabledPiiCategories,
                 this.migrations,
@@ -290,6 +305,8 @@ public final class AgentPatchRequest {
         private Optional<String> name = Optional.empty();
 
         private Optional<AgentEnvironment> environment = Optional.empty();
+
+        private Optional<AgentStatus> status = Optional.empty();
 
         private Optional<String> defaultTimezone = Optional.empty();
 
@@ -319,6 +336,7 @@ public final class AgentPatchRequest {
         public Builder from(AgentPatchRequest other) {
             name(other.getName());
             environment(other.getEnvironment());
+            status(other.getStatus());
             defaultTimezone(other.getDefaultTimezone());
             enabledPiiCategories(other.getEnabledPiiCategories());
             migrations(other.getMigrations());
@@ -357,6 +375,20 @@ public final class AgentPatchRequest {
 
         public Builder environment(AgentEnvironment environment) {
             this.environment = Optional.ofNullable(environment);
+            return this;
+        }
+
+        /**
+         * <p>Archive the agent with <code>INACTIVE</code>, or bring an archived agent back with <code>ACTIVE</code>. See <code>Agent.status</code>.</p>
+         */
+        @JsonSetter(value = "status", nulls = Nulls.SKIP)
+        public Builder status(Optional<AgentStatus> status) {
+            this.status = status;
+            return this;
+        }
+
+        public Builder status(AgentStatus status) {
+            this.status = Optional.ofNullable(status);
             return this;
         }
 
@@ -571,6 +603,7 @@ public final class AgentPatchRequest {
             return new AgentPatchRequest(
                     name,
                     environment,
+                    status,
                     defaultTimezone,
                     enabledPiiCategories,
                     migrations,

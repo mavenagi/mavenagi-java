@@ -7,6 +7,7 @@ import com.mavenagi.core.ClientOptions;
 import com.mavenagi.core.RequestOptions;
 import com.mavenagi.resources.capabilities.requests.CapabilitiesSearchRequest;
 import com.mavenagi.resources.capabilities.requests.CapabilityExecutionsSearchRequest;
+import com.mavenagi.resources.capabilities.requests.CheckCapabilityForUpgradeRequest;
 import com.mavenagi.resources.capabilities.requests.DeleteCapabilityByTypeRequest;
 import com.mavenagi.resources.capabilities.requests.GetCapabilityByTypeRequest;
 import com.mavenagi.resources.capabilities.requests.PatchCapabilityByTypeRequest;
@@ -15,6 +16,7 @@ import com.mavenagi.resources.capabilities.types.CapabilitiesSearchResponse;
 import com.mavenagi.resources.capabilities.types.CapabilityExecutionsSearchResponse;
 import com.mavenagi.resources.capabilities.types.CapabilityResponse;
 import com.mavenagi.resources.capabilities.types.CapabilitySimulationResult;
+import com.mavenagi.resources.capabilities.types.CapabilityUpgradeCheck;
 import com.mavenagi.resources.commons.types.CapabilityType;
 import java.util.concurrent.CompletableFuture;
 
@@ -81,10 +83,15 @@ public class AsyncCapabilitiesClient {
     }
 
     /**
-     * Set whether the agent uses a capability, whatever kind it is. This is the publish and
-     * unpublish operation, and it works the same way for every capability type.
-     * <p>Everything else about a capability -- its name, its description, and any settings
-     * particular to its kind -- is changed through that capability's own API.</p>
+     * Change the fields every capability has, whatever kind it is: whether the agent uses it,
+     * its name and its description. Setting <code>status</code> is the publish and unpublish operation.
+     * Only the fields present in the request body are changed.
+     * <p>An intelligent field's name cannot be changed after creation, so <code>name</code> is rejected for
+     * one. An action, trigger or conversation kickoff takes a <code>name</code> or <code>description</code> only when
+     * it has a <code>functionBinding</code>; for one without, the request fails with a 400. The app that
+     * registered such a capability sets its name and description, and registers them again
+     * when it is installed or updated. Settings particular to a kind are changed through that
+     * capability's own API.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<CapabilityResponse> patchCapability(CapabilityType capabilityType, String referenceId) {
@@ -92,10 +99,15 @@ public class AsyncCapabilitiesClient {
     }
 
     /**
-     * Set whether the agent uses a capability, whatever kind it is. This is the publish and
-     * unpublish operation, and it works the same way for every capability type.
-     * <p>Everything else about a capability -- its name, its description, and any settings
-     * particular to its kind -- is changed through that capability's own API.</p>
+     * Change the fields every capability has, whatever kind it is: whether the agent uses it,
+     * its name and its description. Setting <code>status</code> is the publish and unpublish operation.
+     * Only the fields present in the request body are changed.
+     * <p>An intelligent field's name cannot be changed after creation, so <code>name</code> is rejected for
+     * one. An action, trigger or conversation kickoff takes a <code>name</code> or <code>description</code> only when
+     * it has a <code>functionBinding</code>; for one without, the request fails with a 400. The app that
+     * registered such a capability sets its name and description, and registers them again
+     * when it is installed or updated. Settings particular to a kind are changed through that
+     * capability's own API.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<CapabilityResponse> patchCapability(
@@ -106,10 +118,15 @@ public class AsyncCapabilitiesClient {
     }
 
     /**
-     * Set whether the agent uses a capability, whatever kind it is. This is the publish and
-     * unpublish operation, and it works the same way for every capability type.
-     * <p>Everything else about a capability -- its name, its description, and any settings
-     * particular to its kind -- is changed through that capability's own API.</p>
+     * Change the fields every capability has, whatever kind it is: whether the agent uses it,
+     * its name and its description. Setting <code>status</code> is the publish and unpublish operation.
+     * Only the fields present in the request body are changed.
+     * <p>An intelligent field's name cannot be changed after creation, so <code>name</code> is rejected for
+     * one. An action, trigger or conversation kickoff takes a <code>name</code> or <code>description</code> only when
+     * it has a <code>functionBinding</code>; for one without, the request fails with a 400. The app that
+     * registered such a capability sets its name and description, and registers them again
+     * when it is installed or updated. Settings particular to a kind are changed through that
+     * capability's own API.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<CapabilityResponse> patchCapability(
@@ -210,6 +227,61 @@ public class AsyncCapabilitiesClient {
             RequestOptions requestOptions) {
         return this.rawClient
                 .simulateCapability(capabilityType, referenceId, request, requestOptions)
+                .thenApply(response -> response.body());
+    }
+
+    /**
+     * Compare the Function version a capability is bound to with its Function's published
+     * version, and list how the published version's parameters differ from the bound one's.
+     * <p>An upgrade is available when the capability is bound, its Function has not been deleted,
+     * and the Function's published version was created after the bound one. Adopt it by patching
+     * the capability's <code>functionBinding</code> through its own API, with an Action's
+     * <code>userFormParameters</code> in the same request when the parameters change.</p>
+     * <p>Only Actions, Triggers and Conversation Kickoffs can be bound to a Function, so any other
+     * type is rejected with a 400.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<CapabilityUpgradeCheck> checkForUpgrade(
+            CapabilityType capabilityType, String referenceId) {
+        return this.rawClient.checkForUpgrade(capabilityType, referenceId).thenApply(response -> response.body());
+    }
+
+    /**
+     * Compare the Function version a capability is bound to with its Function's published
+     * version, and list how the published version's parameters differ from the bound one's.
+     * <p>An upgrade is available when the capability is bound, its Function has not been deleted,
+     * and the Function's published version was created after the bound one. Adopt it by patching
+     * the capability's <code>functionBinding</code> through its own API, with an Action's
+     * <code>userFormParameters</code> in the same request when the parameters change.</p>
+     * <p>Only Actions, Triggers and Conversation Kickoffs can be bound to a Function, so any other
+     * type is rejected with a 400.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<CapabilityUpgradeCheck> checkForUpgrade(
+            CapabilityType capabilityType, String referenceId, CheckCapabilityForUpgradeRequest request) {
+        return this.rawClient
+                .checkForUpgrade(capabilityType, referenceId, request)
+                .thenApply(response -> response.body());
+    }
+
+    /**
+     * Compare the Function version a capability is bound to with its Function's published
+     * version, and list how the published version's parameters differ from the bound one's.
+     * <p>An upgrade is available when the capability is bound, its Function has not been deleted,
+     * and the Function's published version was created after the bound one. Adopt it by patching
+     * the capability's <code>functionBinding</code> through its own API, with an Action's
+     * <code>userFormParameters</code> in the same request when the parameters change.</p>
+     * <p>Only Actions, Triggers and Conversation Kickoffs can be bound to a Function, so any other
+     * type is rejected with a 400.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<CapabilityUpgradeCheck> checkForUpgrade(
+            CapabilityType capabilityType,
+            String referenceId,
+            CheckCapabilityForUpgradeRequest request,
+            RequestOptions requestOptions) {
+        return this.rawClient
+                .checkForUpgrade(capabilityType, referenceId, request, requestOptions)
                 .thenApply(response -> response.body());
     }
 

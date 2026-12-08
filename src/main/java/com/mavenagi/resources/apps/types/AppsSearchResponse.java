@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.commons.types.IPage;
+import com.mavenagi.resources.developerscommons.types.AppResponse;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

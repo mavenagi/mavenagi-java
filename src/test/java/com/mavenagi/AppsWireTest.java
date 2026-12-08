@@ -6,13 +6,14 @@ import com.mavenagi.MavenAGI;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.apps.types.AppPatchRequest;
 import com.mavenagi.resources.apps.types.AppRequest;
-import com.mavenagi.resources.apps.types.AppResponse;
 import com.mavenagi.resources.apps.types.AppsSearchRequest;
 import com.mavenagi.resources.apps.types.AppsSearchResponse;
 import com.mavenagi.resources.commons.types.SettingsSchemaEntry;
 import com.mavenagi.resources.commons.types.TextSettingsSchemaEntry;
+import com.mavenagi.resources.developerscommons.types.App;
 import com.mavenagi.resources.developerscommons.types.AppCapability;
 import com.mavenagi.resources.developerscommons.types.AppCategory;
+import com.mavenagi.resources.developerscommons.types.AppResponse;
 import com.mavenagi.resources.developerscommons.types.Link;
 import java.util.Arrays;
 import java.util.Optional;
@@ -158,6 +159,136 @@ public class AppsWireTest {
             + "    \"read:conversations\"\n"
             + "  ],\n"
             + "  \"installCount\": 0\n"
+            + "}";
+        JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
+        JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);
+        Assertions.assertEquals(expectedResponseNode, actualResponseNode, "Response body structure does not match expected");
+        if (actualResponseNode.has("type") || actualResponseNode.has("_type") || actualResponseNode.has("kind")) {
+            String discriminator = null;
+            if (actualResponseNode.has("type")) discriminator = actualResponseNode.get("type").asText();
+            else if (actualResponseNode.has("_type")) discriminator = actualResponseNode.get("_type").asText();
+            else if (actualResponseNode.has("kind")) discriminator = actualResponseNode.get("kind").asText();
+            Assertions.assertNotNull(discriminator, "Union type should have a discriminator field");
+            Assertions.assertFalse(discriminator.isEmpty(), "Union discriminator should not be empty");
+        }
+        
+        if (!actualResponseNode.isNull()) {
+            Assertions.assertTrue(actualResponseNode.isObject() || actualResponseNode.isArray() || actualResponseNode.isValueNode(), "response should be a valid JSON value");
+        }
+        
+        if (actualResponseNode.isArray()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Array should have valid size");
+        }
+        if (actualResponseNode.isObject()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Object should have valid field count");
+        }
+    }
+    @Test
+    public void testGet() throws Exception {
+        server.enqueue(new MockResponse()
+            .setResponseCode(200)
+            .setBody("{\"requestedPermissions\":[\"requestedPermissions\",\"requestedPermissions\"],\"installCount\":1,\"previewUrl\":\"previewUrl\",\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"creator\":{\"organizationId\":\"organizationId\",\"name\":\"name\",\"website\":\"website\",\"email\":\"email\",\"phone\":\"phone\"},\"visibility\":\"IN_DEVELOPMENT\",\"logoUrl\":\"logoUrl\",\"isAgentApp\":true,\"description\":\"description\",\"shortDescription\":\"shortDescription\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"],\"installationInstructions\":\"installationInstructions\",\"instructions\":\"instructions\",\"links\":[{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"},{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"}],\"settingsSchema\":[{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true},{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true}]}"));
+        App response = client.apps().get("appId");
+        RecordedRequest request = server.takeRequest();
+        Assertions.assertNotNull(request);
+        Assertions.assertEquals("GET", request.getMethod());
+        
+        // Validate response body
+        Assertions.assertNotNull(response, "Response should not be null");
+        String actualResponseJson = objectMapper.writeValueAsString(response);
+        String expectedResponseBody = ""
+            + "{\n"
+            + "  \"requestedPermissions\": [\n"
+            + "    \"requestedPermissions\",\n"
+            + "    \"requestedPermissions\"\n"
+            + "  ],\n"
+            + "  \"installCount\": 1,\n"
+            + "  \"previewUrl\": \"previewUrl\",\n"
+            + "  \"id\": \"id\",\n"
+            + "  \"name\": \"name\",\n"
+            + "  \"developerOrganizationId\": \"developerOrganizationId\",\n"
+            + "  \"creator\": {\n"
+            + "    \"organizationId\": \"organizationId\",\n"
+            + "    \"name\": \"name\",\n"
+            + "    \"website\": \"website\",\n"
+            + "    \"email\": \"email\",\n"
+            + "    \"phone\": \"phone\"\n"
+            + "  },\n"
+            + "  \"visibility\": \"IN_DEVELOPMENT\",\n"
+            + "  \"logoUrl\": \"logoUrl\",\n"
+            + "  \"isAgentApp\": true,\n"
+            + "  \"description\": \"description\",\n"
+            + "  \"shortDescription\": \"shortDescription\",\n"
+            + "  \"categories\": [\n"
+            + "    \"COMMUNICATION\",\n"
+            + "    \"COMMUNICATION\"\n"
+            + "  ],\n"
+            + "  \"capabilities\": [\n"
+            + "    \"ACTIONS\",\n"
+            + "    \"ACTIONS\"\n"
+            + "  ],\n"
+            + "  \"installationInstructions\": \"installationInstructions\",\n"
+            + "  \"instructions\": \"instructions\",\n"
+            + "  \"links\": [\n"
+            + "    {\n"
+            + "      \"title\": \"title\",\n"
+            + "      \"description\": \"description\",\n"
+            + "      \"url\": \"url\"\n"
+            + "    },\n"
+            + "    {\n"
+            + "      \"title\": \"title\",\n"
+            + "      \"description\": \"description\",\n"
+            + "      \"url\": \"url\"\n"
+            + "    }\n"
+            + "  ],\n"
+            + "  \"settingsSchema\": [\n"
+            + "    {\n"
+            + "      \"type\": \"text\",\n"
+            + "      \"defaultValue\": \"defaultValue\",\n"
+            + "      \"validation\": {\n"
+            + "        \"pattern\": \"pattern\",\n"
+            + "        \"errorMessage\": \"errorMessage\"\n"
+            + "      },\n"
+            + "      \"validations\": [\n"
+            + "        {\n"
+            + "          \"pattern\": \"pattern\",\n"
+            + "          \"errorMessage\": \"errorMessage\"\n"
+            + "        },\n"
+            + "        {\n"
+            + "          \"pattern\": \"pattern\",\n"
+            + "          \"errorMessage\": \"errorMessage\"\n"
+            + "        }\n"
+            + "      ],\n"
+            + "      \"key\": \"key\",\n"
+            + "      \"displayName\": \"displayName\",\n"
+            + "      \"description\": \"description\",\n"
+            + "      \"visibility\": \"VISIBLE\",\n"
+            + "      \"required\": true\n"
+            + "    },\n"
+            + "    {\n"
+            + "      \"type\": \"text\",\n"
+            + "      \"defaultValue\": \"defaultValue\",\n"
+            + "      \"validation\": {\n"
+            + "        \"pattern\": \"pattern\",\n"
+            + "        \"errorMessage\": \"errorMessage\"\n"
+            + "      },\n"
+            + "      \"validations\": [\n"
+            + "        {\n"
+            + "          \"pattern\": \"pattern\",\n"
+            + "          \"errorMessage\": \"errorMessage\"\n"
+            + "        },\n"
+            + "        {\n"
+            + "          \"pattern\": \"pattern\",\n"
+            + "          \"errorMessage\": \"errorMessage\"\n"
+            + "        }\n"
+            + "      ],\n"
+            + "      \"key\": \"key\",\n"
+            + "      \"displayName\": \"displayName\",\n"
+            + "      \"description\": \"description\",\n"
+            + "      \"visibility\": \"VISIBLE\",\n"
+            + "      \"required\": true\n"
+            + "    }\n"
+            + "  ]\n"
             + "}";
         JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
         JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);

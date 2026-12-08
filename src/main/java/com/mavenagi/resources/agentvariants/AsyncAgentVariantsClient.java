@@ -29,6 +29,8 @@ import com.mavenagi.resources.agentvariants.types.ListTrafficConfigsResponse;
 import com.mavenagi.resources.agentvariants.types.TrafficConfigResponse;
 import com.mavenagi.resources.agentvariants.types.UpdateTrafficConfigRequest;
 import com.mavenagi.resources.agentvariants.types.WorkingSetDiffResponse;
+import com.mavenagi.resources.agentvariants.types.WorkingSetEditsRequest;
+import com.mavenagi.resources.agentvariants.types.WorkingSetEditsResponse;
 import java.util.concurrent.CompletableFuture;
 
 public class AsyncAgentVariantsClient {
@@ -280,6 +282,34 @@ public class AsyncAgentVariantsClient {
     public CompletableFuture<ListTrafficConfigsResponse> listTrafficConfigs(
             ListTrafficConfigsRequest request, RequestOptions requestOptions) {
         return this.rawClient.listTrafficConfigs(request, requestOptions).thenApply(response -> response.body());
+    }
+
+    /**
+     * List all working set edits associated with a specific agent variant. Intelligent field and charter edits are paged in <code>data</code>; the versioned agent settings staged are in <code>agentSettingEdits</code>, outside the page.
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<WorkingSetEditsResponse> listEdits(String variantReferenceId) {
+        return this.rawClient.listEdits(variantReferenceId).thenApply(response -> response.body());
+    }
+
+    /**
+     * List all working set edits associated with a specific agent variant. Intelligent field and charter edits are paged in <code>data</code>; the versioned agent settings staged are in <code>agentSettingEdits</code>, outside the page.
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<WorkingSetEditsResponse> listEdits(
+            String variantReferenceId, WorkingSetEditsRequest request) {
+        return this.rawClient.listEdits(variantReferenceId, request).thenApply(response -> response.body());
+    }
+
+    /**
+     * List all working set edits associated with a specific agent variant. Intelligent field and charter edits are paged in <code>data</code>; the versioned agent settings staged are in <code>agentSettingEdits</code>, outside the page.
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<WorkingSetEditsResponse> listEdits(
+            String variantReferenceId, WorkingSetEditsRequest request, RequestOptions requestOptions) {
+        return this.rawClient
+                .listEdits(variantReferenceId, request, requestOptions)
+                .thenApply(response -> response.body());
     }
 
     /**

@@ -195,7 +195,7 @@ public final class ConversationRequest implements IConversationSetupFields {
     /**
      * @return Who the conversation is for. Omit this field or send <code>allUsers</code> for a conversation that any of
      * the agent's users may take part in. Send <code>users</code> to restrict the conversation to the listed users.
-     * A <code>USER</code> message from any other user, sent through <code>ask</code>, <code>askStream</code>, <code>appendNewMessages</code> or
+     * A <code>USER</code> message from any other user, sent through <code>ask</code>, <code>askSync</code>, <code>askStream</code>, <code>appendNewMessages</code> or
      * this request's <code>messages</code> when this request creates the conversation, is rejected with a 400.
      * Initializing an existing conversation saves none of its <code>messages</code>.
      * <p>The audience is set when the conversation is created and cannot be changed. Initializing an
@@ -360,7 +360,7 @@ public final class ConversationRequest implements IConversationSetupFields {
         /**
          * <p>Who the conversation is for. Omit this field or send <code>allUsers</code> for a conversation that any of
          * the agent's users may take part in. Send <code>users</code> to restrict the conversation to the listed users.
-         * A <code>USER</code> message from any other user, sent through <code>ask</code>, <code>askStream</code>, <code>appendNewMessages</code> or
+         * A <code>USER</code> message from any other user, sent through <code>ask</code>, <code>askSync</code>, <code>askStream</code>, <code>appendNewMessages</code> or
          * this request's <code>messages</code> when this request creates the conversation, is rejected with a 400.
          * Initializing an existing conversation saves none of its <code>messages</code>.</p>
          * <p>The audience is set when the conversation is created and cannot be changed. Initializing an
@@ -434,7 +434,7 @@ public final class ConversationRequest implements IConversationSetupFields {
         /**
          * <p>Who the conversation is for. Omit this field or send <code>allUsers</code> for a conversation that any of
          * the agent's users may take part in. Send <code>users</code> to restrict the conversation to the listed users.
-         * A <code>USER</code> message from any other user, sent through <code>ask</code>, <code>askStream</code>, <code>appendNewMessages</code> or
+         * A <code>USER</code> message from any other user, sent through <code>ask</code>, <code>askSync</code>, <code>askStream</code>, <code>appendNewMessages</code> or
          * this request's <code>messages</code> when this request creates the conversation, is rejected with a 400.
          * Initializing an existing conversation saves none of its <code>messages</code>.</p>
          * <p>The audience is set when the conversation is created and cannot be changed. Initializing an
@@ -450,7 +450,7 @@ public final class ConversationRequest implements IConversationSetupFields {
         /**
          * <p>Who the conversation is for. Omit this field or send <code>allUsers</code> for a conversation that any of
          * the agent's users may take part in. Send <code>users</code> to restrict the conversation to the listed users.
-         * A <code>USER</code> message from any other user, sent through <code>ask</code>, <code>askStream</code>, <code>appendNewMessages</code> or
+         * A <code>USER</code> message from any other user, sent through <code>ask</code>, <code>askSync</code>, <code>askStream</code>, <code>appendNewMessages</code> or
          * this request's <code>messages</code> when this request creates the conversation, is rejected with a 400.
          * Initializing an existing conversation saves none of its <code>messages</code>.</p>
          * <p>The audience is set when the conversation is created and cannot be changed. Initializing an

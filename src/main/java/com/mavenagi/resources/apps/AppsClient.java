@@ -7,9 +7,10 @@ import com.mavenagi.core.ClientOptions;
 import com.mavenagi.core.RequestOptions;
 import com.mavenagi.resources.apps.types.AppPatchRequest;
 import com.mavenagi.resources.apps.types.AppRequest;
-import com.mavenagi.resources.apps.types.AppResponse;
 import com.mavenagi.resources.apps.types.AppsSearchRequest;
 import com.mavenagi.resources.apps.types.AppsSearchResponse;
+import com.mavenagi.resources.developerscommons.types.App;
+import com.mavenagi.resources.developerscommons.types.AppResponse;
 
 public class AppsClient {
     protected final ClientOptions clientOptions;
@@ -38,9 +39,9 @@ public class AppsClient {
      * it on its agents with the app directory's install (<code>POST /v1/directory/{appId}/install</code>). Its code
      * runs as Functions, which you add with the Functions API. Making the app public, sharing it with
      * other organizations, and setting its logo can't be done through this API.</p>
-     * <p>It can't change an app with a hosted deployment, made in App Studio, or an agent's own app (409),
-     * and it can't change the permissions of an app other organizations can install, because the change
-     * would reach them with no consent (409).</p>
+     * <p>It can't change an app with a hosted deployment, made in App Studio (409), and it can't change
+     * the permissions of an app other organizations can install, because the change would reach them
+     * with no consent (409).</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:apps</code>&lt;/Note&gt;</p>
      */
     public AppResponse createOrUpdate(AppRequest request) {
@@ -57,9 +58,9 @@ public class AppsClient {
      * it on its agents with the app directory's install (<code>POST /v1/directory/{appId}/install</code>). Its code
      * runs as Functions, which you add with the Functions API. Making the app public, sharing it with
      * other organizations, and setting its logo can't be done through this API.</p>
-     * <p>It can't change an app with a hosted deployment, made in App Studio, or an agent's own app (409),
-     * and it can't change the permissions of an app other organizations can install, because the change
-     * would reach them with no consent (409).</p>
+     * <p>It can't change an app with a hosted deployment, made in App Studio (409), and it can't change
+     * the permissions of an app other organizations can install, because the change would reach them
+     * with no consent (409).</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:apps</code>&lt;/Note&gt;</p>
      */
     public AppResponse createOrUpdate(AppRequest request, RequestOptions requestOptions) {
@@ -67,12 +68,30 @@ public class AppsClient {
     }
 
     /**
+     * Get an app your organization owns, as <code>createOrUpdate</code>, <code>patch</code> and <code>search</code> return it. An app
+     * your organization doesn't own, or that doesn't exist, is a 403.
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
+     */
+    public App get(String appId) {
+        return this.rawClient.get(appId).body();
+    }
+
+    /**
+     * Get an app your organization owns, as <code>createOrUpdate</code>, <code>patch</code> and <code>search</code> return it. An app
+     * your organization doesn't own, or that doesn't exist, is a 403.
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
+     */
+    public App get(String appId, RequestOptions requestOptions) {
+        return this.rawClient.get(appId, requestOptions).body();
+    }
+
+    /**
      * Change some fields of an app your organization owns. Fields the request leaves out keep their
      * values. Set a text field to null to clear it; send <code>[]</code> to empty a list.
      * <p>An app your organization doesn't own, or that doesn't exist, is a 403. Requesting a permission
-     * you don't hold is a 403. It can't change an app with a hosted deployment, made in App Studio, or
-     * an agent's own app (409), and it can't change the permissions of an app other organizations can
-     * install, because the change would reach them with no consent (409).</p>
+     * you don't hold is a 403. It can't change an app with a hosted deployment, made in App Studio
+     * (409), and it can't change the permissions of an app other organizations can install, because
+     * the change would reach them with no consent (409).</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:apps</code>&lt;/Note&gt;</p>
      */
     public AppResponse patch(String appId) {
@@ -83,9 +102,9 @@ public class AppsClient {
      * Change some fields of an app your organization owns. Fields the request leaves out keep their
      * values. Set a text field to null to clear it; send <code>[]</code> to empty a list.
      * <p>An app your organization doesn't own, or that doesn't exist, is a 403. Requesting a permission
-     * you don't hold is a 403. It can't change an app with a hosted deployment, made in App Studio, or
-     * an agent's own app (409), and it can't change the permissions of an app other organizations can
-     * install, because the change would reach them with no consent (409).</p>
+     * you don't hold is a 403. It can't change an app with a hosted deployment, made in App Studio
+     * (409), and it can't change the permissions of an app other organizations can install, because
+     * the change would reach them with no consent (409).</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:apps</code>&lt;/Note&gt;</p>
      */
     public AppResponse patch(String appId, AppPatchRequest request) {
@@ -96,9 +115,9 @@ public class AppsClient {
      * Change some fields of an app your organization owns. Fields the request leaves out keep their
      * values. Set a text field to null to clear it; send <code>[]</code> to empty a list.
      * <p>An app your organization doesn't own, or that doesn't exist, is a 403. Requesting a permission
-     * you don't hold is a 403. It can't change an app with a hosted deployment, made in App Studio, or
-     * an agent's own app (409), and it can't change the permissions of an app other organizations can
-     * install, because the change would reach them with no consent (409).</p>
+     * you don't hold is a 403. It can't change an app with a hosted deployment, made in App Studio
+     * (409), and it can't change the permissions of an app other organizations can install, because
+     * the change would reach them with no consent (409).</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:apps</code>&lt;/Note&gt;</p>
      */
     public AppResponse patch(String appId, AppPatchRequest request, RequestOptions requestOptions) {
@@ -107,7 +126,7 @@ public class AppsClient {
 
     /**
      * Search the apps your organization owns, newest first unless <code>sortDesc</code> is false, with how many
-     * agents each is installed on. Leaves out each agent's own app.
+     * agents each is installed on. Includes each agent's own app, which holds that agent's Functions.
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
      */
     public AppsSearchResponse search() {
@@ -116,7 +135,7 @@ public class AppsClient {
 
     /**
      * Search the apps your organization owns, newest first unless <code>sortDesc</code> is false, with how many
-     * agents each is installed on. Leaves out each agent's own app.
+     * agents each is installed on. Includes each agent's own app, which holds that agent's Functions.
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
      */
     public AppsSearchResponse search(AppsSearchRequest request) {
@@ -125,7 +144,7 @@ public class AppsClient {
 
     /**
      * Search the apps your organization owns, newest first unless <code>sortDesc</code> is false, with how many
-     * agents each is installed on. Leaves out each agent's own app.
+     * agents each is installed on. Includes each agent's own app, which holds that agent's Functions.
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
      */
     public AppsSearchResponse search(AppsSearchRequest request, RequestOptions requestOptions) {

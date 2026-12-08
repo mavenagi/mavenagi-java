@@ -33,6 +33,8 @@ public class AsyncEventsClient {
     /**
      * Create a new event. Events are immutable, so a create that reuses the <code>referenceId</code> of an
      * existing event in the same app is rejected with a 409 and leaves that event unchanged.
+     * <p>Once a conversation has been deleted, an event that references it, or one of its messages,
+     * can be refused with a <code>409 Conflict</code>.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>ask:agent</code>. An event with <code>executionMode: SIMULATION</code> also needs <code>create:simulations</code>.&lt;/Note&gt;</p>
      */
     public CompletableFuture<EventResponse> create(EventRequest request) {
@@ -42,6 +44,8 @@ public class AsyncEventsClient {
     /**
      * Create a new event. Events are immutable, so a create that reuses the <code>referenceId</code> of an
      * existing event in the same app is rejected with a 409 and leaves that event unchanged.
+     * <p>Once a conversation has been deleted, an event that references it, or one of its messages,
+     * can be refused with a <code>409 Conflict</code>.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>ask:agent</code>. An event with <code>executionMode: SIMULATION</code> also needs <code>create:simulations</code>.&lt;/Note&gt;</p>
      */
     public CompletableFuture<EventResponse> create(EventRequest request, RequestOptions requestOptions) {
@@ -50,10 +54,17 @@ public class AsyncEventsClient {
 
     /**
      * Search events.
+     * <p>Called without an agent (an empty <code>X-Agent-Id</code>), it searches the organization's own events
+     * instead: those that belong to the organization and to none of its agents, never its agents'
+     * events. Filters that only user or agent events can match (<code>userEventNames</code>, <code>agentUserIds</code>,
+     * <code>legacyFeedbackTypes</code>, <code>hasEventText: true</code>) match none of them. <code>references</code> may name only
+     * the organization's agents, by the IDs the agents API returns, and finds the events that
+     * reference them, such as an agent's <code>AGENT_CREATED</code>. Any other reference is rejected with a
+     * 400.</p>
      * <p>Pagination is limited to the first 10,000 matching events: <code>(page + 1) * size</code> must not
      * exceed 10,000, and a request beyond that is rejected with a 400. Narrow the filter to reach
      * later results.</p>
-     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:events</code>&lt;/Note&gt;</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:events</code>. Called without an agent (an empty <code>X-Agent-Id</code>), it needs <code>read:organization</code> instead.&lt;/Note&gt;</p>
      */
     public CompletableFuture<EventsSearchResponse> search() {
         return this.rawClient.search().thenApply(response -> response.body());
@@ -61,10 +72,17 @@ public class AsyncEventsClient {
 
     /**
      * Search events.
+     * <p>Called without an agent (an empty <code>X-Agent-Id</code>), it searches the organization's own events
+     * instead: those that belong to the organization and to none of its agents, never its agents'
+     * events. Filters that only user or agent events can match (<code>userEventNames</code>, <code>agentUserIds</code>,
+     * <code>legacyFeedbackTypes</code>, <code>hasEventText: true</code>) match none of them. <code>references</code> may name only
+     * the organization's agents, by the IDs the agents API returns, and finds the events that
+     * reference them, such as an agent's <code>AGENT_CREATED</code>. Any other reference is rejected with a
+     * 400.</p>
      * <p>Pagination is limited to the first 10,000 matching events: <code>(page + 1) * size</code> must not
      * exceed 10,000, and a request beyond that is rejected with a 400. Narrow the filter to reach
      * later results.</p>
-     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:events</code>&lt;/Note&gt;</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:events</code>. Called without an agent (an empty <code>X-Agent-Id</code>), it needs <code>read:organization</code> instead.&lt;/Note&gt;</p>
      */
     public CompletableFuture<EventsSearchResponse> search(EventsSearchRequest request) {
         return this.rawClient.search(request).thenApply(response -> response.body());
@@ -72,10 +90,17 @@ public class AsyncEventsClient {
 
     /**
      * Search events.
+     * <p>Called without an agent (an empty <code>X-Agent-Id</code>), it searches the organization's own events
+     * instead: those that belong to the organization and to none of its agents, never its agents'
+     * events. Filters that only user or agent events can match (<code>userEventNames</code>, <code>agentUserIds</code>,
+     * <code>legacyFeedbackTypes</code>, <code>hasEventText: true</code>) match none of them. <code>references</code> may name only
+     * the organization's agents, by the IDs the agents API returns, and finds the events that
+     * reference them, such as an agent's <code>AGENT_CREATED</code>. Any other reference is rejected with a
+     * 400.</p>
      * <p>Pagination is limited to the first 10,000 matching events: <code>(page + 1) * size</code> must not
      * exceed 10,000, and a request beyond that is rejected with a 400. Narrow the filter to reach
      * later results.</p>
-     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:events</code>&lt;/Note&gt;</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:events</code>. Called without an agent (an empty <code>X-Agent-Id</code>), it needs <code>read:organization</code> instead.&lt;/Note&gt;</p>
      */
     public CompletableFuture<EventsSearchResponse> search(EventsSearchRequest request, RequestOptions requestOptions) {
         return this.rawClient.search(request, requestOptions).thenApply(response -> response.body());
@@ -83,7 +108,9 @@ public class AsyncEventsClient {
 
     /**
      * Retrieve details of a specific Event item by its ID.
-     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:events</code>&lt;/Note&gt;</p>
+     * <p>Called without an agent (an empty <code>X-Agent-Id</code>), it gets one of the organization's own events
+     * instead, never one of its agents' events.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:events</code>. Called without an agent (an empty <code>X-Agent-Id</code>), it needs <code>read:organization</code> instead.&lt;/Note&gt;</p>
      */
     public CompletableFuture<EventResponse> get(String eventId, EventGetRequest request) {
         return this.rawClient.get(eventId, request).thenApply(response -> response.body());
@@ -91,7 +118,9 @@ public class AsyncEventsClient {
 
     /**
      * Retrieve details of a specific Event item by its ID.
-     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:events</code>&lt;/Note&gt;</p>
+     * <p>Called without an agent (an empty <code>X-Agent-Id</code>), it gets one of the organization's own events
+     * instead, never one of its agents' events.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:events</code>. Called without an agent (an empty <code>X-Agent-Id</code>), it needs <code>read:organization</code> instead.&lt;/Note&gt;</p>
      */
     public CompletableFuture<EventResponse> get(
             String eventId, EventGetRequest request, RequestOptions requestOptions) {

@@ -6,6 +6,7 @@ package com.mavenagi.resources.conversationkickoffs;
 import com.mavenagi.core.ClientOptions;
 import com.mavenagi.core.RequestOptions;
 import com.mavenagi.resources.conversationkickoffs.requests.CreateConversationKickoffRequest;
+import com.mavenagi.resources.conversationkickoffs.requests.PatchConversationKickoffRequest;
 import com.mavenagi.resources.conversationkickoffs.types.ConversationKickoff;
 import java.util.concurrent.CompletableFuture;
 
@@ -53,5 +54,40 @@ public class AsyncConversationKickoffsClient {
     public CompletableFuture<ConversationKickoff> createOrUpdate(
             CreateConversationKickoffRequest request, RequestOptions requestOptions) {
         return this.rawClient.createOrUpdate(request, requestOptions).thenApply(response -> response.body());
+    }
+
+    /**
+     * Update a Conversation Kickoff's Function binding: bind it to another version of its
+     * Function, such as a newer release or an earlier one, or unbind it.
+     * <p>The <code>appId</code> field can be provided to update a kickoff owned by a different app. All other
+     * fields overwrite the existing value only if provided.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<ConversationKickoff> patch(String kickoffReferenceId) {
+        return this.rawClient.patch(kickoffReferenceId).thenApply(response -> response.body());
+    }
+
+    /**
+     * Update a Conversation Kickoff's Function binding: bind it to another version of its
+     * Function, such as a newer release or an earlier one, or unbind it.
+     * <p>The <code>appId</code> field can be provided to update a kickoff owned by a different app. All other
+     * fields overwrite the existing value only if provided.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<ConversationKickoff> patch(
+            String kickoffReferenceId, PatchConversationKickoffRequest request) {
+        return this.rawClient.patch(kickoffReferenceId, request).thenApply(response -> response.body());
+    }
+
+    /**
+     * Update a Conversation Kickoff's Function binding: bind it to another version of its
+     * Function, such as a newer release or an earlier one, or unbind it.
+     * <p>The <code>appId</code> field can be provided to update a kickoff owned by a different app. All other
+     * fields overwrite the existing value only if provided.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<ConversationKickoff> patch(
+            String kickoffReferenceId, PatchConversationKickoffRequest request, RequestOptions requestOptions) {
+        return this.rawClient.patch(kickoffReferenceId, request, requestOptions).thenApply(response -> response.body());
     }
 }

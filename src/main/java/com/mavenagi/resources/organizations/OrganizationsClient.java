@@ -12,6 +12,8 @@ import com.mavenagi.resources.analytics.types.ConversationTableResponse;
 import com.mavenagi.resources.organizations.types.CreateOrganizationRequest;
 import com.mavenagi.resources.organizations.types.Organization;
 import com.mavenagi.resources.organizations.types.OrganizationPatchRequest;
+import com.mavenagi.resources.organizations.types.OrganizationsSearchRequest;
+import com.mavenagi.resources.organizations.types.OrganizationsSearchResponse;
 
 public class OrganizationsClient {
     protected final ClientOptions clientOptions;
@@ -28,6 +30,39 @@ public class OrganizationsClient {
      */
     public RawOrganizationsClient withRawResponse() {
         return this.rawClient;
+    }
+
+    /**
+     * Search for organizations across Maven, sorted by organization ID, ascending unless
+     * <code>sortDesc</code> is true. An organization is returned whether or not it has agents.
+     * A page holds at most 1000 organizations.
+     * <p>Only Maven staff hold this permission.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:all-organizations</code>&lt;/Note&gt;</p>
+     */
+    public OrganizationsSearchResponse search() {
+        return this.rawClient.search().body();
+    }
+
+    /**
+     * Search for organizations across Maven, sorted by organization ID, ascending unless
+     * <code>sortDesc</code> is true. An organization is returned whether or not it has agents.
+     * A page holds at most 1000 organizations.
+     * <p>Only Maven staff hold this permission.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:all-organizations</code>&lt;/Note&gt;</p>
+     */
+    public OrganizationsSearchResponse search(OrganizationsSearchRequest request) {
+        return this.rawClient.search(request).body();
+    }
+
+    /**
+     * Search for organizations across Maven, sorted by organization ID, ascending unless
+     * <code>sortDesc</code> is true. An organization is returned whether or not it has agents.
+     * A page holds at most 1000 organizations.
+     * <p>Only Maven staff hold this permission.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:all-organizations</code>&lt;/Note&gt;</p>
+     */
+    public OrganizationsSearchResponse search(OrganizationsSearchRequest request, RequestOptions requestOptions) {
+        return this.rawClient.search(request, requestOptions).body();
     }
 
     /**

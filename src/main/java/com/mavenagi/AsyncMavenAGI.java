@@ -19,11 +19,13 @@ import com.mavenagi.resources.conversation.AsyncConversationClient;
 import com.mavenagi.resources.conversationkickoffs.AsyncConversationKickoffsClient;
 import com.mavenagi.resources.customers.AsyncCustomersClient;
 import com.mavenagi.resources.events.AsyncEventsClient;
+import com.mavenagi.resources.functions.AsyncFunctionsClient;
 import com.mavenagi.resources.inbox.AsyncInboxClient;
 import com.mavenagi.resources.integrations.AsyncIntegrationsClient;
 import com.mavenagi.resources.intelligentfields.AsyncIntelligentFieldsClient;
 import com.mavenagi.resources.knowledge.AsyncKnowledgeClient;
 import com.mavenagi.resources.organizations.AsyncOrganizationsClient;
+import com.mavenagi.resources.scenarios.AsyncScenariosClient;
 import com.mavenagi.resources.segments.AsyncSegmentsClient;
 import com.mavenagi.resources.translations.AsyncTranslationsClient;
 import com.mavenagi.resources.triggers.AsyncTriggersClient;
@@ -62,6 +64,8 @@ public class AsyncMavenAGI {
 
     protected final Supplier<AsyncEventsClient> eventsClient;
 
+    protected final Supplier<AsyncFunctionsClient> functionsClient;
+
     protected final Supplier<AsyncInboxClient> inboxClient;
 
     protected final Supplier<AsyncIntegrationsClient> integrationsClient;
@@ -71,6 +75,8 @@ public class AsyncMavenAGI {
     protected final Supplier<AsyncKnowledgeClient> knowledgeClient;
 
     protected final Supplier<AsyncOrganizationsClient> organizationsClient;
+
+    protected final Supplier<AsyncScenariosClient> scenariosClient;
 
     protected final Supplier<AsyncSegmentsClient> segmentsClient;
 
@@ -98,11 +104,13 @@ public class AsyncMavenAGI {
         this.conversationClient = Suppliers.memoize(() -> new AsyncConversationClient(clientOptions));
         this.customersClient = Suppliers.memoize(() -> new AsyncCustomersClient(clientOptions));
         this.eventsClient = Suppliers.memoize(() -> new AsyncEventsClient(clientOptions));
+        this.functionsClient = Suppliers.memoize(() -> new AsyncFunctionsClient(clientOptions));
         this.inboxClient = Suppliers.memoize(() -> new AsyncInboxClient(clientOptions));
         this.integrationsClient = Suppliers.memoize(() -> new AsyncIntegrationsClient(clientOptions));
         this.intelligentFieldsClient = Suppliers.memoize(() -> new AsyncIntelligentFieldsClient(clientOptions));
         this.knowledgeClient = Suppliers.memoize(() -> new AsyncKnowledgeClient(clientOptions));
         this.organizationsClient = Suppliers.memoize(() -> new AsyncOrganizationsClient(clientOptions));
+        this.scenariosClient = Suppliers.memoize(() -> new AsyncScenariosClient(clientOptions));
         this.segmentsClient = Suppliers.memoize(() -> new AsyncSegmentsClient(clientOptions));
         this.translationsClient = Suppliers.memoize(() -> new AsyncTranslationsClient(clientOptions));
         this.triggersClient = Suppliers.memoize(() -> new AsyncTriggersClient(clientOptions));
@@ -166,6 +174,10 @@ public class AsyncMavenAGI {
         return this.eventsClient.get();
     }
 
+    public AsyncFunctionsClient functions() {
+        return this.functionsClient.get();
+    }
+
     public AsyncInboxClient inbox() {
         return this.inboxClient.get();
     }
@@ -184,6 +196,10 @@ public class AsyncMavenAGI {
 
     public AsyncOrganizationsClient organizations() {
         return this.organizationsClient.get();
+    }
+
+    public AsyncScenariosClient scenarios() {
+        return this.scenariosClient.get();
     }
 
     public AsyncSegmentsClient segments() {

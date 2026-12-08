@@ -38,6 +38,8 @@ public final class UserEvent implements IEventBaseNoId {
 
     private final EntityId id;
 
+    private final Optional<LeveledEntityId> leveledId;
+
     private final Optional<OffsetDateTime> createdAt;
 
     private final Optional<ChangeAuthor> createdBy;
@@ -62,6 +64,7 @@ public final class UserEvent implements IEventBaseNoId {
             Optional<ContextInfo> contextInfo,
             Optional<ExecutionMode> executionMode,
             EntityId id,
+            Optional<LeveledEntityId> leveledId,
             Optional<OffsetDateTime> createdAt,
             Optional<ChangeAuthor> createdBy,
             UserEventName eventName,
@@ -77,6 +80,7 @@ public final class UserEvent implements IEventBaseNoId {
         this.contextInfo = contextInfo;
         this.executionMode = executionMode;
         this.id = id;
+        this.leveledId = leveledId;
         this.createdAt = createdAt;
         this.createdBy = createdBy;
         this.eventName = eventName;
@@ -129,11 +133,21 @@ public final class UserEvent implements IEventBaseNoId {
     }
 
     /**
-     * @return The unique ID of the event
+     * @return The unique ID of the event. <code>leveledId</code> carries the same ID with its level.
      */
     @JsonProperty("id")
     public EntityId getId() {
         return id;
+    }
+
+    /**
+     * @return The unique ID of the event, with the level it lives at, always <code>AGENT</code>: a user event
+     * belongs to an agent. Set on every event a search, get, or create returns; event hooks
+     * don't carry it yet.
+     */
+    @JsonProperty("leveledId")
+    public Optional<LeveledEntityId> getLeveledId() {
+        return leveledId;
     }
 
     /**
@@ -216,6 +230,7 @@ public final class UserEvent implements IEventBaseNoId {
                 && contextInfo.equals(other.contextInfo)
                 && executionMode.equals(other.executionMode)
                 && id.equals(other.id)
+                && leveledId.equals(other.leveledId)
                 && createdAt.equals(other.createdAt)
                 && createdBy.equals(other.createdBy)
                 && eventName.equals(other.eventName)
@@ -235,6 +250,7 @@ public final class UserEvent implements IEventBaseNoId {
                 this.contextInfo,
                 this.executionMode,
                 this.id,
+                this.leveledId,
                 this.createdAt,
                 this.createdBy,
                 this.eventName,
@@ -255,7 +271,7 @@ public final class UserEvent implements IEventBaseNoId {
 
     public interface IdStage {
         /**
-         * <p>The unique ID of the event</p>
+         * <p>The unique ID of the event. <code>leveledId</code> carries the same ID with its level.</p>
          */
         EventNameStage id(@NotNull EntityId id);
 
@@ -307,6 +323,15 @@ public final class UserEvent implements IEventBaseNoId {
         _FinalStage executionMode(Optional<ExecutionMode> executionMode);
 
         _FinalStage executionMode(ExecutionMode executionMode);
+
+        /**
+         * <p>The unique ID of the event, with the level it lives at, always <code>AGENT</code>: a user event
+         * belongs to an agent. Set on every event a search, get, or create returns; event hooks
+         * don't carry it yet.</p>
+         */
+        _FinalStage leveledId(Optional<LeveledEntityId> leveledId);
+
+        _FinalStage leveledId(LeveledEntityId leveledId);
 
         /**
          * <p>The date and time the event was created</p>
@@ -367,6 +392,8 @@ public final class UserEvent implements IEventBaseNoId {
 
         private Optional<OffsetDateTime> createdAt = Optional.empty();
 
+        private Optional<LeveledEntityId> leveledId = Optional.empty();
+
         private Optional<ExecutionMode> executionMode = Optional.empty();
 
         private Optional<ContextInfo> contextInfo = Optional.empty();
@@ -393,6 +420,7 @@ public final class UserEvent implements IEventBaseNoId {
             contextInfo(other.getContextInfo());
             executionMode(other.getExecutionMode());
             id(other.getId());
+            leveledId(other.getLeveledId());
             createdAt(other.getCreatedAt());
             createdBy(other.getCreatedBy());
             eventName(other.getEventName());
@@ -404,8 +432,8 @@ public final class UserEvent implements IEventBaseNoId {
         }
 
         /**
-         * <p>The unique ID of the event</p>
-         * <p>The unique ID of the event</p>
+         * <p>The unique ID of the event. <code>leveledId</code> carries the same ID with its level.</p>
+         * <p>The unique ID of the event. <code>leveledId</code> carries the same ID with its level.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -550,6 +578,30 @@ public final class UserEvent implements IEventBaseNoId {
         }
 
         /**
+         * <p>The unique ID of the event, with the level it lives at, always <code>AGENT</code>: a user event
+         * belongs to an agent. Set on every event a search, get, or create returns; event hooks
+         * don't carry it yet.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage leveledId(LeveledEntityId leveledId) {
+            this.leveledId = Optional.ofNullable(leveledId);
+            return this;
+        }
+
+        /**
+         * <p>The unique ID of the event, with the level it lives at, always <code>AGENT</code>: a user event
+         * belongs to an agent. Set on every event a search, get, or create returns; event hooks
+         * don't carry it yet.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "leveledId", nulls = Nulls.SKIP)
+        public _FinalStage leveledId(Optional<LeveledEntityId> leveledId) {
+            this.leveledId = leveledId;
+            return this;
+        }
+
+        /**
          * <p>Whether the event happened on live data or in a simulation. Defaults to <code>LIVE</code> when
          * creating an event, and is always set on a returned event. Creating a <code>SIMULATION</code> event
          * requires the <code>create:simulations</code> permission.</p>
@@ -648,6 +700,7 @@ public final class UserEvent implements IEventBaseNoId {
                     contextInfo,
                     executionMode,
                     id,
+                    leveledId,
                     createdAt,
                     createdBy,
                     eventName,

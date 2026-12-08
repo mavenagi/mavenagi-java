@@ -29,6 +29,10 @@ public final class PatchCapabilityByTypeRequest {
 
     private final Optional<CapabilityStatus> status;
 
+    private final Optional<String> name;
+
+    private final Optional<String> description;
+
     private final Map<String, Object> additionalProperties;
 
     private PatchCapabilityByTypeRequest(
@@ -36,11 +40,15 @@ public final class PatchCapabilityByTypeRequest {
             Optional<String> variantReferenceId,
             Optional<String> variantAppId,
             Optional<CapabilityStatus> status,
+            Optional<String> name,
+            Optional<String> description,
             Map<String, Object> additionalProperties) {
         this.appId = appId;
         this.variantReferenceId = variantReferenceId;
         this.variantAppId = variantAppId;
         this.status = status;
+        this.name = name;
+        this.description = description;
         this.additionalProperties = additionalProperties;
     }
 
@@ -81,6 +89,23 @@ public final class PatchCapabilityByTypeRequest {
         return status;
     }
 
+    /**
+     * @return The capability's display name. Must not be blank.
+     */
+    @JsonProperty("name")
+    public Optional<String> getName() {
+        return name;
+    }
+
+    /**
+     * @return What the capability does. Must not be blank. An intelligent field's description
+     * is at most 1024 characters.
+     */
+    @JsonProperty("description")
+    public Optional<String> getDescription() {
+        return description;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -96,12 +121,15 @@ public final class PatchCapabilityByTypeRequest {
         return appId.equals(other.appId)
                 && variantReferenceId.equals(other.variantReferenceId)
                 && variantAppId.equals(other.variantAppId)
-                && status.equals(other.status);
+                && status.equals(other.status)
+                && name.equals(other.name)
+                && description.equals(other.description);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.appId, this.variantReferenceId, this.variantAppId, this.status);
+        return Objects.hash(
+                this.appId, this.variantReferenceId, this.variantAppId, this.status, this.name, this.description);
     }
 
     @java.lang.Override
@@ -123,6 +151,10 @@ public final class PatchCapabilityByTypeRequest {
 
         private Optional<CapabilityStatus> status = Optional.empty();
 
+        private Optional<String> name = Optional.empty();
+
+        private Optional<String> description = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -133,6 +165,8 @@ public final class PatchCapabilityByTypeRequest {
             variantReferenceId(other.getVariantReferenceId());
             variantAppId(other.getVariantAppId());
             status(other.getStatus());
+            name(other.getName());
+            description(other.getDescription());
             return this;
         }
 
@@ -197,9 +231,38 @@ public final class PatchCapabilityByTypeRequest {
             return this;
         }
 
+        /**
+         * <p>The capability's display name. Must not be blank.</p>
+         */
+        @JsonSetter(value = "name", nulls = Nulls.SKIP)
+        public Builder name(Optional<String> name) {
+            this.name = name;
+            return this;
+        }
+
+        public Builder name(String name) {
+            this.name = Optional.ofNullable(name);
+            return this;
+        }
+
+        /**
+         * <p>What the capability does. Must not be blank. An intelligent field's description
+         * is at most 1024 characters.</p>
+         */
+        @JsonSetter(value = "description", nulls = Nulls.SKIP)
+        public Builder description(Optional<String> description) {
+            this.description = description;
+            return this;
+        }
+
+        public Builder description(String description) {
+            this.description = Optional.ofNullable(description);
+            return this;
+        }
+
         public PatchCapabilityByTypeRequest build() {
             return new PatchCapabilityByTypeRequest(
-                    appId, variantReferenceId, variantAppId, status, additionalProperties);
+                    appId, variantReferenceId, variantAppId, status, name, description, additionalProperties);
         }
     }
 }

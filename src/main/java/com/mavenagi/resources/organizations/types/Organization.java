@@ -38,6 +38,8 @@ public final class Organization implements IBaseOrganization {
 
     private final Optional<ChangeAuthor> updatedBy;
 
+    private final OrganizationStatus status;
+
     private final Map<String, Object> additionalProperties;
 
     private Organization(
@@ -48,6 +50,7 @@ public final class Organization implements IBaseOrganization {
             Optional<OffsetDateTime> updatedAt,
             Optional<ChangeAuthor> createdBy,
             Optional<ChangeAuthor> updatedBy,
+            OrganizationStatus status,
             Map<String, Object> additionalProperties) {
         this.name = name;
         this.defaultLanguage = defaultLanguage;
@@ -56,6 +59,7 @@ public final class Organization implements IBaseOrganization {
         this.updatedAt = updatedAt;
         this.createdBy = createdBy;
         this.updatedBy = updatedBy;
+        this.status = status;
         this.additionalProperties = additionalProperties;
     }
 
@@ -117,6 +121,14 @@ public final class Organization implements IBaseOrganization {
         return updatedBy;
     }
 
+    /**
+     * @return Whether the organization is archived (<code>INACTIVE</code>). Set through <code>patch</code>. Organizations start <code>ACTIVE</code>.
+     */
+    @JsonProperty("status")
+    public OrganizationStatus getStatus() {
+        return status;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -135,7 +147,8 @@ public final class Organization implements IBaseOrganization {
                 && createdAt.equals(other.createdAt)
                 && updatedAt.equals(other.updatedAt)
                 && createdBy.equals(other.createdBy)
-                && updatedBy.equals(other.updatedBy);
+                && updatedBy.equals(other.updatedBy)
+                && status.equals(other.status);
     }
 
     @java.lang.Override
@@ -147,7 +160,8 @@ public final class Organization implements IBaseOrganization {
                 this.createdAt,
                 this.updatedAt,
                 this.createdBy,
-                this.updatedBy);
+                this.updatedBy,
+                this.status);
     }
 
     @java.lang.Override
@@ -179,7 +193,14 @@ public final class Organization implements IBaseOrganization {
         /**
          * <p>ID that uniquely identifies this organization</p>
          */
-        _FinalStage organizationId(@NotNull EntityIdBase organizationId);
+        StatusStage organizationId(@NotNull EntityIdBase organizationId);
+    }
+
+    public interface StatusStage {
+        /**
+         * <p>Whether the organization is archived (<code>INACTIVE</code>). Set through <code>patch</code>. Organizations start <code>ACTIVE</code>.</p>
+         */
+        _FinalStage status(@NotNull OrganizationStatus status);
     }
 
     public interface _FinalStage {
@@ -215,12 +236,15 @@ public final class Organization implements IBaseOrganization {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder implements NameStage, DefaultLanguageStage, OrganizationIdStage, _FinalStage {
+    public static final class Builder
+            implements NameStage, DefaultLanguageStage, OrganizationIdStage, StatusStage, _FinalStage {
         private String name;
 
         private String defaultLanguage;
 
         private EntityIdBase organizationId;
+
+        private OrganizationStatus status;
 
         private Optional<ChangeAuthor> updatedBy = Optional.empty();
 
@@ -244,6 +268,7 @@ public final class Organization implements IBaseOrganization {
             updatedAt(other.getUpdatedAt());
             createdBy(other.getCreatedBy());
             updatedBy(other.getUpdatedBy());
+            status(other.getStatus());
             return this;
         }
 
@@ -278,8 +303,20 @@ public final class Organization implements IBaseOrganization {
          */
         @java.lang.Override
         @JsonSetter("organizationId")
-        public _FinalStage organizationId(@NotNull EntityIdBase organizationId) {
+        public StatusStage organizationId(@NotNull EntityIdBase organizationId) {
             this.organizationId = Objects.requireNonNull(organizationId, "organizationId must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Whether the organization is archived (<code>INACTIVE</code>). Set through <code>patch</code>. Organizations start <code>ACTIVE</code>.</p>
+         * <p>Whether the organization is archived (<code>INACTIVE</code>). Set through <code>patch</code>. Organizations start <code>ACTIVE</code>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("status")
+        public _FinalStage status(@NotNull OrganizationStatus status) {
+            this.status = Objects.requireNonNull(status, "status must not be null");
             return this;
         }
 
@@ -373,6 +410,7 @@ public final class Organization implements IBaseOrganization {
                     updatedAt,
                     createdBy,
                     updatedBy,
+                    status,
                     additionalProperties);
         }
     }

@@ -21,6 +21,7 @@ import com.mavenagi.resources.commons.errors.NotFoundError;
 import com.mavenagi.resources.commons.errors.PayloadTooLargeError;
 import com.mavenagi.resources.commons.errors.ServerError;
 import com.mavenagi.resources.commons.errors.TooManyRequestsError;
+import com.mavenagi.resources.commons.types.BotMessage;
 import com.mavenagi.resources.commons.types.ConversationResponse;
 import com.mavenagi.resources.commons.types.ErrorMessage;
 import com.mavenagi.resources.commons.types.Feedback;
@@ -76,7 +77,7 @@ public class RawConversationClient {
      * <p>After initialization,</p>
      * <ul>
      * <li>metadata can be changed using the <code>updateConversationMetadata</code> API.</li>
-     * <li>messages can be added to the conversation with the <code>appendNewMessages</code> or <code>ask</code> APIs.</li>
+     * <li>messages can be added to the conversation with the <code>appendNewMessages</code>, <code>askSync</code> or <code>ask</code> APIs.</li>
      * </ul>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>ask:agent</code>&lt;/Note&gt;</p>
      */
@@ -93,7 +94,7 @@ public class RawConversationClient {
      * <p>After initialization,</p>
      * <ul>
      * <li>metadata can be changed using the <code>updateConversationMetadata</code> API.</li>
-     * <li>messages can be added to the conversation with the <code>appendNewMessages</code> or <code>ask</code> APIs.</li>
+     * <li>messages can be added to the conversation with the <code>appendNewMessages</code>, <code>askSync</code> or <code>ask</code> APIs.</li>
      * </ul>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>ask:agent</code>&lt;/Note&gt;</p>
      */
@@ -518,8 +519,10 @@ public class RawConversationClient {
     }
 
     /**
-     * Get an answer from Maven for a given user question. If the user question or its answer already exists,
-     * they will be reused and will not be updated. Messages do not allow modification once generated.
+     * Deprecated: use <code>askSync</code>, which takes the same request and returns only the agent's reply instead of the
+     * whole conversation.
+     * <p>Get an answer from Maven for a given user question. If the user question or its answer already exists,
+     * they will be reused and will not be updated. Messages do not allow modification once generated.</p>
      * <p>If no conversation with this ID exists for the calling app, <code>ask</code> creates one, and it is live, not a simulation:
      * its actions run against real systems. To test without acting on real systems, call <code>initialize</code> first with a
      * <code>simulationContext</code> whose <code>defaultActionBehavior</code> is a <code>fixedResponse</code>. The lookup uses the calling app only, so
@@ -545,8 +548,10 @@ public class RawConversationClient {
     }
 
     /**
-     * Get an answer from Maven for a given user question. If the user question or its answer already exists,
-     * they will be reused and will not be updated. Messages do not allow modification once generated.
+     * Deprecated: use <code>askSync</code>, which takes the same request and returns only the agent's reply instead of the
+     * whole conversation.
+     * <p>Get an answer from Maven for a given user question. If the user question or its answer already exists,
+     * they will be reused and will not be updated. Messages do not allow modification once generated.</p>
      * <p>If no conversation with this ID exists for the calling app, <code>ask</code> creates one, and it is live, not a simulation:
      * its actions run against real systems. To test without acting on real systems, call <code>initialize</code> first with a
      * <code>simulationContext</code> whose <code>defaultActionBehavior</code> is a <code>fixedResponse</code>. The lookup uses the calling app only, so
@@ -599,6 +604,118 @@ public class RawConversationClient {
                 return new MavenAGIHttpResponse<>(
                         ObjectMappers.JSON_MAPPER.readValue(responseBody.string(), ConversationResponse.class),
                         response);
+            }
+            String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            try {
+                switch (response.code()) {
+                    case 400:
+                        throw new BadRequestError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                    case 404:
+                        throw new NotFoundError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                    case 413:
+                        throw new PayloadTooLargeError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                    case 500:
+                        throw new ServerError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                }
+            } catch (JsonProcessingException ignored) {
+                // unable to map error response, throwing generic error
+            }
+            throw new MavenAGIApiException(
+                    "Error with status code " + response.code(),
+                    response.code(),
+                    ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                    response);
+        } catch (IOException e) {
+            throw new MavenAGIException("Network error executing HTTP request", e);
+        }
+    }
+
+    /**
+     * Get an answer from Maven for a given user question, and return only the agent's reply to it. It takes the same
+     * request as <code>ask</code>, which returns the whole conversation. If the user question or its answer already
+     * exists, they will be reused and will not be updated.
+     * <p>If no conversation with this ID exists for the calling app, <code>askSync</code> creates one, and it is live, not a
+     * simulation: its actions run against real systems. To test without acting on real systems, call <code>initialize</code>
+     * first with a <code>simulationContext</code> whose <code>defaultActionBehavior</code> is a <code>fixedResponse</code>. The lookup uses only the calling
+     * app. An ID from another app's conversation starts a new conversation under the calling app.</p>
+     * <p>The reply has no <code>logic</code>. To read the <code>logic</code>, the <code>summary</code> or the <code>analysis</code>, call <code>get</code>.</p>
+     * <p>A closed conversation (<code>open</code> set to false) takes no new questions and returns a 400. A conversation with
+     * <code>llmEnabled</code> set to false records the question and returns a 400, since the agent writes no reply.</p>
+     * <p>Concurrency Behavior:</p>
+     * <ul>
+     * <li>If another API call is made for the same user question while a response is mid-stream, partial answers may be returned.</li>
+     * <li>The second caller will receive a truncated or partial response depending on where the first stream is in its processing. The first caller's stream will remain unaffected and continue delivering the full response.</li>
+     * </ul>
+     * <p>Known Limitation:</p>
+     * <ul>
+     * <li>The API does not currently expose metadata indicating whether a response or message is incomplete. This will be addressed in a future update.</li>
+     * </ul>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>ask:agent</code>&lt;/Note&gt;</p>
+     */
+    public MavenAGIHttpResponse<BotMessage> askSync(String conversationId, AskRequest request) {
+        return askSync(conversationId, request, null);
+    }
+
+    /**
+     * Get an answer from Maven for a given user question, and return only the agent's reply to it. It takes the same
+     * request as <code>ask</code>, which returns the whole conversation. If the user question or its answer already
+     * exists, they will be reused and will not be updated.
+     * <p>If no conversation with this ID exists for the calling app, <code>askSync</code> creates one, and it is live, not a
+     * simulation: its actions run against real systems. To test without acting on real systems, call <code>initialize</code>
+     * first with a <code>simulationContext</code> whose <code>defaultActionBehavior</code> is a <code>fixedResponse</code>. The lookup uses only the calling
+     * app. An ID from another app's conversation starts a new conversation under the calling app.</p>
+     * <p>The reply has no <code>logic</code>. To read the <code>logic</code>, the <code>summary</code> or the <code>analysis</code>, call <code>get</code>.</p>
+     * <p>A closed conversation (<code>open</code> set to false) takes no new questions and returns a 400. A conversation with
+     * <code>llmEnabled</code> set to false records the question and returns a 400, since the agent writes no reply.</p>
+     * <p>Concurrency Behavior:</p>
+     * <ul>
+     * <li>If another API call is made for the same user question while a response is mid-stream, partial answers may be returned.</li>
+     * <li>The second caller will receive a truncated or partial response depending on where the first stream is in its processing. The first caller's stream will remain unaffected and continue delivering the full response.</li>
+     * </ul>
+     * <p>Known Limitation:</p>
+     * <ul>
+     * <li>The API does not currently expose metadata indicating whether a response or message is incomplete. This will be addressed in a future update.</li>
+     * </ul>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>ask:agent</code>&lt;/Note&gt;</p>
+     */
+    public MavenAGIHttpResponse<BotMessage> askSync(
+            String conversationId, AskRequest request, RequestOptions requestOptions) {
+        HttpUrl httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("v1/conversations")
+                .addPathSegment(conversationId)
+                .addPathSegments("ask_sync")
+                .build();
+        RequestBody body;
+        try {
+            body = RequestBody.create(
+                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+        } catch (JsonProcessingException e) {
+            throw new MavenAGIException("Failed to serialize request", e);
+        }
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl)
+                .method("POST", body)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Content-Type", "application/json")
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        try (Response response = client.newCall(okhttpRequest).execute()) {
+            ResponseBody responseBody = response.body();
+            if (response.isSuccessful()) {
+                return new MavenAGIHttpResponse<>(
+                        ObjectMappers.JSON_MAPPER.readValue(responseBody.string(), BotMessage.class), response);
             }
             String responseBodyString = responseBody != null ? responseBody.string() : "{}";
             try {
@@ -823,6 +940,7 @@ public class RawConversationClient {
      * emit a <code>USER</code> event with an <code>eventName</code> of <code>BUTTON_CLICKED</code> for thumbs up/down or
      * <code>TEXT_INSERTED</code> for inserts.
      * <p>Update feedback or create it if it doesn't exist.</p>
+     * <p>Once the conversation has been deleted, the request can be refused with <code>409 Conflict</code>.</p>
      */
     public MavenAGIHttpResponse<Feedback> createFeedback(FeedbackRequest request) {
         return createFeedback(request, null);
@@ -833,6 +951,7 @@ public class RawConversationClient {
      * emit a <code>USER</code> event with an <code>eventName</code> of <code>BUTTON_CLICKED</code> for thumbs up/down or
      * <code>TEXT_INSERTED</code> for inserts.
      * <p>Update feedback or create it if it doesn't exist.</p>
+     * <p>Once the conversation has been deleted, the request can be refused with <code>409 Conflict</code>.</p>
      */
     public MavenAGIHttpResponse<Feedback> createFeedback(FeedbackRequest request, RequestOptions requestOptions) {
         HttpUrl httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
@@ -1164,7 +1283,7 @@ public class RawConversationClient {
      * <li>Without <code>sort</code>, <code>search</code> returns the oldest conversations first. <code>searchCursor</code> returns the
      * newest first unless <code>sortDesc</code> is <code>false</code>.</li>
      * <li>Without a <code>filter</code>, <code>search</code> returns conversations of every <code>billable</code> value.
-     * <code>searchCursor</code> leaves out <code>INELIGIBLE</code> ones unless <code>filter.billable</code> includes it.</li>
+     * <code>searchCursor</code> leaves out <code>INELIGIBLE</code> ones unless <code>filter.billable</code> includes it; a <code>resolutionStatus</code> filter replaces that default.</li>
      * </ul>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:conversations</code>&lt;/Note&gt;</p>
      */
@@ -1183,7 +1302,7 @@ public class RawConversationClient {
      * <li>Without <code>sort</code>, <code>search</code> returns the oldest conversations first. <code>searchCursor</code> returns the
      * newest first unless <code>sortDesc</code> is <code>false</code>.</li>
      * <li>Without a <code>filter</code>, <code>search</code> returns conversations of every <code>billable</code> value.
-     * <code>searchCursor</code> leaves out <code>INELIGIBLE</code> ones unless <code>filter.billable</code> includes it.</li>
+     * <code>searchCursor</code> leaves out <code>INELIGIBLE</code> ones unless <code>filter.billable</code> includes it; a <code>resolutionStatus</code> filter replaces that default.</li>
      * </ul>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:conversations</code>&lt;/Note&gt;</p>
      */
@@ -1202,7 +1321,7 @@ public class RawConversationClient {
      * <li>Without <code>sort</code>, <code>search</code> returns the oldest conversations first. <code>searchCursor</code> returns the
      * newest first unless <code>sortDesc</code> is <code>false</code>.</li>
      * <li>Without a <code>filter</code>, <code>search</code> returns conversations of every <code>billable</code> value.
-     * <code>searchCursor</code> leaves out <code>INELIGIBLE</code> ones unless <code>filter.billable</code> includes it.</li>
+     * <code>searchCursor</code> leaves out <code>INELIGIBLE</code> ones unless <code>filter.billable</code> includes it; a <code>resolutionStatus</code> filter replaces that default.</li>
      * </ul>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:conversations</code>&lt;/Note&gt;</p>
      */
@@ -1479,7 +1598,7 @@ public class RawConversationClient {
      * <p>This API is offered for backwards compatibility.
      * Most API callers should create simulations programmatically to allow for more flexibility.</p>
      * <p>Shown in Agent Designer as &quot;Import questions&quot;.</p>
-     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>ask:agent</code>. Importing simulations also needs <code>read:agents</code> and <code>edit:agents</code>.&lt;/Note&gt;</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>create:simulations</code>. Importing simulations also needs <code>ask:agent</code>, <code>read:agents</code> and <code>edit:agents</code>.&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<Void> importSimulations(File file, SimulationImportRequest request) {
         return importSimulations(file, request, null);
@@ -1493,7 +1612,7 @@ public class RawConversationClient {
      * <p>This API is offered for backwards compatibility.
      * Most API callers should create simulations programmatically to allow for more flexibility.</p>
      * <p>Shown in Agent Designer as &quot;Import questions&quot;.</p>
-     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>ask:agent</code>. Importing simulations also needs <code>read:agents</code> and <code>edit:agents</code>.&lt;/Note&gt;</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>create:simulations</code>. Importing simulations also needs <code>ask:agent</code>, <code>read:agents</code> and <code>edit:agents</code>.&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<Void> importSimulations(
             File file, SimulationImportRequest request, RequestOptions requestOptions) {

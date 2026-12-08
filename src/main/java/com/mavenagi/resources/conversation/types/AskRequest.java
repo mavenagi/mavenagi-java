@@ -42,7 +42,7 @@ public final class AskRequest implements IAskRequestBase, IAskRequestFields {
 
     private final Optional<Map<String, String>> appMetadata;
 
-    private final EntityIdBase userId;
+    private final Optional<EntityIdBase> userId;
 
     private final Map<String, Object> additionalProperties;
 
@@ -55,7 +55,7 @@ public final class AskRequest implements IAskRequestBase, IAskRequestFields {
             Optional<Map<String, String>> transientData,
             Optional<String> timezone,
             Optional<Map<String, String>> appMetadata,
-            EntityIdBase userId,
+            Optional<EntityIdBase> userId,
             Map<String, Object> additionalProperties) {
         this.textFormat = textFormat;
         this.conversationMessageId = conversationMessageId;
@@ -175,9 +175,12 @@ public final class AskRequest implements IAskRequestBase, IAskRequestFields {
     /**
      * @return Externally supplied ID to uniquely identify the user that created this message. On a conversation
      * with a <code>users</code> audience, a <code>USER_MESSAGE</code> ask from a user outside it is rejected with a 400.
+     * <p>Required unless a person signed in through Maven for the token; otherwise, a missing <code>userId</code> is
+     * a 400. With a token that a person signed in for, you can omit it, and the ask is then from that
+     * person. In a simulation conversation, name a simulation user.</p>
      */
     @JsonProperty("userId")
-    public EntityIdBase getUserId() {
+    public Optional<EntityIdBase> getUserId() {
         return userId;
     }
 
@@ -231,17 +234,9 @@ public final class AskRequest implements IAskRequestBase, IAskRequestFields {
         /**
          * <p>Externally supplied ID to uniquely identify this message within the conversation. If a message with this ID already exists it will be reused and will not be updated.</p>
          */
-        UserIdStage conversationMessageId(@NotNull EntityIdBase conversationMessageId);
+        _FinalStage conversationMessageId(@NotNull EntityIdBase conversationMessageId);
 
         Builder from(AskRequest other);
-    }
-
-    public interface UserIdStage {
-        /**
-         * <p>Externally supplied ID to uniquely identify the user that created this message. On a conversation
-         * with a <code>users</code> audience, a <code>USER_MESSAGE</code> ask from a user outside it is rejected with a 400.</p>
-         */
-        _FinalStage userId(@NotNull EntityIdBase userId);
     }
 
     public interface _FinalStage {
@@ -326,13 +321,24 @@ public final class AskRequest implements IAskRequestBase, IAskRequestFields {
         _FinalStage appMetadata(Optional<Map<String, String>> appMetadata);
 
         _FinalStage appMetadata(Map<String, String> appMetadata);
+
+        /**
+         * <p>Externally supplied ID to uniquely identify the user that created this message. On a conversation
+         * with a <code>users</code> audience, a <code>USER_MESSAGE</code> ask from a user outside it is rejected with a 400.</p>
+         * <p>Required unless a person signed in through Maven for the token; otherwise, a missing <code>userId</code> is
+         * a 400. With a token that a person signed in for, you can omit it, and the ask is then from that
+         * person. In a simulation conversation, name a simulation user.</p>
+         */
+        _FinalStage userId(Optional<EntityIdBase> userId);
+
+        _FinalStage userId(EntityIdBase userId);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder implements ConversationMessageIdStage, UserIdStage, _FinalStage {
+    public static final class Builder implements ConversationMessageIdStage, _FinalStage {
         private EntityIdBase conversationMessageId;
 
-        private EntityIdBase userId;
+        private Optional<EntityIdBase> userId = Optional.empty();
 
         private Optional<Map<String, String>> appMetadata = Optional.empty();
 
@@ -374,7 +380,7 @@ public final class AskRequest implements IAskRequestBase, IAskRequestFields {
          */
         @java.lang.Override
         @JsonSetter("conversationMessageId")
-        public UserIdStage conversationMessageId(@NotNull EntityIdBase conversationMessageId) {
+        public _FinalStage conversationMessageId(@NotNull EntityIdBase conversationMessageId) {
             this.conversationMessageId =
                     Objects.requireNonNull(conversationMessageId, "conversationMessageId must not be null");
             return this;
@@ -383,14 +389,28 @@ public final class AskRequest implements IAskRequestBase, IAskRequestFields {
         /**
          * <p>Externally supplied ID to uniquely identify the user that created this message. On a conversation
          * with a <code>users</code> audience, a <code>USER_MESSAGE</code> ask from a user outside it is rejected with a 400.</p>
-         * <p>Externally supplied ID to uniquely identify the user that created this message. On a conversation
-         * with a <code>users</code> audience, a <code>USER_MESSAGE</code> ask from a user outside it is rejected with a 400.</p>
+         * <p>Required unless a person signed in through Maven for the token; otherwise, a missing <code>userId</code> is
+         * a 400. With a token that a person signed in for, you can omit it, and the ask is then from that
+         * person. In a simulation conversation, name a simulation user.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        @JsonSetter("userId")
-        public _FinalStage userId(@NotNull EntityIdBase userId) {
-            this.userId = Objects.requireNonNull(userId, "userId must not be null");
+        public _FinalStage userId(EntityIdBase userId) {
+            this.userId = Optional.ofNullable(userId);
+            return this;
+        }
+
+        /**
+         * <p>Externally supplied ID to uniquely identify the user that created this message. On a conversation
+         * with a <code>users</code> audience, a <code>USER_MESSAGE</code> ask from a user outside it is rejected with a 400.</p>
+         * <p>Required unless a person signed in through Maven for the token; otherwise, a missing <code>userId</code> is
+         * a 400. With a token that a person signed in for, you can omit it, and the ask is then from that
+         * person. In a simulation conversation, name a simulation user.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "userId", nulls = Nulls.SKIP)
+        public _FinalStage userId(Optional<EntityIdBase> userId) {
+            this.userId = userId;
             return this;
         }
 

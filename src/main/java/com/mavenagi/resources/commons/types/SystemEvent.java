@@ -37,7 +37,9 @@ public final class SystemEvent implements INovelSystemEventNoId, IEventBaseNoId 
 
     private final Optional<ExecutionMode> executionMode;
 
-    private final EntityId id;
+    private final Optional<EntityId> id;
+
+    private final Optional<LeveledEntityId> leveledId;
 
     private final Map<String, Object> additionalProperties;
 
@@ -49,7 +51,8 @@ public final class SystemEvent implements INovelSystemEventNoId, IEventBaseNoId 
             Optional<SessionInfo> sessionInfo,
             Optional<ContextInfo> contextInfo,
             Optional<ExecutionMode> executionMode,
-            EntityId id,
+            Optional<EntityId> id,
+            Optional<LeveledEntityId> leveledId,
             Map<String, Object> additionalProperties) {
         this.eventName = eventName;
         this.timestamp = timestamp;
@@ -59,6 +62,7 @@ public final class SystemEvent implements INovelSystemEventNoId, IEventBaseNoId 
         this.contextInfo = contextInfo;
         this.executionMode = executionMode;
         this.id = id;
+        this.leveledId = leveledId;
         this.additionalProperties = additionalProperties;
     }
 
@@ -113,11 +117,22 @@ public final class SystemEvent implements INovelSystemEventNoId, IEventBaseNoId 
     }
 
     /**
-     * @return The unique ID of the event
+     * @return The unique ID of the event. Use <code>leveledId</code>. An organization's own event, which belongs to
+     * none of its agents, has none.
      */
     @JsonProperty("id")
-    public EntityId getId() {
+    public Optional<EntityId> getId() {
         return id;
+    }
+
+    /**
+     * @return The unique ID of the event, with the level it lives at: <code>AGENT</code>, or <code>ORGANIZATION</code> for an
+     * organization's own event, which only a search or get made without an agent returns. Set on
+     * every event a search, get, or create returns; event hooks don't carry it yet.
+     */
+    @JsonProperty("leveledId")
+    public Optional<LeveledEntityId> getLeveledId() {
+        return leveledId;
     }
 
     @java.lang.Override
@@ -139,7 +154,8 @@ public final class SystemEvent implements INovelSystemEventNoId, IEventBaseNoId 
                 && sessionInfo.equals(other.sessionInfo)
                 && contextInfo.equals(other.contextInfo)
                 && executionMode.equals(other.executionMode)
-                && id.equals(other.id);
+                && id.equals(other.id)
+                && leveledId.equals(other.leveledId);
     }
 
     @java.lang.Override
@@ -152,7 +168,8 @@ public final class SystemEvent implements INovelSystemEventNoId, IEventBaseNoId 
                 this.sessionInfo,
                 this.contextInfo,
                 this.executionMode,
-                this.id);
+                this.id,
+                this.leveledId);
     }
 
     @java.lang.Override
@@ -168,16 +185,9 @@ public final class SystemEvent implements INovelSystemEventNoId, IEventBaseNoId 
         /**
          * <p>The name of the event</p>
          */
-        IdStage eventName(@NotNull SystemEventName eventName);
+        _FinalStage eventName(@NotNull SystemEventName eventName);
 
         Builder from(SystemEvent other);
-    }
-
-    public interface IdStage {
-        /**
-         * <p>The unique ID of the event</p>
-         */
-        _FinalStage id(@NotNull EntityId id);
     }
 
     public interface _FinalStage {
@@ -211,13 +221,32 @@ public final class SystemEvent implements INovelSystemEventNoId, IEventBaseNoId 
         _FinalStage executionMode(Optional<ExecutionMode> executionMode);
 
         _FinalStage executionMode(ExecutionMode executionMode);
+
+        /**
+         * <p>The unique ID of the event. Use <code>leveledId</code>. An organization's own event, which belongs to
+         * none of its agents, has none.</p>
+         */
+        _FinalStage id(Optional<EntityId> id);
+
+        _FinalStage id(EntityId id);
+
+        /**
+         * <p>The unique ID of the event, with the level it lives at: <code>AGENT</code>, or <code>ORGANIZATION</code> for an
+         * organization's own event, which only a search or get made without an agent returns. Set on
+         * every event a search, get, or create returns; event hooks don't carry it yet.</p>
+         */
+        _FinalStage leveledId(Optional<LeveledEntityId> leveledId);
+
+        _FinalStage leveledId(LeveledEntityId leveledId);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder implements EventNameStage, IdStage, _FinalStage {
+    public static final class Builder implements EventNameStage, _FinalStage {
         private SystemEventName eventName;
 
-        private EntityId id;
+        private Optional<LeveledEntityId> leveledId = Optional.empty();
+
+        private Optional<EntityId> id = Optional.empty();
 
         private Optional<ExecutionMode> executionMode = Optional.empty();
 
@@ -246,6 +275,7 @@ public final class SystemEvent implements INovelSystemEventNoId, IEventBaseNoId 
             contextInfo(other.getContextInfo());
             executionMode(other.getExecutionMode());
             id(other.getId());
+            leveledId(other.getLeveledId());
             return this;
         }
 
@@ -256,20 +286,54 @@ public final class SystemEvent implements INovelSystemEventNoId, IEventBaseNoId 
          */
         @java.lang.Override
         @JsonSetter("eventName")
-        public IdStage eventName(@NotNull SystemEventName eventName) {
+        public _FinalStage eventName(@NotNull SystemEventName eventName) {
             this.eventName = Objects.requireNonNull(eventName, "eventName must not be null");
             return this;
         }
 
         /**
-         * <p>The unique ID of the event</p>
-         * <p>The unique ID of the event</p>
+         * <p>The unique ID of the event, with the level it lives at: <code>AGENT</code>, or <code>ORGANIZATION</code> for an
+         * organization's own event, which only a search or get made without an agent returns. Set on
+         * every event a search, get, or create returns; event hooks don't carry it yet.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        @JsonSetter("id")
-        public _FinalStage id(@NotNull EntityId id) {
-            this.id = Objects.requireNonNull(id, "id must not be null");
+        public _FinalStage leveledId(LeveledEntityId leveledId) {
+            this.leveledId = Optional.ofNullable(leveledId);
+            return this;
+        }
+
+        /**
+         * <p>The unique ID of the event, with the level it lives at: <code>AGENT</code>, or <code>ORGANIZATION</code> for an
+         * organization's own event, which only a search or get made without an agent returns. Set on
+         * every event a search, get, or create returns; event hooks don't carry it yet.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "leveledId", nulls = Nulls.SKIP)
+        public _FinalStage leveledId(Optional<LeveledEntityId> leveledId) {
+            this.leveledId = leveledId;
+            return this;
+        }
+
+        /**
+         * <p>The unique ID of the event. Use <code>leveledId</code>. An organization's own event, which belongs to
+         * none of its agents, has none.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage id(EntityId id) {
+            this.id = Optional.ofNullable(id);
+            return this;
+        }
+
+        /**
+         * <p>The unique ID of the event. Use <code>leveledId</code>. An organization's own event, which belongs to
+         * none of its agents, has none.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "id", nulls = Nulls.SKIP)
+        public _FinalStage id(Optional<EntityId> id) {
+            this.id = id;
             return this;
         }
 
@@ -373,6 +437,7 @@ public final class SystemEvent implements INovelSystemEventNoId, IEventBaseNoId 
                     contextInfo,
                     executionMode,
                     id,
+                    leveledId,
                     additionalProperties);
         }
     }

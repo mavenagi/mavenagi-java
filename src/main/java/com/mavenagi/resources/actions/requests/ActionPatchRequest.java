@@ -31,6 +31,8 @@ import java.util.Optional;
 public final class ActionPatchRequest {
     private final Optional<String> appId;
 
+    private final Optional<Boolean> userInteractionRequired;
+
     private final Optional<String> instructions;
 
     private final Optional<LlmInclusionStatus> llmInclusionStatus;
@@ -47,6 +49,7 @@ public final class ActionPatchRequest {
 
     private ActionPatchRequest(
             Optional<String> appId,
+            Optional<Boolean> userInteractionRequired,
             Optional<String> instructions,
             Optional<LlmInclusionStatus> llmInclusionStatus,
             Optional<EntityId> segmentId,
@@ -55,6 +58,7 @@ public final class ActionPatchRequest {
             Optional<List<ActionParameter>> userFormParameters,
             Map<String, Object> additionalProperties) {
         this.appId = appId;
+        this.userInteractionRequired = userInteractionRequired;
         this.instructions = instructions;
         this.llmInclusionStatus = llmInclusionStatus;
         this.segmentId = segmentId;
@@ -70,6 +74,17 @@ public final class ActionPatchRequest {
     @JsonProperty("appId")
     public Optional<String> getAppId() {
         return appId;
+    }
+
+    /**
+     * @return Whether the action requires user interaction to execute. An action with a <code>FILE</code>
+     * parameter must require it. Only an action bound to a Function, after this request,
+     * takes it; for any other action the request fails with a 400, because the app that
+     * registered the action sets this value again on every install and update.
+     */
+    @JsonProperty("userInteractionRequired")
+    public Optional<Boolean> getUserInteractionRequired() {
+        return userInteractionRequired;
     }
 
     /**
@@ -116,6 +131,11 @@ public final class ActionPatchRequest {
     /**
      * @return The Function version to bind this action to. A null value unbinds it, so the app's
      * own handler runs it again.
+     * <p>Bind a Function only to a action that your own app created, for example through Agent
+     * Designer or the Maven MCP server. An installed app registers its actions again on every
+     * install and update, which replaces what it set, so a action it owns can stop matching the
+     * Function. To run new code in place of such a action, create a new action owned by your app
+     * and bind that. The Function itself can belong to any app.</p>
      */
     @JsonIgnore
     public Optional<FunctionVersionBinding> getFunctionBinding() {
@@ -166,6 +186,7 @@ public final class ActionPatchRequest {
 
     private boolean equalTo(ActionPatchRequest other) {
         return appId.equals(other.appId)
+                && userInteractionRequired.equals(other.userInteractionRequired)
                 && instructions.equals(other.instructions)
                 && llmInclusionStatus.equals(other.llmInclusionStatus)
                 && segmentId.equals(other.segmentId)
@@ -178,6 +199,7 @@ public final class ActionPatchRequest {
     public int hashCode() {
         return Objects.hash(
                 this.appId,
+                this.userInteractionRequired,
                 this.instructions,
                 this.llmInclusionStatus,
                 this.segmentId,
@@ -199,6 +221,8 @@ public final class ActionPatchRequest {
     public static final class Builder {
         private Optional<String> appId = Optional.empty();
 
+        private Optional<Boolean> userInteractionRequired = Optional.empty();
+
         private Optional<String> instructions = Optional.empty();
 
         private Optional<LlmInclusionStatus> llmInclusionStatus = Optional.empty();
@@ -218,6 +242,7 @@ public final class ActionPatchRequest {
 
         public Builder from(ActionPatchRequest other) {
             appId(other.getAppId());
+            userInteractionRequired(other.getUserInteractionRequired());
             instructions(other.getInstructions());
             llmInclusionStatus(other.getLlmInclusionStatus());
             segmentId(other.getSegmentId());
@@ -238,6 +263,23 @@ public final class ActionPatchRequest {
 
         public Builder appId(String appId) {
             this.appId = Optional.ofNullable(appId);
+            return this;
+        }
+
+        /**
+         * <p>Whether the action requires user interaction to execute. An action with a <code>FILE</code>
+         * parameter must require it. Only an action bound to a Function, after this request,
+         * takes it; for any other action the request fails with a 400, because the app that
+         * registered the action sets this value again on every install and update.</p>
+         */
+        @JsonSetter(value = "userInteractionRequired", nulls = Nulls.SKIP)
+        public Builder userInteractionRequired(Optional<Boolean> userInteractionRequired) {
+            this.userInteractionRequired = userInteractionRequired;
+            return this;
+        }
+
+        public Builder userInteractionRequired(Boolean userInteractionRequired) {
+            this.userInteractionRequired = Optional.ofNullable(userInteractionRequired);
             return this;
         }
 
@@ -325,6 +367,11 @@ public final class ActionPatchRequest {
         /**
          * <p>The Function version to bind this action to. A null value unbinds it, so the app's
          * own handler runs it again.</p>
+         * <p>Bind a Function only to a action that your own app created, for example through Agent
+         * Designer or the Maven MCP server. An installed app registers its actions again on every
+         * install and update, which replaces what it set, so a action it owns can stop matching the
+         * Function. To run new code in place of such a action, create a new action owned by your app
+         * and bind that. The Function itself can belong to any app.</p>
          */
         @JsonSetter(value = "functionBinding", nulls = Nulls.SKIP)
         public Builder functionBinding(Optional<FunctionVersionBinding> functionBinding) {
@@ -367,6 +414,7 @@ public final class ActionPatchRequest {
         public ActionPatchRequest build() {
             return new ActionPatchRequest(
                     appId,
+                    userInteractionRequired,
                     instructions,
                     llmInclusionStatus,
                     segmentId,

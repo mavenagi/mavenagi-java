@@ -31,6 +31,8 @@ import com.mavenagi.resources.agentvariants.types.TrafficConfigResponse;
 import com.mavenagi.resources.agentvariants.types.TrafficRule;
 import com.mavenagi.resources.agentvariants.types.UpdateTrafficConfigRequest;
 import com.mavenagi.resources.agentvariants.types.WorkingSetDiffResponse;
+import com.mavenagi.resources.agentvariants.types.WorkingSetEditsRequest;
+import com.mavenagi.resources.agentvariants.types.WorkingSetEditsResponse;
 import com.mavenagi.resources.commons.types.EntityId;
 import com.mavenagi.resources.commons.types.EntityIdBase;
 import com.mavenagi.resources.commons.types.EntityIdWithoutAgent;
@@ -1059,6 +1061,214 @@ public class AgentVariantsWireTest {
             + "      }\n"
             + "    }\n"
             + "  ],\n"
+            + "  \"number\": 1,\n"
+            + "  \"size\": 1,\n"
+            + "  \"totalElements\": 1000000,\n"
+            + "  \"totalPages\": 1\n"
+            + "}";
+        JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
+        JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);
+        Assertions.assertEquals(expectedResponseNode, actualResponseNode, "Response body structure does not match expected");
+        if (actualResponseNode.has("type") || actualResponseNode.has("_type") || actualResponseNode.has("kind")) {
+            String discriminator = null;
+            if (actualResponseNode.has("type")) discriminator = actualResponseNode.get("type").asText();
+            else if (actualResponseNode.has("_type")) discriminator = actualResponseNode.get("_type").asText();
+            else if (actualResponseNode.has("kind")) discriminator = actualResponseNode.get("kind").asText();
+            Assertions.assertNotNull(discriminator, "Union type should have a discriminator field");
+            Assertions.assertFalse(discriminator.isEmpty(), "Union discriminator should not be empty");
+        }
+        
+        if (!actualResponseNode.isNull()) {
+            Assertions.assertTrue(actualResponseNode.isObject() || actualResponseNode.isArray() || actualResponseNode.isValueNode(), "response should be a valid JSON value");
+        }
+        
+        if (actualResponseNode.isArray()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Array should have valid size");
+        }
+        if (actualResponseNode.isObject()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Object should have valid field count");
+        }
+    }
+    @Test
+    public void testListEdits() throws Exception {
+        server.enqueue(new MockResponse()
+            .setResponseCode(200)
+            .setBody("{\"variantId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"workingSetRevision\":1000000,\"data\":[{\"editType\":\"intelligentField\",\"edit\":{\"entityId\":{\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"debugInfo\":{\"version\":1000000,\"parentVersion\":1000000},\"payload\":{\"name\":\"name\",\"description\":\"description\",\"status\":\"ACTIVE\",\"validationType\":\"STRING\",\"definition\":\"definition\",\"enumOptions\":[{\"value\":\"value\",\"label\":\"label\",\"description\":\"description\"},{\"value\":\"value\",\"label\":\"label\",\"description\":\"description\"}]},\"updatedAt\":\"2024-01-15T09:30:00Z\",\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"}}},{\"editType\":\"intelligentField\",\"edit\":{\"entityId\":{\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"debugInfo\":{\"version\":1000000,\"parentVersion\":1000000},\"payload\":{\"name\":\"name\",\"description\":\"description\",\"status\":\"ACTIVE\",\"validationType\":\"STRING\",\"definition\":\"definition\",\"enumOptions\":[{\"value\":\"value\",\"label\":\"label\",\"description\":\"description\"},{\"value\":\"value\",\"label\":\"label\",\"description\":\"description\"}]},\"updatedAt\":\"2024-01-15T09:30:00Z\",\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"}}}],\"agentSettingEdits\":{\"staged\":{\"systemFallbackMessage\":\"systemFallbackMessage\",\"contentSafetyViolationResponsePromptText\":\"contentSafetyViolationResponsePromptText\"},\"cleared\":[\"SYSTEM_FALLBACK_MESSAGE\"],\"debugInfo\":{\"SYSTEM_FALLBACK_MESSAGE\":{\"version\":1000000,\"parentVersion\":1000000}},\"updatedAt\":{\"SYSTEM_FALLBACK_MESSAGE\":\"2024-01-15T09:30:00Z\"},\"updatedBy\":{\"SYSTEM_FALLBACK_MESSAGE\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"}}},\"number\":1,\"size\":1,\"totalElements\":1000000,\"totalPages\":1}"));
+        WorkingSetEditsResponse response = client.agentVariants().listEdits(
+            "variantReferenceId",
+            WorkingSetEditsRequest
+                .builder()
+                .build()
+        );
+        RecordedRequest request = server.takeRequest();
+        Assertions.assertNotNull(request);
+        Assertions.assertEquals("POST", request.getMethod());
+        // Validate request body
+        String actualRequestBody = request.getBody().readUtf8();
+        String expectedRequestBody = ""
+            + "{}";
+        JsonNode actualJson = objectMapper.readTree(actualRequestBody);
+        JsonNode expectedJson = objectMapper.readTree(expectedRequestBody);
+        Assertions.assertEquals(expectedJson, actualJson, "Request body structure does not match expected");
+        if (actualJson.has("type") || actualJson.has("_type") || actualJson.has("kind")) {
+            String discriminator = null;
+            if (actualJson.has("type")) discriminator = actualJson.get("type").asText();
+            else if (actualJson.has("_type")) discriminator = actualJson.get("_type").asText();
+            else if (actualJson.has("kind")) discriminator = actualJson.get("kind").asText();
+            Assertions.assertNotNull(discriminator, "Union type should have a discriminator field");
+            Assertions.assertFalse(discriminator.isEmpty(), "Union discriminator should not be empty");
+        }
+        
+        if (!actualJson.isNull()) {
+            Assertions.assertTrue(actualJson.isObject() || actualJson.isArray() || actualJson.isValueNode(), "request should be a valid JSON value");
+        }
+        
+        if (actualJson.isArray()) {
+            Assertions.assertTrue(actualJson.size() >= 0, "Array should have valid size");
+        }
+        if (actualJson.isObject()) {
+            Assertions.assertTrue(actualJson.size() >= 0, "Object should have valid field count");
+        }
+        
+        // Validate response body
+        Assertions.assertNotNull(response, "Response should not be null");
+        String actualResponseJson = objectMapper.writeValueAsString(response);
+        String expectedResponseBody = ""
+            + "{\n"
+            + "  \"variantId\": {\n"
+            + "    \"organizationId\": \"organizationId\",\n"
+            + "    \"agentId\": \"agentId\",\n"
+            + "    \"type\": \"AGENT\",\n"
+            + "    \"appId\": \"appId\",\n"
+            + "    \"referenceId\": \"x\"\n"
+            + "  },\n"
+            + "  \"workingSetRevision\": 1000000,\n"
+            + "  \"data\": [\n"
+            + "    {\n"
+            + "      \"editType\": \"intelligentField\",\n"
+            + "      \"edit\": {\n"
+            + "        \"entityId\": {\n"
+            + "          \"type\": \"AGENT\",\n"
+            + "          \"appId\": \"appId\",\n"
+            + "          \"referenceId\": \"x\"\n"
+            + "        },\n"
+            + "        \"debugInfo\": {\n"
+            + "          \"version\": 1000000,\n"
+            + "          \"parentVersion\": 1000000\n"
+            + "        },\n"
+            + "        \"payload\": {\n"
+            + "          \"name\": \"name\",\n"
+            + "          \"description\": \"description\",\n"
+            + "          \"status\": \"ACTIVE\",\n"
+            + "          \"validationType\": \"STRING\",\n"
+            + "          \"definition\": \"definition\",\n"
+            + "          \"enumOptions\": [\n"
+            + "            {\n"
+            + "              \"value\": \"value\",\n"
+            + "              \"label\": \"label\",\n"
+            + "              \"description\": \"description\"\n"
+            + "            },\n"
+            + "            {\n"
+            + "              \"value\": \"value\",\n"
+            + "              \"label\": \"label\",\n"
+            + "              \"description\": \"description\"\n"
+            + "            }\n"
+            + "          ]\n"
+            + "        },\n"
+            + "        \"updatedAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "        \"updatedBy\": {\n"
+            + "          \"mavenUserId\": {\n"
+            + "            \"level\": \"AGENT\",\n"
+            + "            \"organizationId\": \"organizationId\",\n"
+            + "            \"agentId\": \"agentId\",\n"
+            + "            \"type\": \"AGENT\",\n"
+            + "            \"appId\": \"appId\",\n"
+            + "            \"referenceId\": \"x\"\n"
+            + "          },\n"
+            + "          \"name\": \"name\",\n"
+            + "          \"actingAppId\": \"actingAppId\"\n"
+            + "        }\n"
+            + "      }\n"
+            + "    },\n"
+            + "    {\n"
+            + "      \"editType\": \"intelligentField\",\n"
+            + "      \"edit\": {\n"
+            + "        \"entityId\": {\n"
+            + "          \"type\": \"AGENT\",\n"
+            + "          \"appId\": \"appId\",\n"
+            + "          \"referenceId\": \"x\"\n"
+            + "        },\n"
+            + "        \"debugInfo\": {\n"
+            + "          \"version\": 1000000,\n"
+            + "          \"parentVersion\": 1000000\n"
+            + "        },\n"
+            + "        \"payload\": {\n"
+            + "          \"name\": \"name\",\n"
+            + "          \"description\": \"description\",\n"
+            + "          \"status\": \"ACTIVE\",\n"
+            + "          \"validationType\": \"STRING\",\n"
+            + "          \"definition\": \"definition\",\n"
+            + "          \"enumOptions\": [\n"
+            + "            {\n"
+            + "              \"value\": \"value\",\n"
+            + "              \"label\": \"label\",\n"
+            + "              \"description\": \"description\"\n"
+            + "            },\n"
+            + "            {\n"
+            + "              \"value\": \"value\",\n"
+            + "              \"label\": \"label\",\n"
+            + "              \"description\": \"description\"\n"
+            + "            }\n"
+            + "          ]\n"
+            + "        },\n"
+            + "        \"updatedAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "        \"updatedBy\": {\n"
+            + "          \"mavenUserId\": {\n"
+            + "            \"level\": \"AGENT\",\n"
+            + "            \"organizationId\": \"organizationId\",\n"
+            + "            \"agentId\": \"agentId\",\n"
+            + "            \"type\": \"AGENT\",\n"
+            + "            \"appId\": \"appId\",\n"
+            + "            \"referenceId\": \"x\"\n"
+            + "          },\n"
+            + "          \"name\": \"name\",\n"
+            + "          \"actingAppId\": \"actingAppId\"\n"
+            + "        }\n"
+            + "      }\n"
+            + "    }\n"
+            + "  ],\n"
+            + "  \"agentSettingEdits\": {\n"
+            + "    \"staged\": {\n"
+            + "      \"systemFallbackMessage\": \"systemFallbackMessage\",\n"
+            + "      \"contentSafetyViolationResponsePromptText\": \"contentSafetyViolationResponsePromptText\"\n"
+            + "    },\n"
+            + "    \"cleared\": [\n"
+            + "      \"SYSTEM_FALLBACK_MESSAGE\"\n"
+            + "    ],\n"
+            + "    \"debugInfo\": {\n"
+            + "      \"SYSTEM_FALLBACK_MESSAGE\": {\n"
+            + "        \"version\": 1000000,\n"
+            + "        \"parentVersion\": 1000000\n"
+            + "      }\n"
+            + "    },\n"
+            + "    \"updatedAt\": {\n"
+            + "      \"SYSTEM_FALLBACK_MESSAGE\": \"2024-01-15T09:30:00Z\"\n"
+            + "    },\n"
+            + "    \"updatedBy\": {\n"
+            + "      \"SYSTEM_FALLBACK_MESSAGE\": {\n"
+            + "        \"mavenUserId\": {\n"
+            + "          \"level\": \"AGENT\",\n"
+            + "          \"organizationId\": \"organizationId\",\n"
+            + "          \"agentId\": \"agentId\",\n"
+            + "          \"type\": \"AGENT\",\n"
+            + "          \"appId\": \"appId\",\n"
+            + "          \"referenceId\": \"x\"\n"
+            + "        },\n"
+            + "        \"name\": \"name\",\n"
+            + "        \"actingAppId\": \"actingAppId\"\n"
+            + "      }\n"
+            + "    }\n"
+            + "  },\n"
             + "  \"number\": 1,\n"
             + "  \"size\": 1,\n"
             + "  \"totalElements\": 1000000,\n"

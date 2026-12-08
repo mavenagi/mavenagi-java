@@ -18,10 +18,12 @@ import com.mavenagi.resources.commons.errors.ServerError;
 import com.mavenagi.resources.commons.errors.TooManyRequestsError;
 import com.mavenagi.resources.commons.types.ErrorMessage;
 import com.mavenagi.resources.conversationkickoffs.requests.CreateConversationKickoffRequest;
+import com.mavenagi.resources.conversationkickoffs.requests.PatchConversationKickoffRequest;
 import com.mavenagi.resources.conversationkickoffs.types.ConversationKickoff;
 import java.io.IOException;
 import okhttp3.Headers;
 import okhttp3.HttpUrl;
+import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
@@ -77,6 +79,102 @@ public class RawConversationKickoffsClient {
                 .method("PUT", body)
                 .headers(Headers.of(clientOptions.headers(requestOptions)))
                 .addHeader("Content-Type", "application/json")
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        try (Response response = client.newCall(okhttpRequest).execute()) {
+            ResponseBody responseBody = response.body();
+            if (response.isSuccessful()) {
+                return new MavenAGIHttpResponse<>(
+                        ObjectMappers.JSON_MAPPER.readValue(responseBody.string(), ConversationKickoff.class),
+                        response);
+            }
+            String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            try {
+                switch (response.code()) {
+                    case 400:
+                        throw new BadRequestError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                    case 404:
+                        throw new NotFoundError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                    case 413:
+                        throw new PayloadTooLargeError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                    case 500:
+                        throw new ServerError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                }
+            } catch (JsonProcessingException ignored) {
+                // unable to map error response, throwing generic error
+            }
+            throw new MavenAGIApiException(
+                    "Error with status code " + response.code(),
+                    response.code(),
+                    ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                    response);
+        } catch (IOException e) {
+            throw new MavenAGIException("Network error executing HTTP request", e);
+        }
+    }
+
+    /**
+     * Update a Conversation Kickoff's Function binding: bind it to another version of its
+     * Function, such as a newer release or an earlier one, or unbind it.
+     * <p>The <code>appId</code> field can be provided to update a kickoff owned by a different app. All other
+     * fields overwrite the existing value only if provided.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
+     */
+    public MavenAGIHttpResponse<ConversationKickoff> patch(String kickoffReferenceId) {
+        return patch(
+                kickoffReferenceId, PatchConversationKickoffRequest.builder().build());
+    }
+
+    /**
+     * Update a Conversation Kickoff's Function binding: bind it to another version of its
+     * Function, such as a newer release or an earlier one, or unbind it.
+     * <p>The <code>appId</code> field can be provided to update a kickoff owned by a different app. All other
+     * fields overwrite the existing value only if provided.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
+     */
+    public MavenAGIHttpResponse<ConversationKickoff> patch(
+            String kickoffReferenceId, PatchConversationKickoffRequest request) {
+        return patch(kickoffReferenceId, request, null);
+    }
+
+    /**
+     * Update a Conversation Kickoff's Function binding: bind it to another version of its
+     * Function, such as a newer release or an earlier one, or unbind it.
+     * <p>The <code>appId</code> field can be provided to update a kickoff owned by a different app. All other
+     * fields overwrite the existing value only if provided.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
+     */
+    public MavenAGIHttpResponse<ConversationKickoff> patch(
+            String kickoffReferenceId, PatchConversationKickoffRequest request, RequestOptions requestOptions) {
+        HttpUrl httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("v1/conversation-kickoffs")
+                .addPathSegment(kickoffReferenceId)
+                .build();
+        RequestBody body;
+        try {
+            body = RequestBody.create(
+                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request),
+                    MediaType.parse("application/merge-patch+json"));
+        } catch (JsonProcessingException e) {
+            throw new MavenAGIException("Failed to serialize request", e);
+        }
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl)
+                .method("PATCH", body)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Content-Type", "application/merge-patch+json")
                 .addHeader("Accept", "application/json")
                 .build();
         OkHttpClient client = clientOptions.httpClient();

@@ -42,6 +42,8 @@ public final class Agent {
 
     private final AgentEnvironment environment;
 
+    private final AgentStatus status;
+
     private final String defaultTimezone;
 
     private final Set<PiiCategory> enabledPiiCategories;
@@ -64,6 +66,7 @@ public final class Agent {
             Optional<ChangeAuthor> createdBy,
             Optional<ChangeAuthor> updatedBy,
             AgentEnvironment environment,
+            AgentStatus status,
             String defaultTimezone,
             Set<PiiCategory> enabledPiiCategories,
             AgentMigrations migrations,
@@ -78,6 +81,7 @@ public final class Agent {
         this.createdBy = createdBy;
         this.updatedBy = updatedBy;
         this.environment = environment;
+        this.status = status;
         this.defaultTimezone = defaultTimezone;
         this.enabledPiiCategories = enabledPiiCategories;
         this.migrations = migrations;
@@ -141,6 +145,14 @@ public final class Agent {
     @JsonProperty("environment")
     public AgentEnvironment getEnvironment() {
         return environment;
+    }
+
+    /**
+     * @return Whether the agent is archived (<code>INACTIVE</code>) or in use (<code>ACTIVE</code>). Agents start <code>ACTIVE</code>; set it through <code>patch</code>.
+     */
+    @JsonProperty("status")
+    public AgentStatus getStatus() {
+        return status;
     }
 
     /**
@@ -219,6 +231,7 @@ public final class Agent {
                 && createdBy.equals(other.createdBy)
                 && updatedBy.equals(other.updatedBy)
                 && environment.equals(other.environment)
+                && status.equals(other.status)
                 && defaultTimezone.equals(other.defaultTimezone)
                 && enabledPiiCategories.equals(other.enabledPiiCategories)
                 && migrations.equals(other.migrations)
@@ -237,6 +250,7 @@ public final class Agent {
                 this.createdBy,
                 this.updatedBy,
                 this.environment,
+                this.status,
                 this.defaultTimezone,
                 this.enabledPiiCategories,
                 this.migrations,
@@ -281,7 +295,14 @@ public final class Agent {
         /**
          * <p>The environment of the agent. Default is <code>DEMO</code>.</p>
          */
-        DefaultTimezoneStage environment(@NotNull AgentEnvironment environment);
+        StatusStage environment(@NotNull AgentEnvironment environment);
+    }
+
+    public interface StatusStage {
+        /**
+         * <p>Whether the agent is archived (<code>INACTIVE</code>) or in use (<code>ACTIVE</code>). Agents start <code>ACTIVE</code>; set it through <code>patch</code>.</p>
+         */
+        DefaultTimezoneStage status(@NotNull AgentStatus status);
     }
 
     public interface DefaultTimezoneStage {
@@ -368,6 +389,7 @@ public final class Agent {
                     NameStage,
                     CreatedAtStage,
                     EnvironmentStage,
+                    StatusStage,
                     DefaultTimezoneStage,
                     MigrationsStage,
                     PromptingStage,
@@ -379,6 +401,8 @@ public final class Agent {
         private OffsetDateTime createdAt;
 
         private AgentEnvironment environment;
+
+        private AgentStatus status;
 
         private String defaultTimezone;
 
@@ -412,6 +436,7 @@ public final class Agent {
             createdBy(other.getCreatedBy());
             updatedBy(other.getUpdatedBy());
             environment(other.getEnvironment());
+            status(other.getStatus());
             defaultTimezone(other.getDefaultTimezone());
             enabledPiiCategories(other.getEnabledPiiCategories());
             migrations(other.getMigrations());
@@ -464,8 +489,20 @@ public final class Agent {
          */
         @java.lang.Override
         @JsonSetter("environment")
-        public DefaultTimezoneStage environment(@NotNull AgentEnvironment environment) {
+        public StatusStage environment(@NotNull AgentEnvironment environment) {
             this.environment = Objects.requireNonNull(environment, "environment must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Whether the agent is archived (<code>INACTIVE</code>) or in use (<code>ACTIVE</code>). Agents start <code>ACTIVE</code>; set it through <code>patch</code>.</p>
+         * <p>Whether the agent is archived (<code>INACTIVE</code>) or in use (<code>ACTIVE</code>). Agents start <code>ACTIVE</code>; set it through <code>patch</code>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("status")
+        public DefaultTimezoneStage status(@NotNull AgentStatus status) {
+            this.status = Objects.requireNonNull(status, "status must not be null");
             return this;
         }
 
@@ -674,6 +711,7 @@ public final class Agent {
                     createdBy,
                     updatedBy,
                     environment,
+                    status,
                     defaultTimezone,
                     enabledPiiCategories,
                     migrations,

@@ -14,6 +14,7 @@ import com.mavenagi.core.QueryStringMapper;
 import com.mavenagi.core.RequestOptions;
 import com.mavenagi.resources.capabilities.requests.CapabilitiesSearchRequest;
 import com.mavenagi.resources.capabilities.requests.CapabilityExecutionsSearchRequest;
+import com.mavenagi.resources.capabilities.requests.CheckCapabilityForUpgradeRequest;
 import com.mavenagi.resources.capabilities.requests.DeleteCapabilityByTypeRequest;
 import com.mavenagi.resources.capabilities.requests.GetCapabilityByTypeRequest;
 import com.mavenagi.resources.capabilities.requests.PatchCapabilityByTypeRequest;
@@ -22,6 +23,7 @@ import com.mavenagi.resources.capabilities.types.CapabilitiesSearchResponse;
 import com.mavenagi.resources.capabilities.types.CapabilityExecutionsSearchResponse;
 import com.mavenagi.resources.capabilities.types.CapabilityResponse;
 import com.mavenagi.resources.capabilities.types.CapabilitySimulationResult;
+import com.mavenagi.resources.capabilities.types.CapabilityUpgradeCheck;
 import com.mavenagi.resources.commons.errors.BadRequestError;
 import com.mavenagi.resources.commons.errors.NotFoundError;
 import com.mavenagi.resources.commons.errors.PayloadTooLargeError;
@@ -188,10 +190,15 @@ public class AsyncRawCapabilitiesClient {
     }
 
     /**
-     * Set whether the agent uses a capability, whatever kind it is. This is the publish and
-     * unpublish operation, and it works the same way for every capability type.
-     * <p>Everything else about a capability -- its name, its description, and any settings
-     * particular to its kind -- is changed through that capability's own API.</p>
+     * Change the fields every capability has, whatever kind it is: whether the agent uses it,
+     * its name and its description. Setting <code>status</code> is the publish and unpublish operation.
+     * Only the fields present in the request body are changed.
+     * <p>An intelligent field's name cannot be changed after creation, so <code>name</code> is rejected for
+     * one. An action, trigger or conversation kickoff takes a <code>name</code> or <code>description</code> only when
+     * it has a <code>functionBinding</code>; for one without, the request fails with a 400. The app that
+     * registered such a capability sets its name and description, and registers them again
+     * when it is installed or updated. Settings particular to a kind are changed through that
+     * capability's own API.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<CapabilityResponse>> patchCapability(
@@ -203,10 +210,15 @@ public class AsyncRawCapabilitiesClient {
     }
 
     /**
-     * Set whether the agent uses a capability, whatever kind it is. This is the publish and
-     * unpublish operation, and it works the same way for every capability type.
-     * <p>Everything else about a capability -- its name, its description, and any settings
-     * particular to its kind -- is changed through that capability's own API.</p>
+     * Change the fields every capability has, whatever kind it is: whether the agent uses it,
+     * its name and its description. Setting <code>status</code> is the publish and unpublish operation.
+     * Only the fields present in the request body are changed.
+     * <p>An intelligent field's name cannot be changed after creation, so <code>name</code> is rejected for
+     * one. An action, trigger or conversation kickoff takes a <code>name</code> or <code>description</code> only when
+     * it has a <code>functionBinding</code>; for one without, the request fails with a 400. The app that
+     * registered such a capability sets its name and description, and registers them again
+     * when it is installed or updated. Settings particular to a kind are changed through that
+     * capability's own API.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<CapabilityResponse>> patchCapability(
@@ -215,10 +227,15 @@ public class AsyncRawCapabilitiesClient {
     }
 
     /**
-     * Set whether the agent uses a capability, whatever kind it is. This is the publish and
-     * unpublish operation, and it works the same way for every capability type.
-     * <p>Everything else about a capability -- its name, its description, and any settings
-     * particular to its kind -- is changed through that capability's own API.</p>
+     * Change the fields every capability has, whatever kind it is: whether the agent uses it,
+     * its name and its description. Setting <code>status</code> is the publish and unpublish operation.
+     * Only the fields present in the request body are changed.
+     * <p>An intelligent field's name cannot be changed after creation, so <code>name</code> is rejected for
+     * one. An action, trigger or conversation kickoff takes a <code>name</code> or <code>description</code> only when
+     * it has a <code>functionBinding</code>; for one without, the request fails with a 400. The app that
+     * registered such a capability sets its name and description, and registers them again
+     * when it is installed or updated. Settings particular to a kind are changed through that
+     * capability's own API.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<CapabilityResponse>> patchCapability(
@@ -250,6 +267,12 @@ public class AsyncRawCapabilitiesClient {
         Map<String, Object> properties = new HashMap<>();
         if (request.getStatus().isPresent()) {
             properties.put("status", request.getStatus());
+        }
+        if (request.getName().isPresent()) {
+            properties.put("name", request.getName());
+        }
+        if (request.getDescription().isPresent()) {
+            properties.put("description", request.getDescription());
         }
         RequestBody body;
         try {
@@ -542,6 +565,141 @@ public class AsyncRawCapabilitiesClient {
                         future.complete(new MavenAGIHttpResponse<>(
                                 ObjectMappers.JSON_MAPPER.readValue(
                                         responseBody.string(), CapabilitySimulationResult.class),
+                                response));
+                        return;
+                    }
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                    try {
+                        switch (response.code()) {
+                            case 400:
+                                future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 404:
+                                future.completeExceptionally(new NotFoundError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 413:
+                                future.completeExceptionally(new PayloadTooLargeError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 500:
+                                future.completeExceptionally(new ServerError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                        }
+                    } catch (JsonProcessingException ignored) {
+                        // unable to map error response, throwing generic error
+                    }
+                    future.completeExceptionally(new MavenAGIApiException(
+                            "Error with status code " + response.code(),
+                            response.code(),
+                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                            response));
+                    return;
+                } catch (IOException e) {
+                    future.completeExceptionally(new MavenAGIException("Network error executing HTTP request", e));
+                }
+            }
+
+            @Override
+            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                future.completeExceptionally(new MavenAGIException("Network error executing HTTP request", e));
+            }
+        });
+        return future;
+    }
+
+    /**
+     * Compare the Function version a capability is bound to with its Function's published
+     * version, and list how the published version's parameters differ from the bound one's.
+     * <p>An upgrade is available when the capability is bound, its Function has not been deleted,
+     * and the Function's published version was created after the bound one. Adopt it by patching
+     * the capability's <code>functionBinding</code> through its own API, with an Action's
+     * <code>userFormParameters</code> in the same request when the parameters change.</p>
+     * <p>Only Actions, Triggers and Conversation Kickoffs can be bound to a Function, so any other
+     * type is rejected with a 400.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<MavenAGIHttpResponse<CapabilityUpgradeCheck>> checkForUpgrade(
+            CapabilityType capabilityType, String referenceId) {
+        return checkForUpgrade(
+                capabilityType,
+                referenceId,
+                CheckCapabilityForUpgradeRequest.builder().build());
+    }
+
+    /**
+     * Compare the Function version a capability is bound to with its Function's published
+     * version, and list how the published version's parameters differ from the bound one's.
+     * <p>An upgrade is available when the capability is bound, its Function has not been deleted,
+     * and the Function's published version was created after the bound one. Adopt it by patching
+     * the capability's <code>functionBinding</code> through its own API, with an Action's
+     * <code>userFormParameters</code> in the same request when the parameters change.</p>
+     * <p>Only Actions, Triggers and Conversation Kickoffs can be bound to a Function, so any other
+     * type is rejected with a 400.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<MavenAGIHttpResponse<CapabilityUpgradeCheck>> checkForUpgrade(
+            CapabilityType capabilityType, String referenceId, CheckCapabilityForUpgradeRequest request) {
+        return checkForUpgrade(capabilityType, referenceId, request, null);
+    }
+
+    /**
+     * Compare the Function version a capability is bound to with its Function's published
+     * version, and list how the published version's parameters differ from the bound one's.
+     * <p>An upgrade is available when the capability is bound, its Function has not been deleted,
+     * and the Function's published version was created after the bound one. Adopt it by patching
+     * the capability's <code>functionBinding</code> through its own API, with an Action's
+     * <code>userFormParameters</code> in the same request when the parameters change.</p>
+     * <p>Only Actions, Triggers and Conversation Kickoffs can be bound to a Function, so any other
+     * type is rejected with a 400.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<MavenAGIHttpResponse<CapabilityUpgradeCheck>> checkForUpgrade(
+            CapabilityType capabilityType,
+            String referenceId,
+            CheckCapabilityForUpgradeRequest request,
+            RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("v1")
+                .addPathSegments("capabilities")
+                .addPathSegment(capabilityType.toString())
+                .addPathSegment(referenceId)
+                .addPathSegments("check-for-upgrade");
+        if (request.getAppId().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "appId", request.getAppId().get(), false);
+        }
+        Request.Builder _requestBuilder = new Request.Builder()
+                .url(httpUrl.build())
+                .method("GET", null)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Accept", "application/json");
+        Request okhttpRequest = _requestBuilder.build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        CompletableFuture<MavenAGIHttpResponse<CapabilityUpgradeCheck>> future = new CompletableFuture<>();
+        client.newCall(okhttpRequest).enqueue(new Callback() {
+            @Override
+            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                try (ResponseBody responseBody = response.body()) {
+                    if (response.isSuccessful()) {
+                        future.complete(new MavenAGIHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBody.string(), CapabilityUpgradeCheck.class),
                                 response));
                         return;
                     }

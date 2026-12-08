@@ -22,6 +22,8 @@ import com.mavenagi.resources.conversation.types.NumericConversationField;
 import com.mavenagi.resources.organizations.types.CreateOrganizationRequest;
 import com.mavenagi.resources.organizations.types.Organization;
 import com.mavenagi.resources.organizations.types.OrganizationPatchRequest;
+import com.mavenagi.resources.organizations.types.OrganizationsSearchRequest;
+import com.mavenagi.resources.organizations.types.OrganizationsSearchResponse;
 import java.util.Arrays;
 import java.util.Optional;
 import okhttp3.mockwebserver.MockResponse;
@@ -50,10 +52,153 @@ public class OrganizationsWireTest {
         server.shutdown();
     }
     @Test
+    public void testSearch() throws Exception {
+        server.enqueue(new MockResponse()
+            .setResponseCode(200)
+            .setBody("{\"organizations\":[{\"organizationId\":{\"referenceId\":\"x\"},\"createdAt\":\"2024-01-15T09:30:00Z\",\"updatedAt\":\"2024-01-15T09:30:00Z\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"status\":\"ACTIVE\",\"name\":\"name\",\"defaultLanguage\":\"defaultLanguage\"},{\"organizationId\":{\"referenceId\":\"x\"},\"createdAt\":\"2024-01-15T09:30:00Z\",\"updatedAt\":\"2024-01-15T09:30:00Z\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"status\":\"ACTIVE\",\"name\":\"name\",\"defaultLanguage\":\"defaultLanguage\"}],\"number\":1,\"size\":1,\"totalElements\":1000000,\"totalPages\":1}"));
+        OrganizationsSearchResponse response = client.organizations().search(
+            OrganizationsSearchRequest
+                .builder()
+                .build()
+        );
+        RecordedRequest request = server.takeRequest();
+        Assertions.assertNotNull(request);
+        Assertions.assertEquals("POST", request.getMethod());
+        // Validate request body
+        String actualRequestBody = request.getBody().readUtf8();
+        String expectedRequestBody = ""
+            + "{}";
+        JsonNode actualJson = objectMapper.readTree(actualRequestBody);
+        JsonNode expectedJson = objectMapper.readTree(expectedRequestBody);
+        Assertions.assertEquals(expectedJson, actualJson, "Request body structure does not match expected");
+        if (actualJson.has("type") || actualJson.has("_type") || actualJson.has("kind")) {
+            String discriminator = null;
+            if (actualJson.has("type")) discriminator = actualJson.get("type").asText();
+            else if (actualJson.has("_type")) discriminator = actualJson.get("_type").asText();
+            else if (actualJson.has("kind")) discriminator = actualJson.get("kind").asText();
+            Assertions.assertNotNull(discriminator, "Union type should have a discriminator field");
+            Assertions.assertFalse(discriminator.isEmpty(), "Union discriminator should not be empty");
+        }
+        
+        if (!actualJson.isNull()) {
+            Assertions.assertTrue(actualJson.isObject() || actualJson.isArray() || actualJson.isValueNode(), "request should be a valid JSON value");
+        }
+        
+        if (actualJson.isArray()) {
+            Assertions.assertTrue(actualJson.size() >= 0, "Array should have valid size");
+        }
+        if (actualJson.isObject()) {
+            Assertions.assertTrue(actualJson.size() >= 0, "Object should have valid field count");
+        }
+        
+        // Validate response body
+        Assertions.assertNotNull(response, "Response should not be null");
+        String actualResponseJson = objectMapper.writeValueAsString(response);
+        String expectedResponseBody = ""
+            + "{\n"
+            + "  \"organizations\": [\n"
+            + "    {\n"
+            + "      \"organizationId\": {\n"
+            + "        \"referenceId\": \"x\"\n"
+            + "      },\n"
+            + "      \"createdAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "      \"updatedAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "      \"createdBy\": {\n"
+            + "        \"mavenUserId\": {\n"
+            + "          \"level\": \"AGENT\",\n"
+            + "          \"organizationId\": \"organizationId\",\n"
+            + "          \"agentId\": \"agentId\",\n"
+            + "          \"type\": \"AGENT\",\n"
+            + "          \"appId\": \"appId\",\n"
+            + "          \"referenceId\": \"x\"\n"
+            + "        },\n"
+            + "        \"name\": \"name\",\n"
+            + "        \"actingAppId\": \"actingAppId\"\n"
+            + "      },\n"
+            + "      \"updatedBy\": {\n"
+            + "        \"mavenUserId\": {\n"
+            + "          \"level\": \"AGENT\",\n"
+            + "          \"organizationId\": \"organizationId\",\n"
+            + "          \"agentId\": \"agentId\",\n"
+            + "          \"type\": \"AGENT\",\n"
+            + "          \"appId\": \"appId\",\n"
+            + "          \"referenceId\": \"x\"\n"
+            + "        },\n"
+            + "        \"name\": \"name\",\n"
+            + "        \"actingAppId\": \"actingAppId\"\n"
+            + "      },\n"
+            + "      \"status\": \"ACTIVE\",\n"
+            + "      \"name\": \"name\",\n"
+            + "      \"defaultLanguage\": \"defaultLanguage\"\n"
+            + "    },\n"
+            + "    {\n"
+            + "      \"organizationId\": {\n"
+            + "        \"referenceId\": \"x\"\n"
+            + "      },\n"
+            + "      \"createdAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "      \"updatedAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "      \"createdBy\": {\n"
+            + "        \"mavenUserId\": {\n"
+            + "          \"level\": \"AGENT\",\n"
+            + "          \"organizationId\": \"organizationId\",\n"
+            + "          \"agentId\": \"agentId\",\n"
+            + "          \"type\": \"AGENT\",\n"
+            + "          \"appId\": \"appId\",\n"
+            + "          \"referenceId\": \"x\"\n"
+            + "        },\n"
+            + "        \"name\": \"name\",\n"
+            + "        \"actingAppId\": \"actingAppId\"\n"
+            + "      },\n"
+            + "      \"updatedBy\": {\n"
+            + "        \"mavenUserId\": {\n"
+            + "          \"level\": \"AGENT\",\n"
+            + "          \"organizationId\": \"organizationId\",\n"
+            + "          \"agentId\": \"agentId\",\n"
+            + "          \"type\": \"AGENT\",\n"
+            + "          \"appId\": \"appId\",\n"
+            + "          \"referenceId\": \"x\"\n"
+            + "        },\n"
+            + "        \"name\": \"name\",\n"
+            + "        \"actingAppId\": \"actingAppId\"\n"
+            + "      },\n"
+            + "      \"status\": \"ACTIVE\",\n"
+            + "      \"name\": \"name\",\n"
+            + "      \"defaultLanguage\": \"defaultLanguage\"\n"
+            + "    }\n"
+            + "  ],\n"
+            + "  \"number\": 1,\n"
+            + "  \"size\": 1,\n"
+            + "  \"totalElements\": 1000000,\n"
+            + "  \"totalPages\": 1\n"
+            + "}";
+        JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
+        JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);
+        Assertions.assertEquals(expectedResponseNode, actualResponseNode, "Response body structure does not match expected");
+        if (actualResponseNode.has("type") || actualResponseNode.has("_type") || actualResponseNode.has("kind")) {
+            String discriminator = null;
+            if (actualResponseNode.has("type")) discriminator = actualResponseNode.get("type").asText();
+            else if (actualResponseNode.has("_type")) discriminator = actualResponseNode.get("_type").asText();
+            else if (actualResponseNode.has("kind")) discriminator = actualResponseNode.get("kind").asText();
+            Assertions.assertNotNull(discriminator, "Union type should have a discriminator field");
+            Assertions.assertFalse(discriminator.isEmpty(), "Union discriminator should not be empty");
+        }
+        
+        if (!actualResponseNode.isNull()) {
+            Assertions.assertTrue(actualResponseNode.isObject() || actualResponseNode.isArray() || actualResponseNode.isValueNode(), "response should be a valid JSON value");
+        }
+        
+        if (actualResponseNode.isArray()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Array should have valid size");
+        }
+        if (actualResponseNode.isObject()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Object should have valid field count");
+        }
+    }
+    @Test
     public void testCreate() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"organizationId\":{\"referenceId\":\"x\"},\"createdAt\":\"2024-01-15T09:30:00Z\",\"updatedAt\":\"2024-01-15T09:30:00Z\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"name\":\"name\",\"defaultLanguage\":\"defaultLanguage\"}"));
+            .setBody("{\"organizationId\":{\"referenceId\":\"x\"},\"createdAt\":\"2024-01-15T09:30:00Z\",\"updatedAt\":\"2024-01-15T09:30:00Z\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"status\":\"ACTIVE\",\"name\":\"name\",\"defaultLanguage\":\"defaultLanguage\"}"));
         Organization response = client.organizations().create(
             "organizationReferenceId",
             CreateOrganizationRequest
@@ -129,6 +274,7 @@ public class OrganizationsWireTest {
             + "    \"name\": \"name\",\n"
             + "    \"actingAppId\": \"actingAppId\"\n"
             + "  },\n"
+            + "  \"status\": \"ACTIVE\",\n"
             + "  \"name\": \"name\",\n"
             + "  \"defaultLanguage\": \"defaultLanguage\"\n"
             + "}";
@@ -159,7 +305,7 @@ public class OrganizationsWireTest {
     public void testGet() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"organizationId\":{\"referenceId\":\"x\"},\"createdAt\":\"2024-01-15T09:30:00Z\",\"updatedAt\":\"2024-01-15T09:30:00Z\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"name\":\"name\",\"defaultLanguage\":\"defaultLanguage\"}"));
+            .setBody("{\"organizationId\":{\"referenceId\":\"x\"},\"createdAt\":\"2024-01-15T09:30:00Z\",\"updatedAt\":\"2024-01-15T09:30:00Z\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"status\":\"ACTIVE\",\"name\":\"name\",\"defaultLanguage\":\"defaultLanguage\"}"));
         Organization response = client.organizations().get("organizationReferenceId");
         RecordedRequest request = server.takeRequest();
         Assertions.assertNotNull(request);
@@ -199,6 +345,7 @@ public class OrganizationsWireTest {
             + "    \"name\": \"name\",\n"
             + "    \"actingAppId\": \"actingAppId\"\n"
             + "  },\n"
+            + "  \"status\": \"ACTIVE\",\n"
             + "  \"name\": \"name\",\n"
             + "  \"defaultLanguage\": \"defaultLanguage\"\n"
             + "}";
@@ -229,7 +376,7 @@ public class OrganizationsWireTest {
     public void testPatch() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"organizationId\":{\"referenceId\":\"x\"},\"createdAt\":\"2024-01-15T09:30:00Z\",\"updatedAt\":\"2024-01-15T09:30:00Z\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"name\":\"name\",\"defaultLanguage\":\"defaultLanguage\"}"));
+            .setBody("{\"organizationId\":{\"referenceId\":\"x\"},\"createdAt\":\"2024-01-15T09:30:00Z\",\"updatedAt\":\"2024-01-15T09:30:00Z\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"status\":\"ACTIVE\",\"name\":\"name\",\"defaultLanguage\":\"defaultLanguage\"}"));
         Organization response = client.organizations().patch(
             "organizationReferenceId",
             OrganizationPatchRequest
@@ -300,6 +447,7 @@ public class OrganizationsWireTest {
             + "    \"name\": \"name\",\n"
             + "    \"actingAppId\": \"actingAppId\"\n"
             + "  },\n"
+            + "  \"status\": \"ACTIVE\",\n"
             + "  \"name\": \"name\",\n"
             + "  \"defaultLanguage\": \"defaultLanguage\"\n"
             + "}";

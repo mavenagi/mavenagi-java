@@ -6,6 +6,7 @@ import com.mavenagi.MavenAGI;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.capabilities.requests.CapabilitiesSearchRequest;
 import com.mavenagi.resources.capabilities.requests.CapabilityExecutionsSearchRequest;
+import com.mavenagi.resources.capabilities.requests.CheckCapabilityForUpgradeRequest;
 import com.mavenagi.resources.capabilities.requests.DeleteCapabilityByTypeRequest;
 import com.mavenagi.resources.capabilities.requests.GetCapabilityByTypeRequest;
 import com.mavenagi.resources.capabilities.requests.PatchCapabilityByTypeRequest;
@@ -16,6 +17,7 @@ import com.mavenagi.resources.capabilities.types.CapabilityExecutionsSearchRespo
 import com.mavenagi.resources.capabilities.types.CapabilityResponse;
 import com.mavenagi.resources.capabilities.types.CapabilitySimulationInput;
 import com.mavenagi.resources.capabilities.types.CapabilitySimulationResult;
+import com.mavenagi.resources.capabilities.types.CapabilityUpgradeCheck;
 import com.mavenagi.resources.commons.types.CapabilityType;
 import com.mavenagi.resources.commons.types.EntityId;
 import com.mavenagi.resources.commons.types.EntityType;
@@ -567,6 +569,110 @@ public class CapabilitiesWireTest {
             + "  },\n"
             + "  \"status\": \"SUCCESS\",\n"
             + "  \"errorMessage\": \"errorMessage\"\n"
+            + "}";
+        JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
+        JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);
+        Assertions.assertEquals(expectedResponseNode, actualResponseNode, "Response body structure does not match expected");
+        if (actualResponseNode.has("type") || actualResponseNode.has("_type") || actualResponseNode.has("kind")) {
+            String discriminator = null;
+            if (actualResponseNode.has("type")) discriminator = actualResponseNode.get("type").asText();
+            else if (actualResponseNode.has("_type")) discriminator = actualResponseNode.get("_type").asText();
+            else if (actualResponseNode.has("kind")) discriminator = actualResponseNode.get("kind").asText();
+            Assertions.assertNotNull(discriminator, "Union type should have a discriminator field");
+            Assertions.assertFalse(discriminator.isEmpty(), "Union discriminator should not be empty");
+        }
+        
+        if (!actualResponseNode.isNull()) {
+            Assertions.assertTrue(actualResponseNode.isObject() || actualResponseNode.isArray() || actualResponseNode.isValueNode(), "response should be a valid JSON value");
+        }
+        
+        if (actualResponseNode.isArray()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Array should have valid size");
+        }
+        if (actualResponseNode.isObject()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Object should have valid field count");
+        }
+    }
+    @Test
+    public void testCheckForUpgrade() throws Exception {
+        server.enqueue(new MockResponse()
+            .setResponseCode(200)
+            .setBody("{\"functionBinding\":{\"functionId\":{\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"versionId\":{\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"}},\"publishedVersion\":{\"functionId\":{\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"versionId\":{\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"}},\"upgradeAvailable\":true,\"parameterChanges\":{\"added\":[{\"name\":\"name\",\"type\":\"STRING\"},{\"name\":\"name\",\"type\":\"STRING\"}],\"removed\":[{\"name\":\"name\",\"type\":\"STRING\"},{\"name\":\"name\",\"type\":\"STRING\"}],\"typeChanged\":[{\"name\":\"name\",\"from\":\"STRING\",\"to\":\"STRING\"},{\"name\":\"name\",\"from\":\"STRING\",\"to\":\"STRING\"}]}}"));
+        CapabilityUpgradeCheck response = client.capabilities().checkForUpgrade(
+            CapabilityType.ACTION,
+            "referenceId",
+            CheckCapabilityForUpgradeRequest
+                .builder()
+                .build()
+        );
+        RecordedRequest request = server.takeRequest();
+        Assertions.assertNotNull(request);
+        Assertions.assertEquals("GET", request.getMethod());
+        
+        // Validate response body
+        Assertions.assertNotNull(response, "Response should not be null");
+        String actualResponseJson = objectMapper.writeValueAsString(response);
+        String expectedResponseBody = ""
+            + "{\n"
+            + "  \"functionBinding\": {\n"
+            + "    \"functionId\": {\n"
+            + "      \"type\": \"AGENT\",\n"
+            + "      \"appId\": \"appId\",\n"
+            + "      \"referenceId\": \"x\"\n"
+            + "    },\n"
+            + "    \"versionId\": {\n"
+            + "      \"type\": \"AGENT\",\n"
+            + "      \"appId\": \"appId\",\n"
+            + "      \"referenceId\": \"x\"\n"
+            + "    }\n"
+            + "  },\n"
+            + "  \"publishedVersion\": {\n"
+            + "    \"functionId\": {\n"
+            + "      \"type\": \"AGENT\",\n"
+            + "      \"appId\": \"appId\",\n"
+            + "      \"referenceId\": \"x\"\n"
+            + "    },\n"
+            + "    \"versionId\": {\n"
+            + "      \"type\": \"AGENT\",\n"
+            + "      \"appId\": \"appId\",\n"
+            + "      \"referenceId\": \"x\"\n"
+            + "    }\n"
+            + "  },\n"
+            + "  \"upgradeAvailable\": true,\n"
+            + "  \"parameterChanges\": {\n"
+            + "    \"added\": [\n"
+            + "      {\n"
+            + "        \"name\": \"name\",\n"
+            + "        \"type\": \"STRING\"\n"
+            + "      },\n"
+            + "      {\n"
+            + "        \"name\": \"name\",\n"
+            + "        \"type\": \"STRING\"\n"
+            + "      }\n"
+            + "    ],\n"
+            + "    \"removed\": [\n"
+            + "      {\n"
+            + "        \"name\": \"name\",\n"
+            + "        \"type\": \"STRING\"\n"
+            + "      },\n"
+            + "      {\n"
+            + "        \"name\": \"name\",\n"
+            + "        \"type\": \"STRING\"\n"
+            + "      }\n"
+            + "    ],\n"
+            + "    \"typeChanged\": [\n"
+            + "      {\n"
+            + "        \"name\": \"name\",\n"
+            + "        \"from\": \"STRING\",\n"
+            + "        \"to\": \"STRING\"\n"
+            + "      },\n"
+            + "      {\n"
+            + "        \"name\": \"name\",\n"
+            + "        \"from\": \"STRING\",\n"
+            + "        \"to\": \"STRING\"\n"
+            + "      }\n"
+            + "    ]\n"
+            + "  }\n"
             + "}";
         JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
         JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);

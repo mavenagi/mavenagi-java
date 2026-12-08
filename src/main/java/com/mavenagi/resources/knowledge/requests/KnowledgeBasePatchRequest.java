@@ -153,7 +153,9 @@ public final class KnowledgeBasePatchRequest {
 
     /**
      * @return The Function versions that sync this knowledge base. A null value unbinds it, so the
-     * app's own handler syncs it again.
+     * app's own handler syncs it again. Only this request sets them: <code>createOrUpdateKnowledgeBase</code>
+     * does not take them. Then call <code>refreshKnowledgeBase</code> to start a sync. See
+     * <a href="/docs/api-reference/api-reference/apps/functions#syncing-a-knowledge-base">Syncing a knowledge base</a>.
      */
     @JsonIgnore
     public Optional<KnowledgeBaseFunctionBindings> getFunctionBindings() {
@@ -409,7 +411,9 @@ public final class KnowledgeBasePatchRequest {
 
         /**
          * <p>The Function versions that sync this knowledge base. A null value unbinds it, so the
-         * app's own handler syncs it again.</p>
+         * app's own handler syncs it again. Only this request sets them: <code>createOrUpdateKnowledgeBase</code>
+         * does not take them. Then call <code>refreshKnowledgeBase</code> to start a sync. See
+         * <a href="/docs/api-reference/api-reference/apps/functions#syncing-a-knowledge-base">Syncing a knowledge base</a>.</p>
          */
         @JsonSetter(value = "functionBindings", nulls = Nulls.SKIP)
         public Builder functionBindings(Optional<KnowledgeBaseFunctionBindings> functionBindings) {

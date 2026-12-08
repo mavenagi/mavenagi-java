@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mavenagi.MavenAGI;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.commons.types.AttachmentRequest;
+import com.mavenagi.resources.commons.types.BotMessage;
 import com.mavenagi.resources.commons.types.ConversationResponse;
 import com.mavenagi.resources.commons.types.EntityIdBase;
 import com.mavenagi.resources.commons.types.EntityIdWithoutAgent;
@@ -1733,6 +1734,147 @@ public class ConversationWireTest {
             + "      }\n"
             + "    }\n"
             + "  ]\n"
+            + "}";
+        JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
+        JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);
+        Assertions.assertEquals(expectedResponseNode, actualResponseNode, "Response body structure does not match expected");
+        if (actualResponseNode.has("type") || actualResponseNode.has("_type") || actualResponseNode.has("kind")) {
+            String discriminator = null;
+            if (actualResponseNode.has("type")) discriminator = actualResponseNode.get("type").asText();
+            else if (actualResponseNode.has("_type")) discriminator = actualResponseNode.get("_type").asText();
+            else if (actualResponseNode.has("kind")) discriminator = actualResponseNode.get("kind").asText();
+            Assertions.assertNotNull(discriminator, "Union type should have a discriminator field");
+            Assertions.assertFalse(discriminator.isEmpty(), "Union discriminator should not be empty");
+        }
+        
+        if (!actualResponseNode.isNull()) {
+            Assertions.assertTrue(actualResponseNode.isObject() || actualResponseNode.isArray() || actualResponseNode.isValueNode(), "response should be a valid JSON value");
+        }
+        
+        if (actualResponseNode.isArray()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Array should have valid size");
+        }
+        if (actualResponseNode.isObject()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Object should have valid field count");
+        }
+    }
+    @Test
+    public void testAskSync() throws Exception {
+        server.enqueue(new MockResponse()
+            .setResponseCode(200)
+            .setBody("{\"botMessageType\":\"BOT_RESPONSE\",\"conversationMessageId\":{\"referenceId\":\"message-1\",\"appId\":\"myapp\",\"organizationId\":\"acme\",\"agentId\":\"support\",\"type\":\"CONVERSATION_MESSAGE\"},\"status\":\"SENT\",\"responses\":[{\"type\":\"text\",\"text\":\"Hi! Go to acme.com/reset-password\"}],\"metadata\":{\"followupQuestions\":[\"What if I did not get the reset email?\"],\"sources\":[]}}"));
+        BotMessage response = client.conversation().askSync(
+            "conversation-0",
+            AskRequest
+                .builder()
+                .conversationMessageId(
+                    EntityIdBase
+                        .builder()
+                        .referenceId("message-0")
+                        .build()
+                )
+                .userId(
+                    EntityIdBase
+                        .builder()
+                        .referenceId("user-0")
+                        .build()
+                )
+                .text("How do I reset my password?")
+                .attachments(
+                    Optional.of(
+                        Arrays.asList(
+                            AttachmentRequest
+                                .builder()
+                                .type("image/png")
+                                .content("iVBORw0KGgo...".getBytes())
+                                .build()
+                        )
+                    )
+                )
+                .transientData(
+                    new HashMap<String, String>() {{
+                        put("userToken", "abcdef123");
+                        put("queryApiKey", "foobar456");
+                    }}
+                )
+                .timezone("America/New_York")
+                .build()
+        );
+        RecordedRequest request = server.takeRequest();
+        Assertions.assertNotNull(request);
+        Assertions.assertEquals("POST", request.getMethod());
+        // Validate request body
+        String actualRequestBody = request.getBody().readUtf8();
+        String expectedRequestBody = ""
+            + "{\n"
+            + "  \"conversationMessageId\": {\n"
+            + "    \"referenceId\": \"message-0\"\n"
+            + "  },\n"
+            + "  \"userId\": {\n"
+            + "    \"referenceId\": \"user-0\"\n"
+            + "  },\n"
+            + "  \"text\": \"How do I reset my password?\",\n"
+            + "  \"attachments\": [\n"
+            + "    {\n"
+            + "      \"type\": \"image/png\",\n"
+            + "      \"content\": \"iVBORw0KGgo...\"\n"
+            + "    }\n"
+            + "  ],\n"
+            + "  \"transientData\": {\n"
+            + "    \"userToken\": \"abcdef123\",\n"
+            + "    \"queryApiKey\": \"foobar456\"\n"
+            + "  },\n"
+            + "  \"timezone\": \"America/New_York\"\n"
+            + "}";
+        JsonNode actualJson = objectMapper.readTree(actualRequestBody);
+        JsonNode expectedJson = objectMapper.readTree(expectedRequestBody);
+        Assertions.assertEquals(expectedJson, actualJson, "Request body structure does not match expected");
+        if (actualJson.has("type") || actualJson.has("_type") || actualJson.has("kind")) {
+            String discriminator = null;
+            if (actualJson.has("type")) discriminator = actualJson.get("type").asText();
+            else if (actualJson.has("_type")) discriminator = actualJson.get("_type").asText();
+            else if (actualJson.has("kind")) discriminator = actualJson.get("kind").asText();
+            Assertions.assertNotNull(discriminator, "Union type should have a discriminator field");
+            Assertions.assertFalse(discriminator.isEmpty(), "Union discriminator should not be empty");
+        }
+        
+        if (!actualJson.isNull()) {
+            Assertions.assertTrue(actualJson.isObject() || actualJson.isArray() || actualJson.isValueNode(), "request should be a valid JSON value");
+        }
+        
+        if (actualJson.isArray()) {
+            Assertions.assertTrue(actualJson.size() >= 0, "Array should have valid size");
+        }
+        if (actualJson.isObject()) {
+            Assertions.assertTrue(actualJson.size() >= 0, "Object should have valid field count");
+        }
+        
+        // Validate response body
+        Assertions.assertNotNull(response, "Response should not be null");
+        String actualResponseJson = objectMapper.writeValueAsString(response);
+        String expectedResponseBody = ""
+            + "{\n"
+            + "  \"botMessageType\": \"BOT_RESPONSE\",\n"
+            + "  \"conversationMessageId\": {\n"
+            + "    \"referenceId\": \"message-1\",\n"
+            + "    \"appId\": \"myapp\",\n"
+            + "    \"organizationId\": \"acme\",\n"
+            + "    \"agentId\": \"support\",\n"
+            + "    \"type\": \"CONVERSATION_MESSAGE\"\n"
+            + "  },\n"
+            + "  \"status\": \"SENT\",\n"
+            + "  \"responses\": [\n"
+            + "    {\n"
+            + "      \"type\": \"text\",\n"
+            + "      \"text\": \"Hi! Go to acme.com/reset-password\"\n"
+            + "    }\n"
+            + "  ],\n"
+            + "  \"metadata\": {\n"
+            + "    \"followupQuestions\": [\n"
+            + "      \"What if I did not get the reset email?\"\n"
+            + "    ],\n"
+            + "    \"sources\": []\n"
+            + "  }\n"
             + "}";
         JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
         JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);

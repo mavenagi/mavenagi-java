@@ -16,6 +16,7 @@ import com.mavenagi.core.Nullable;
 import com.mavenagi.core.NullableNonemptyFilter;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.commons.types.EventCondition;
+import com.mavenagi.resources.commons.types.EventTriggerType;
 import com.mavenagi.resources.commons.types.FunctionVersionBinding;
 import com.mavenagi.resources.triggers.types.TriggerRateLimit;
 import com.mavenagi.resources.triggers.types.TriggerSchedule;
@@ -29,6 +30,8 @@ import java.util.Optional;
 @JsonDeserialize(builder = PartialUpdateRequest.Builder.class)
 public final class PartialUpdateRequest {
     private final Optional<String> appId;
+
+    private final Optional<EventTriggerType> type;
 
     private final Optional<Boolean> enabled;
 
@@ -46,6 +49,7 @@ public final class PartialUpdateRequest {
 
     private PartialUpdateRequest(
             Optional<String> appId,
+            Optional<EventTriggerType> type,
             Optional<Boolean> enabled,
             Optional<EventCondition> condition,
             Optional<TriggerSchedule> schedule,
@@ -54,6 +58,7 @@ public final class PartialUpdateRequest {
             Optional<FunctionVersionBinding> functionBinding,
             Map<String, Object> additionalProperties) {
         this.appId = appId;
+        this.type = type;
         this.enabled = enabled;
         this.condition = condition;
         this.schedule = schedule;
@@ -69,6 +74,16 @@ public final class PartialUpdateRequest {
     @JsonProperty("appId")
     public Optional<String> getAppId() {
         return appId;
+    }
+
+    /**
+     * @return The type of event the trigger handles. Only a trigger bound to a Function, after
+     * this request, takes it; for any other trigger the request fails with a 400, because
+     * the app that registered the trigger sets its type again on every install and update.
+     */
+    @JsonProperty("type")
+    public Optional<EventTriggerType> getType() {
+        return type;
     }
 
     /**
@@ -126,6 +141,11 @@ public final class PartialUpdateRequest {
     /**
      * @return The Function version to bind this trigger to. A null value unbinds it, so the app's
      * own handler runs it again.
+     * <p>Bind a Function only to a trigger that your own app created, for example through Agent
+     * Designer or the Maven MCP server. An installed app registers its triggers again on every
+     * install and update, which replaces what it set, so a trigger it owns can stop matching the
+     * Function. To run new code in place of such a trigger, create a new trigger owned by your app
+     * and bind that. The Function itself can belong to any app.</p>
      */
     @JsonIgnore
     public Optional<FunctionVersionBinding> getFunctionBinding() {
@@ -178,6 +198,7 @@ public final class PartialUpdateRequest {
 
     private boolean equalTo(PartialUpdateRequest other) {
         return appId.equals(other.appId)
+                && type.equals(other.type)
                 && enabled.equals(other.enabled)
                 && condition.equals(other.condition)
                 && schedule.equals(other.schedule)
@@ -190,6 +211,7 @@ public final class PartialUpdateRequest {
     public int hashCode() {
         return Objects.hash(
                 this.appId,
+                this.type,
                 this.enabled,
                 this.condition,
                 this.schedule,
@@ -211,6 +233,8 @@ public final class PartialUpdateRequest {
     public static final class Builder {
         private Optional<String> appId = Optional.empty();
 
+        private Optional<EventTriggerType> type = Optional.empty();
+
         private Optional<Boolean> enabled = Optional.empty();
 
         private Optional<EventCondition> condition = Optional.empty();
@@ -230,6 +254,7 @@ public final class PartialUpdateRequest {
 
         public Builder from(PartialUpdateRequest other) {
             appId(other.getAppId());
+            type(other.getType());
             enabled(other.getEnabled());
             condition(other.getCondition());
             schedule(other.getSchedule());
@@ -250,6 +275,22 @@ public final class PartialUpdateRequest {
 
         public Builder appId(String appId) {
             this.appId = Optional.ofNullable(appId);
+            return this;
+        }
+
+        /**
+         * <p>The type of event the trigger handles. Only a trigger bound to a Function, after
+         * this request, takes it; for any other trigger the request fails with a 400, because
+         * the app that registered the trigger sets its type again on every install and update.</p>
+         */
+        @JsonSetter(value = "type", nulls = Nulls.SKIP)
+        public Builder type(Optional<EventTriggerType> type) {
+            this.type = type;
+            return this;
+        }
+
+        public Builder type(EventTriggerType type) {
+            this.type = Optional.ofNullable(type);
             return this;
         }
 
@@ -370,6 +411,11 @@ public final class PartialUpdateRequest {
         /**
          * <p>The Function version to bind this trigger to. A null value unbinds it, so the app's
          * own handler runs it again.</p>
+         * <p>Bind a Function only to a trigger that your own app created, for example through Agent
+         * Designer or the Maven MCP server. An installed app registers its triggers again on every
+         * install and update, which replaces what it set, so a trigger it owns can stop matching the
+         * Function. To run new code in place of such a trigger, create a new trigger owned by your app
+         * and bind that. The Function itself can belong to any app.</p>
          */
         @JsonSetter(value = "functionBinding", nulls = Nulls.SKIP)
         public Builder functionBinding(Optional<FunctionVersionBinding> functionBinding) {
@@ -395,7 +441,7 @@ public final class PartialUpdateRequest {
 
         public PartialUpdateRequest build() {
             return new PartialUpdateRequest(
-                    appId, enabled, condition, schedule, wait, rateLimit, functionBinding, additionalProperties);
+                    appId, type, enabled, condition, schedule, wait, rateLimit, functionBinding, additionalProperties);
         }
     }
 }
