@@ -7,6 +7,9 @@ import com.mavenagi.core.ClientOptions;
 import com.mavenagi.core.RequestOptions;
 import com.mavenagi.resources.appdirectory.requests.GetAppSettingUploadUrlRequest;
 import com.mavenagi.resources.appdirectory.types.DirectoryAppsSearchRequest;
+import com.mavenagi.resources.appdirectory.types.DirectoryFunction;
+import com.mavenagi.resources.appdirectory.types.DirectoryFunctionsSearchRequest;
+import com.mavenagi.resources.appdirectory.types.DirectoryFunctionsSearchResponse;
 import com.mavenagi.resources.appdirectory.types.GetDirectoryAppSettingDownloadUrlResponse;
 import com.mavenagi.resources.appdirectory.types.GetDirectoryAppSettingUploadUrlResponse;
 import com.mavenagi.resources.appdirectory.types.InstallDirectoryAppRequest;
@@ -31,30 +34,119 @@ public class AppDirectoryClient {
     }
 
     /**
-     * Lists apps available to install on the agent, with filtering and pagination.
+     * Lists apps available to install on the agent, with filtering and pagination. Each result is a
+     * summary: <code>get</code> returns the app's full description, settings schema and instructions.
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
      */
     public AppsResponse search() {
         return this.rawClient.search().body();
     }
 
     /**
-     * Lists apps available to install on the agent, with filtering and pagination.
+     * Lists apps available to install on the agent, with filtering and pagination. Each result is a
+     * summary: <code>get</code> returns the app's full description, settings schema and instructions.
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
      */
     public AppsResponse search(DirectoryAppsSearchRequest request) {
         return this.rawClient.search(request).body();
     }
 
     /**
-     * Lists apps available to install on the agent, with filtering and pagination.
+     * Lists apps available to install on the agent, with filtering and pagination. Each result is a
+     * summary: <code>get</code> returns the app's full description, settings schema and instructions.
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
      */
     public AppsResponse search(DirectoryAppsSearchRequest request, RequestOptions requestOptions) {
         return this.rawClient.search(request, requestOptions).body();
     }
 
     /**
+     * Searches the Functions of the apps that <code>search</code> shows to the agent. Use it to find a
+     * Function to bind an action to.
+     * <p>Each result is a Function that has a published version, in an ACTIVE state, in an app that
+     * is not archived. Drafts, deleted Functions and INACTIVE Functions are not returned. Results
+     * are newest first by default.</p>
+     * <p>Only a Function whose <code>functionType</code> is <code>ACTION</code> can run an action. To return only those,
+     * set <code>filter.functionTypes</code> to <code>[ACTION]</code>.</p>
+     * <p>To bind an action to a result, the Function's app must be installed on the agent. If
+     * <code>installed</code> is <code>NOT_INSTALLED</code>, install the app with <code>install</code> first. Then create an action
+     * with <code>functionBinding.functionId</code> set to the result's <code>functionId</code> and
+     * <code>functionBinding.versionId</code> set to its <code>publishedVersionId</code>. The action's parameters must
+     * match the version's: read them, and the code, with <code>getFunction</code>.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
+     */
+    public DirectoryFunctionsSearchResponse searchFunctions() {
+        return this.rawClient.searchFunctions().body();
+    }
+
+    /**
+     * Searches the Functions of the apps that <code>search</code> shows to the agent. Use it to find a
+     * Function to bind an action to.
+     * <p>Each result is a Function that has a published version, in an ACTIVE state, in an app that
+     * is not archived. Drafts, deleted Functions and INACTIVE Functions are not returned. Results
+     * are newest first by default.</p>
+     * <p>Only a Function whose <code>functionType</code> is <code>ACTION</code> can run an action. To return only those,
+     * set <code>filter.functionTypes</code> to <code>[ACTION]</code>.</p>
+     * <p>To bind an action to a result, the Function's app must be installed on the agent. If
+     * <code>installed</code> is <code>NOT_INSTALLED</code>, install the app with <code>install</code> first. Then create an action
+     * with <code>functionBinding.functionId</code> set to the result's <code>functionId</code> and
+     * <code>functionBinding.versionId</code> set to its <code>publishedVersionId</code>. The action's parameters must
+     * match the version's: read them, and the code, with <code>getFunction</code>.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
+     */
+    public DirectoryFunctionsSearchResponse searchFunctions(DirectoryFunctionsSearchRequest request) {
+        return this.rawClient.searchFunctions(request).body();
+    }
+
+    /**
+     * Searches the Functions of the apps that <code>search</code> shows to the agent. Use it to find a
+     * Function to bind an action to.
+     * <p>Each result is a Function that has a published version, in an ACTIVE state, in an app that
+     * is not archived. Drafts, deleted Functions and INACTIVE Functions are not returned. Results
+     * are newest first by default.</p>
+     * <p>Only a Function whose <code>functionType</code> is <code>ACTION</code> can run an action. To return only those,
+     * set <code>filter.functionTypes</code> to <code>[ACTION]</code>.</p>
+     * <p>To bind an action to a result, the Function's app must be installed on the agent. If
+     * <code>installed</code> is <code>NOT_INSTALLED</code>, install the app with <code>install</code> first. Then create an action
+     * with <code>functionBinding.functionId</code> set to the result's <code>functionId</code> and
+     * <code>functionBinding.versionId</code> set to its <code>publishedVersionId</code>. The action's parameters must
+     * match the version's: read them, and the code, with <code>getFunction</code>.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
+     */
+    public DirectoryFunctionsSearchResponse searchFunctions(
+            DirectoryFunctionsSearchRequest request, RequestOptions requestOptions) {
+        return this.rawClient.searchFunctions(request, requestOptions).body();
+    }
+
+    /**
+     * Gets a Function of an app that <code>search</code> shows to the agent, with its published version, that
+     * version's parameters and code included. Returns 404 for a Function that <code>searchFunctions</code>
+     * does not return. Older versions and drafts are not returned.
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
+     */
+    public DirectoryFunction getFunction(String appId, String functionReferenceId) {
+        return this.rawClient.getFunction(appId, functionReferenceId).body();
+    }
+
+    /**
+     * Gets a Function of an app that <code>search</code> shows to the agent, with its published version, that
+     * version's parameters and code included. Returns 404 for a Function that <code>searchFunctions</code>
+     * does not return. Older versions and drafts are not returned.
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
+     */
+    public DirectoryFunction getFunction(String appId, String functionReferenceId, RequestOptions requestOptions) {
+        return this.rawClient
+                .getFunction(appId, functionReferenceId, requestOptions)
+                .body();
+    }
+
+    /**
      * Gets an app and its installation status for the agent.
      * <p>Before installing, read <code>installationInstructions</code> for what to gather and set up first, and
      * <code>settingsSchema</code> for the settings <code>install</code> takes.</p>
+     * <p><code>settings</code> returns each <code>HIDDEN</code> or <code>PARTIALLY_VISIBLE</code> entry as a secret reference
+     * (<code>&lt;kid&gt;:&lt;nonce&gt;:&lt;mac&gt;</code>), not the secret. The reference is new on every read, so a value that
+     * differs between two reads does not mean that the secret changed or leaked.</p>
      * <p>Installing is often not the last step. Once the app is installed:</p>
      * <ol>
      * <li>Follow <code>instructions</code>, the app's post-install steps, filled in for this agent. They can
@@ -85,6 +177,9 @@ public class AppDirectoryClient {
      * Gets an app and its installation status for the agent.
      * <p>Before installing, read <code>installationInstructions</code> for what to gather and set up first, and
      * <code>settingsSchema</code> for the settings <code>install</code> takes.</p>
+     * <p><code>settings</code> returns each <code>HIDDEN</code> or <code>PARTIALLY_VISIBLE</code> entry as a secret reference
+     * (<code>&lt;kid&gt;:&lt;nonce&gt;:&lt;mac&gt;</code>), not the secret. The reference is new on every read, so a value that
+     * differs between two reads does not mean that the secret changed or leaked.</p>
      * <p>Installing is often not the last step. Once the app is installed:</p>
      * <ol>
      * <li>Follow <code>instructions</code>, the app's post-install steps, filled in for this agent. They can
@@ -182,8 +277,10 @@ public class AppDirectoryClient {
     /**
      * Gets a presigned url for uploading a file app setting before installation.
      * Upload the file by sending its bytes in an HTTP PUT to the returned url.
-     * The file must be a PNG, JPEG or web font of at most 2 MB. Once uploaded, it is read back
-     * as the key's value, including for a key that was cleared.
+     * The file must be a PNG, JPEG, SVG or web font of at most 2 MB. Once uploaded, it is read back
+     * as the key's value, including for a key that was cleared. That value, like the returned
+     * download URL, serves the file as a download. An <code>&lt;img&gt;</code> element or a CSS <code>@font-face</code> rule
+     * shows it, but a browser that opens the URL directly downloads the file and does not show it.
      * <p><code>settingsKey</code> is the setting's full path in the app's settings schema. For an image inside a
      * <code>section</code>, join the section's key and the image's key with a dot, such as <code>branding.logo</code>.</p>
      */
@@ -195,8 +292,10 @@ public class AppDirectoryClient {
     /**
      * Gets a presigned url for uploading a file app setting before installation.
      * Upload the file by sending its bytes in an HTTP PUT to the returned url.
-     * The file must be a PNG, JPEG or web font of at most 2 MB. Once uploaded, it is read back
-     * as the key's value, including for a key that was cleared.
+     * The file must be a PNG, JPEG, SVG or web font of at most 2 MB. Once uploaded, it is read back
+     * as the key's value, including for a key that was cleared. That value, like the returned
+     * download URL, serves the file as a download. An <code>&lt;img&gt;</code> element or a CSS <code>@font-face</code> rule
+     * shows it, but a browser that opens the URL directly downloads the file and does not show it.
      * <p><code>settingsKey</code> is the setting's full path in the app's settings schema. For an image inside a
      * <code>section</code>, join the section's key and the image's key with a dot, such as <code>branding.logo</code>.</p>
      */

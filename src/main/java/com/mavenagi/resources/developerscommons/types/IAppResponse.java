@@ -3,10 +3,4 @@
  */
 package com.mavenagi.resources.developerscommons.types;
 
-import java.util.List;
-
-public interface IAppResponse extends IBaseDetailApp {
-    List<String> getRequestedPermissions();
-
-    int getInstallCount();
-}
+public interface IAppResponse extends IBaseDetailApp, IOwnedAppFields {}

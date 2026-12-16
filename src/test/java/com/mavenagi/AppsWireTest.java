@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mavenagi.MavenAGI;
 import com.mavenagi.core.ObjectMappers;
+import com.mavenagi.resources.apps.requests.AppLogoUploadUrlRequest;
+import com.mavenagi.resources.apps.types.AppLogoUploadUrlResponse;
 import com.mavenagi.resources.apps.types.AppPatchRequest;
 import com.mavenagi.resources.apps.types.AppRequest;
 import com.mavenagi.resources.apps.types.AppsSearchRequest;
@@ -46,7 +48,7 @@ public class AppsWireTest {
     public void testCreateOrUpdate() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"id\":\"order-lookup\",\"name\":\"Order lookup\",\"developerOrganizationId\":\"acme\",\"visibility\":\"IN_DEVELOPMENT\",\"shortDescription\":\"Looks up an order's status.\",\"categories\":[\"CUSTOMER_SUPPORT\"],\"capabilities\":[\"ACTIONS\"],\"links\":[],\"settingsSchema\":[{\"key\":\"apiKey\",\"type\":\"text\",\"displayName\":\"API key\"}],\"requestedPermissions\":[\"read:conversations\"],\"installCount\":0}"));
+            .setBody("{\"id\":\"order-lookup\",\"name\":\"Order lookup\",\"developerOrganizationId\":\"acme\",\"visibility\":\"IN_DEVELOPMENT\",\"shortDescription\":\"Looks up an order's status.\",\"categories\":[\"CUSTOMER_SUPPORT\"],\"capabilities\":[\"ACTIONS\"],\"links\":[],\"settingsSchema\":[{\"key\":\"apiKey\",\"type\":\"text\",\"displayName\":\"API key\"}],\"requestedPermissions\":[\"read:conversations\"],\"installCount\":0,\"deploymentType\":\"NONE\"}"));
         AppResponse response = client.apps().createOrUpdate(
             AppRequest
                 .builder()
@@ -158,7 +160,8 @@ public class AppsWireTest {
             + "  \"requestedPermissions\": [\n"
             + "    \"read:conversations\"\n"
             + "  ],\n"
-            + "  \"installCount\": 0\n"
+            + "  \"installCount\": 0,\n"
+            + "  \"deploymentType\": \"NONE\"\n"
             + "}";
         JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
         JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);
@@ -187,7 +190,7 @@ public class AppsWireTest {
     public void testGet() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"requestedPermissions\":[\"requestedPermissions\",\"requestedPermissions\"],\"installCount\":1,\"previewUrl\":\"previewUrl\",\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"creator\":{\"organizationId\":\"organizationId\",\"name\":\"name\",\"website\":\"website\",\"email\":\"email\",\"phone\":\"phone\"},\"visibility\":\"IN_DEVELOPMENT\",\"logoUrl\":\"logoUrl\",\"isAgentApp\":true,\"description\":\"description\",\"shortDescription\":\"shortDescription\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"],\"installationInstructions\":\"installationInstructions\",\"instructions\":\"instructions\",\"links\":[{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"},{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"}],\"settingsSchema\":[{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true},{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true}]}"));
+            .setBody("{\"previewUrl\":\"previewUrl\",\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"visibility\":\"IN_DEVELOPMENT\",\"isAgentApp\":true,\"shortDescription\":\"shortDescription\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"],\"description\":\"description\",\"creator\":{\"organizationId\":\"organizationId\",\"name\":\"name\",\"website\":\"website\",\"email\":\"email\",\"phone\":\"phone\"},\"logoUrl\":\"logoUrl\",\"installationInstructions\":\"installationInstructions\",\"instructions\":\"instructions\",\"links\":[{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"},{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"}],\"settingsSchema\":[{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true},{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true}],\"requestedPermissions\":[\"requestedPermissions\",\"requestedPermissions\"],\"installCount\":1,\"deploymentType\":\"VERCEL_AND_GITHUB\"}"));
         App response = client.apps().get("appId");
         RecordedRequest request = server.takeRequest();
         Assertions.assertNotNull(request);
@@ -198,26 +201,12 @@ public class AppsWireTest {
         String actualResponseJson = objectMapper.writeValueAsString(response);
         String expectedResponseBody = ""
             + "{\n"
-            + "  \"requestedPermissions\": [\n"
-            + "    \"requestedPermissions\",\n"
-            + "    \"requestedPermissions\"\n"
-            + "  ],\n"
-            + "  \"installCount\": 1,\n"
             + "  \"previewUrl\": \"previewUrl\",\n"
             + "  \"id\": \"id\",\n"
             + "  \"name\": \"name\",\n"
             + "  \"developerOrganizationId\": \"developerOrganizationId\",\n"
-            + "  \"creator\": {\n"
-            + "    \"organizationId\": \"organizationId\",\n"
-            + "    \"name\": \"name\",\n"
-            + "    \"website\": \"website\",\n"
-            + "    \"email\": \"email\",\n"
-            + "    \"phone\": \"phone\"\n"
-            + "  },\n"
             + "  \"visibility\": \"IN_DEVELOPMENT\",\n"
-            + "  \"logoUrl\": \"logoUrl\",\n"
             + "  \"isAgentApp\": true,\n"
-            + "  \"description\": \"description\",\n"
             + "  \"shortDescription\": \"shortDescription\",\n"
             + "  \"categories\": [\n"
             + "    \"COMMUNICATION\",\n"
@@ -227,6 +216,15 @@ public class AppsWireTest {
             + "    \"ACTIONS\",\n"
             + "    \"ACTIONS\"\n"
             + "  ],\n"
+            + "  \"description\": \"description\",\n"
+            + "  \"creator\": {\n"
+            + "    \"organizationId\": \"organizationId\",\n"
+            + "    \"name\": \"name\",\n"
+            + "    \"website\": \"website\",\n"
+            + "    \"email\": \"email\",\n"
+            + "    \"phone\": \"phone\"\n"
+            + "  },\n"
+            + "  \"logoUrl\": \"logoUrl\",\n"
             + "  \"installationInstructions\": \"installationInstructions\",\n"
             + "  \"instructions\": \"instructions\",\n"
             + "  \"links\": [\n"
@@ -288,7 +286,13 @@ public class AppsWireTest {
             + "      \"visibility\": \"VISIBLE\",\n"
             + "      \"required\": true\n"
             + "    }\n"
-            + "  ]\n"
+            + "  ],\n"
+            + "  \"requestedPermissions\": [\n"
+            + "    \"requestedPermissions\",\n"
+            + "    \"requestedPermissions\"\n"
+            + "  ],\n"
+            + "  \"installCount\": 1,\n"
+            + "  \"deploymentType\": \"VERCEL_AND_GITHUB\"\n"
             + "}";
         JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
         JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);
@@ -317,7 +321,7 @@ public class AppsWireTest {
     public void testPatch() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"requestedPermissions\":[\"requestedPermissions\",\"requestedPermissions\"],\"installCount\":1,\"previewUrl\":\"previewUrl\",\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"creator\":{\"organizationId\":\"organizationId\",\"name\":\"name\",\"website\":\"website\",\"email\":\"email\",\"phone\":\"phone\"},\"visibility\":\"IN_DEVELOPMENT\",\"logoUrl\":\"logoUrl\",\"isAgentApp\":true,\"description\":\"description\",\"shortDescription\":\"shortDescription\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"],\"installationInstructions\":\"installationInstructions\",\"instructions\":\"instructions\",\"links\":[{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"},{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"}],\"settingsSchema\":[{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true},{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true}]}"));
+            .setBody("{\"previewUrl\":\"previewUrl\",\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"visibility\":\"IN_DEVELOPMENT\",\"isAgentApp\":true,\"shortDescription\":\"shortDescription\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"],\"description\":\"description\",\"creator\":{\"organizationId\":\"organizationId\",\"name\":\"name\",\"website\":\"website\",\"email\":\"email\",\"phone\":\"phone\"},\"logoUrl\":\"logoUrl\",\"installationInstructions\":\"installationInstructions\",\"instructions\":\"instructions\",\"links\":[{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"},{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"}],\"settingsSchema\":[{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true},{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true}],\"requestedPermissions\":[\"requestedPermissions\",\"requestedPermissions\"],\"installCount\":1,\"deploymentType\":\"VERCEL_AND_GITHUB\"}"));
         AppResponse response = client.apps().patch(
             "appId",
             AppPatchRequest
@@ -359,26 +363,12 @@ public class AppsWireTest {
         String actualResponseJson = objectMapper.writeValueAsString(response);
         String expectedResponseBody = ""
             + "{\n"
-            + "  \"requestedPermissions\": [\n"
-            + "    \"requestedPermissions\",\n"
-            + "    \"requestedPermissions\"\n"
-            + "  ],\n"
-            + "  \"installCount\": 1,\n"
             + "  \"previewUrl\": \"previewUrl\",\n"
             + "  \"id\": \"id\",\n"
             + "  \"name\": \"name\",\n"
             + "  \"developerOrganizationId\": \"developerOrganizationId\",\n"
-            + "  \"creator\": {\n"
-            + "    \"organizationId\": \"organizationId\",\n"
-            + "    \"name\": \"name\",\n"
-            + "    \"website\": \"website\",\n"
-            + "    \"email\": \"email\",\n"
-            + "    \"phone\": \"phone\"\n"
-            + "  },\n"
             + "  \"visibility\": \"IN_DEVELOPMENT\",\n"
-            + "  \"logoUrl\": \"logoUrl\",\n"
             + "  \"isAgentApp\": true,\n"
-            + "  \"description\": \"description\",\n"
             + "  \"shortDescription\": \"shortDescription\",\n"
             + "  \"categories\": [\n"
             + "    \"COMMUNICATION\",\n"
@@ -388,6 +378,15 @@ public class AppsWireTest {
             + "    \"ACTIONS\",\n"
             + "    \"ACTIONS\"\n"
             + "  ],\n"
+            + "  \"description\": \"description\",\n"
+            + "  \"creator\": {\n"
+            + "    \"organizationId\": \"organizationId\",\n"
+            + "    \"name\": \"name\",\n"
+            + "    \"website\": \"website\",\n"
+            + "    \"email\": \"email\",\n"
+            + "    \"phone\": \"phone\"\n"
+            + "  },\n"
+            + "  \"logoUrl\": \"logoUrl\",\n"
             + "  \"installationInstructions\": \"installationInstructions\",\n"
             + "  \"instructions\": \"instructions\",\n"
             + "  \"links\": [\n"
@@ -449,7 +448,13 @@ public class AppsWireTest {
             + "      \"visibility\": \"VISIBLE\",\n"
             + "      \"required\": true\n"
             + "    }\n"
-            + "  ]\n"
+            + "  ],\n"
+            + "  \"requestedPermissions\": [\n"
+            + "    \"requestedPermissions\",\n"
+            + "    \"requestedPermissions\"\n"
+            + "  ],\n"
+            + "  \"installCount\": 1,\n"
+            + "  \"deploymentType\": \"VERCEL_AND_GITHUB\"\n"
             + "}";
         JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
         JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);
@@ -478,7 +483,7 @@ public class AppsWireTest {
     public void testSearch() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"apps\":[{\"requestedPermissions\":[\"requestedPermissions\",\"requestedPermissions\"],\"installCount\":1,\"previewUrl\":\"previewUrl\",\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"creator\":{\"organizationId\":\"organizationId\",\"name\":\"name\",\"website\":\"website\",\"email\":\"email\",\"phone\":\"phone\"},\"visibility\":\"IN_DEVELOPMENT\",\"logoUrl\":\"logoUrl\",\"isAgentApp\":true,\"description\":\"description\",\"shortDescription\":\"shortDescription\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"],\"installationInstructions\":\"installationInstructions\",\"instructions\":\"instructions\",\"links\":[{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"},{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"}],\"settingsSchema\":[{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true},{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true}]},{\"requestedPermissions\":[\"requestedPermissions\",\"requestedPermissions\"],\"installCount\":1,\"previewUrl\":\"previewUrl\",\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"creator\":{\"organizationId\":\"organizationId\",\"name\":\"name\",\"website\":\"website\",\"email\":\"email\",\"phone\":\"phone\"},\"visibility\":\"IN_DEVELOPMENT\",\"logoUrl\":\"logoUrl\",\"isAgentApp\":true,\"description\":\"description\",\"shortDescription\":\"shortDescription\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"],\"installationInstructions\":\"installationInstructions\",\"instructions\":\"instructions\",\"links\":[{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"},{\"title\":\"title\",\"description\":\"description\",\"url\":\"url\"}],\"settingsSchema\":[{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true},{\"type\":\"text\",\"defaultValue\":\"defaultValue\",\"validation\":{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},\"validations\":[{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"},{\"pattern\":\"pattern\",\"errorMessage\":\"errorMessage\"}],\"key\":\"key\",\"displayName\":\"displayName\",\"description\":\"description\",\"visibility\":\"VISIBLE\",\"required\":true}]}],\"number\":1,\"size\":1,\"totalElements\":1000000,\"totalPages\":1}"));
+            .setBody("{\"apps\":[{\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"visibility\":\"IN_DEVELOPMENT\",\"isAgentApp\":true,\"shortDescription\":\"shortDescription\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"],\"requestedPermissions\":[\"requestedPermissions\",\"requestedPermissions\"],\"installCount\":1,\"deploymentType\":\"VERCEL_AND_GITHUB\"},{\"id\":\"id\",\"name\":\"name\",\"developerOrganizationId\":\"developerOrganizationId\",\"visibility\":\"IN_DEVELOPMENT\",\"isAgentApp\":true,\"shortDescription\":\"shortDescription\",\"categories\":[\"COMMUNICATION\",\"COMMUNICATION\"],\"capabilities\":[\"ACTIONS\",\"ACTIONS\"],\"requestedPermissions\":[\"requestedPermissions\",\"requestedPermissions\"],\"installCount\":1,\"deploymentType\":\"VERCEL_AND_GITHUB\"}],\"number\":1,\"size\":1,\"totalElements\":1000000,\"totalPages\":1}"));
         AppsSearchResponse response = client.apps().search(
             AppsSearchRequest
                 .builder()
@@ -521,26 +526,11 @@ public class AppsWireTest {
             + "{\n"
             + "  \"apps\": [\n"
             + "    {\n"
-            + "      \"requestedPermissions\": [\n"
-            + "        \"requestedPermissions\",\n"
-            + "        \"requestedPermissions\"\n"
-            + "      ],\n"
-            + "      \"installCount\": 1,\n"
-            + "      \"previewUrl\": \"previewUrl\",\n"
             + "      \"id\": \"id\",\n"
             + "      \"name\": \"name\",\n"
             + "      \"developerOrganizationId\": \"developerOrganizationId\",\n"
-            + "      \"creator\": {\n"
-            + "        \"organizationId\": \"organizationId\",\n"
-            + "        \"name\": \"name\",\n"
-            + "        \"website\": \"website\",\n"
-            + "        \"email\": \"email\",\n"
-            + "        \"phone\": \"phone\"\n"
-            + "      },\n"
             + "      \"visibility\": \"IN_DEVELOPMENT\",\n"
-            + "      \"logoUrl\": \"logoUrl\",\n"
             + "      \"isAgentApp\": true,\n"
-            + "      \"description\": \"description\",\n"
             + "      \"shortDescription\": \"shortDescription\",\n"
             + "      \"categories\": [\n"
             + "        \"COMMUNICATION\",\n"
@@ -550,90 +540,19 @@ public class AppsWireTest {
             + "        \"ACTIONS\",\n"
             + "        \"ACTIONS\"\n"
             + "      ],\n"
-            + "      \"installationInstructions\": \"installationInstructions\",\n"
-            + "      \"instructions\": \"instructions\",\n"
-            + "      \"links\": [\n"
-            + "        {\n"
-            + "          \"title\": \"title\",\n"
-            + "          \"description\": \"description\",\n"
-            + "          \"url\": \"url\"\n"
-            + "        },\n"
-            + "        {\n"
-            + "          \"title\": \"title\",\n"
-            + "          \"description\": \"description\",\n"
-            + "          \"url\": \"url\"\n"
-            + "        }\n"
+            + "      \"requestedPermissions\": [\n"
+            + "        \"requestedPermissions\",\n"
+            + "        \"requestedPermissions\"\n"
             + "      ],\n"
-            + "      \"settingsSchema\": [\n"
-            + "        {\n"
-            + "          \"type\": \"text\",\n"
-            + "          \"defaultValue\": \"defaultValue\",\n"
-            + "          \"validation\": {\n"
-            + "            \"pattern\": \"pattern\",\n"
-            + "            \"errorMessage\": \"errorMessage\"\n"
-            + "          },\n"
-            + "          \"validations\": [\n"
-            + "            {\n"
-            + "              \"pattern\": \"pattern\",\n"
-            + "              \"errorMessage\": \"errorMessage\"\n"
-            + "            },\n"
-            + "            {\n"
-            + "              \"pattern\": \"pattern\",\n"
-            + "              \"errorMessage\": \"errorMessage\"\n"
-            + "            }\n"
-            + "          ],\n"
-            + "          \"key\": \"key\",\n"
-            + "          \"displayName\": \"displayName\",\n"
-            + "          \"description\": \"description\",\n"
-            + "          \"visibility\": \"VISIBLE\",\n"
-            + "          \"required\": true\n"
-            + "        },\n"
-            + "        {\n"
-            + "          \"type\": \"text\",\n"
-            + "          \"defaultValue\": \"defaultValue\",\n"
-            + "          \"validation\": {\n"
-            + "            \"pattern\": \"pattern\",\n"
-            + "            \"errorMessage\": \"errorMessage\"\n"
-            + "          },\n"
-            + "          \"validations\": [\n"
-            + "            {\n"
-            + "              \"pattern\": \"pattern\",\n"
-            + "              \"errorMessage\": \"errorMessage\"\n"
-            + "            },\n"
-            + "            {\n"
-            + "              \"pattern\": \"pattern\",\n"
-            + "              \"errorMessage\": \"errorMessage\"\n"
-            + "            }\n"
-            + "          ],\n"
-            + "          \"key\": \"key\",\n"
-            + "          \"displayName\": \"displayName\",\n"
-            + "          \"description\": \"description\",\n"
-            + "          \"visibility\": \"VISIBLE\",\n"
-            + "          \"required\": true\n"
-            + "        }\n"
-            + "      ]\n"
+            + "      \"installCount\": 1,\n"
+            + "      \"deploymentType\": \"VERCEL_AND_GITHUB\"\n"
             + "    },\n"
             + "    {\n"
-            + "      \"requestedPermissions\": [\n"
-            + "        \"requestedPermissions\",\n"
-            + "        \"requestedPermissions\"\n"
-            + "      ],\n"
-            + "      \"installCount\": 1,\n"
-            + "      \"previewUrl\": \"previewUrl\",\n"
             + "      \"id\": \"id\",\n"
             + "      \"name\": \"name\",\n"
             + "      \"developerOrganizationId\": \"developerOrganizationId\",\n"
-            + "      \"creator\": {\n"
-            + "        \"organizationId\": \"organizationId\",\n"
-            + "        \"name\": \"name\",\n"
-            + "        \"website\": \"website\",\n"
-            + "        \"email\": \"email\",\n"
-            + "        \"phone\": \"phone\"\n"
-            + "      },\n"
             + "      \"visibility\": \"IN_DEVELOPMENT\",\n"
-            + "      \"logoUrl\": \"logoUrl\",\n"
             + "      \"isAgentApp\": true,\n"
-            + "      \"description\": \"description\",\n"
             + "      \"shortDescription\": \"shortDescription\",\n"
             + "      \"categories\": [\n"
             + "        \"COMMUNICATION\",\n"
@@ -643,68 +562,12 @@ public class AppsWireTest {
             + "        \"ACTIONS\",\n"
             + "        \"ACTIONS\"\n"
             + "      ],\n"
-            + "      \"installationInstructions\": \"installationInstructions\",\n"
-            + "      \"instructions\": \"instructions\",\n"
-            + "      \"links\": [\n"
-            + "        {\n"
-            + "          \"title\": \"title\",\n"
-            + "          \"description\": \"description\",\n"
-            + "          \"url\": \"url\"\n"
-            + "        },\n"
-            + "        {\n"
-            + "          \"title\": \"title\",\n"
-            + "          \"description\": \"description\",\n"
-            + "          \"url\": \"url\"\n"
-            + "        }\n"
+            + "      \"requestedPermissions\": [\n"
+            + "        \"requestedPermissions\",\n"
+            + "        \"requestedPermissions\"\n"
             + "      ],\n"
-            + "      \"settingsSchema\": [\n"
-            + "        {\n"
-            + "          \"type\": \"text\",\n"
-            + "          \"defaultValue\": \"defaultValue\",\n"
-            + "          \"validation\": {\n"
-            + "            \"pattern\": \"pattern\",\n"
-            + "            \"errorMessage\": \"errorMessage\"\n"
-            + "          },\n"
-            + "          \"validations\": [\n"
-            + "            {\n"
-            + "              \"pattern\": \"pattern\",\n"
-            + "              \"errorMessage\": \"errorMessage\"\n"
-            + "            },\n"
-            + "            {\n"
-            + "              \"pattern\": \"pattern\",\n"
-            + "              \"errorMessage\": \"errorMessage\"\n"
-            + "            }\n"
-            + "          ],\n"
-            + "          \"key\": \"key\",\n"
-            + "          \"displayName\": \"displayName\",\n"
-            + "          \"description\": \"description\",\n"
-            + "          \"visibility\": \"VISIBLE\",\n"
-            + "          \"required\": true\n"
-            + "        },\n"
-            + "        {\n"
-            + "          \"type\": \"text\",\n"
-            + "          \"defaultValue\": \"defaultValue\",\n"
-            + "          \"validation\": {\n"
-            + "            \"pattern\": \"pattern\",\n"
-            + "            \"errorMessage\": \"errorMessage\"\n"
-            + "          },\n"
-            + "          \"validations\": [\n"
-            + "            {\n"
-            + "              \"pattern\": \"pattern\",\n"
-            + "              \"errorMessage\": \"errorMessage\"\n"
-            + "            },\n"
-            + "            {\n"
-            + "              \"pattern\": \"pattern\",\n"
-            + "              \"errorMessage\": \"errorMessage\"\n"
-            + "            }\n"
-            + "          ],\n"
-            + "          \"key\": \"key\",\n"
-            + "          \"displayName\": \"displayName\",\n"
-            + "          \"description\": \"description\",\n"
-            + "          \"visibility\": \"VISIBLE\",\n"
-            + "          \"required\": true\n"
-            + "        }\n"
-            + "      ]\n"
+            + "      \"installCount\": 1,\n"
+            + "      \"deploymentType\": \"VERCEL_AND_GITHUB\"\n"
             + "    }\n"
             + "  ],\n"
             + "  \"number\": 1,\n"
@@ -741,6 +604,93 @@ public class AppsWireTest {
             .setResponseCode(200)
             .setBody("{}"));
         client.apps().delete("appId");
+        RecordedRequest request = server.takeRequest();
+        Assertions.assertNotNull(request);
+        Assertions.assertEquals("DELETE", request.getMethod());
+    }
+    @Test
+    public void testGetLogoUploadUrl() throws Exception {
+        server.enqueue(new MockResponse()
+            .setResponseCode(200)
+            .setBody("{\"uploadUrl\":\"https://storage.example.com/apps/order-lookup/logo?signature=upload\",\"logoUrl\":\"https://storage.example.com/apps/order-lookup/logo?signature=read\"}"));
+        AppLogoUploadUrlResponse response = client.apps().getLogoUploadUrl(
+            "order-lookup",
+            AppLogoUploadUrlRequest
+                .builder()
+                .contentType("image/png")
+                .contentLength(20480)
+                .build()
+        );
+        RecordedRequest request = server.takeRequest();
+        Assertions.assertNotNull(request);
+        Assertions.assertEquals("POST", request.getMethod());
+        // Validate request body
+        String actualRequestBody = request.getBody().readUtf8();
+        String expectedRequestBody = ""
+            + "{\n"
+            + "  \"contentType\": \"image/png\",\n"
+            + "  \"contentLength\": 20480\n"
+            + "}";
+        JsonNode actualJson = objectMapper.readTree(actualRequestBody);
+        JsonNode expectedJson = objectMapper.readTree(expectedRequestBody);
+        Assertions.assertEquals(expectedJson, actualJson, "Request body structure does not match expected");
+        if (actualJson.has("type") || actualJson.has("_type") || actualJson.has("kind")) {
+            String discriminator = null;
+            if (actualJson.has("type")) discriminator = actualJson.get("type").asText();
+            else if (actualJson.has("_type")) discriminator = actualJson.get("_type").asText();
+            else if (actualJson.has("kind")) discriminator = actualJson.get("kind").asText();
+            Assertions.assertNotNull(discriminator, "Union type should have a discriminator field");
+            Assertions.assertFalse(discriminator.isEmpty(), "Union discriminator should not be empty");
+        }
+        
+        if (!actualJson.isNull()) {
+            Assertions.assertTrue(actualJson.isObject() || actualJson.isArray() || actualJson.isValueNode(), "request should be a valid JSON value");
+        }
+        
+        if (actualJson.isArray()) {
+            Assertions.assertTrue(actualJson.size() >= 0, "Array should have valid size");
+        }
+        if (actualJson.isObject()) {
+            Assertions.assertTrue(actualJson.size() >= 0, "Object should have valid field count");
+        }
+        
+        // Validate response body
+        Assertions.assertNotNull(response, "Response should not be null");
+        String actualResponseJson = objectMapper.writeValueAsString(response);
+        String expectedResponseBody = ""
+            + "{\n"
+            + "  \"uploadUrl\": \"https://storage.example.com/apps/order-lookup/logo?signature=upload\",\n"
+            + "  \"logoUrl\": \"https://storage.example.com/apps/order-lookup/logo?signature=read\"\n"
+            + "}";
+        JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
+        JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);
+        Assertions.assertEquals(expectedResponseNode, actualResponseNode, "Response body structure does not match expected");
+        if (actualResponseNode.has("type") || actualResponseNode.has("_type") || actualResponseNode.has("kind")) {
+            String discriminator = null;
+            if (actualResponseNode.has("type")) discriminator = actualResponseNode.get("type").asText();
+            else if (actualResponseNode.has("_type")) discriminator = actualResponseNode.get("_type").asText();
+            else if (actualResponseNode.has("kind")) discriminator = actualResponseNode.get("kind").asText();
+            Assertions.assertNotNull(discriminator, "Union type should have a discriminator field");
+            Assertions.assertFalse(discriminator.isEmpty(), "Union discriminator should not be empty");
+        }
+        
+        if (!actualResponseNode.isNull()) {
+            Assertions.assertTrue(actualResponseNode.isObject() || actualResponseNode.isArray() || actualResponseNode.isValueNode(), "response should be a valid JSON value");
+        }
+        
+        if (actualResponseNode.isArray()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Array should have valid size");
+        }
+        if (actualResponseNode.isObject()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Object should have valid field count");
+        }
+    }
+    @Test
+    public void testDeleteLogo() throws Exception {
+        server.enqueue(new MockResponse()
+            .setResponseCode(200)
+            .setBody("{}"));
+        client.apps().deleteLogo("appId");
         RecordedRequest request = server.takeRequest();
         Assertions.assertNotNull(request);
         Assertions.assertEquals("DELETE", request.getMethod());

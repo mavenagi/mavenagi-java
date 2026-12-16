@@ -98,7 +98,7 @@ public final class AgentVariantCommitRequest {
     }
 
     /**
-     * @return Whether to clear the source's working set. Defaults to true. Set false to commit a clean copy, e.g. for a simulator, while the user keeps editing the source.
+     * @return Whether to clear the source's working set. Defaults to true. Set false to commit a clean copy, e.g. for a simulator, while the user keeps editing the source. This adds a variant, so archive the copy when its test is complete.
      */
     @JsonProperty("clearWorkingSet")
     public Optional<Boolean> getClearWorkingSet() {
@@ -196,7 +196,7 @@ public final class AgentVariantCommitRequest {
         _FinalStage description(String description);
 
         /**
-         * <p>Whether to clear the source's working set. Defaults to true. Set false to commit a clean copy, e.g. for a simulator, while the user keeps editing the source.</p>
+         * <p>Whether to clear the source's working set. Defaults to true. Set false to commit a clean copy, e.g. for a simulator, while the user keeps editing the source. This adds a variant, so archive the copy when its test is complete.</p>
          */
         _FinalStage clearWorkingSet(Optional<Boolean> clearWorkingSet);
 
@@ -301,7 +301,7 @@ public final class AgentVariantCommitRequest {
         }
 
         /**
-         * <p>Whether to clear the source's working set. Defaults to true. Set false to commit a clean copy, e.g. for a simulator, while the user keeps editing the source.</p>
+         * <p>Whether to clear the source's working set. Defaults to true. Set false to commit a clean copy, e.g. for a simulator, while the user keeps editing the source. This adds a variant, so archive the copy when its test is complete.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -311,7 +311,7 @@ public final class AgentVariantCommitRequest {
         }
 
         /**
-         * <p>Whether to clear the source's working set. Defaults to true. Set false to commit a clean copy, e.g. for a simulator, while the user keeps editing the source.</p>
+         * <p>Whether to clear the source's working set. Defaults to true. Set false to commit a clean copy, e.g. for a simulator, while the user keeps editing the source. This adds a variant, so archive the copy when its test is complete.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "clearWorkingSet", nulls = Nulls.SKIP)

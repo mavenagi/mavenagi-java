@@ -53,9 +53,10 @@ public final class InstallDirectoryAppRequest {
      * <p>Inside a <code>oneOf</code>, only the fields of the option its <code>type</code> selects are checked, and inside
      * a <code>complexarray</code> each item's fields are. Sending an empty object installs an app with no
      * required settings.</p>
-     * <p>Sensitive entries are returned redacted by <code>get</code>, and sending one back unchanged here is a
-     * no-op that keeps the stored value, so a settings object can be read, edited and written
-     * back whole. See <code>MarketplaceAppDetail.settings</code> for what is redacted and how.</p>
+     * <p><code>get</code> returns each secret entry as a secret reference (a new one on every read), not the
+     * secret. Sending a reference back unchanged here keeps the stored secret, so a settings
+     * object can be read, edited and written back whole. See <code>MarketplaceAppDetail.settings</code> for
+     * what each entry returns.</p>
      * <p>The value's JSON type follows the entry's <code>type</code>:</p>
      * <p>| Entry type | Value |
      * | --- | --- |
@@ -143,9 +144,10 @@ public final class InstallDirectoryAppRequest {
          * <p>Inside a <code>oneOf</code>, only the fields of the option its <code>type</code> selects are checked, and inside
          * a <code>complexarray</code> each item's fields are. Sending an empty object installs an app with no
          * required settings.</p>
-         * <p>Sensitive entries are returned redacted by <code>get</code>, and sending one back unchanged here is a
-         * no-op that keeps the stored value, so a settings object can be read, edited and written
-         * back whole. See <code>MarketplaceAppDetail.settings</code> for what is redacted and how.</p>
+         * <p><code>get</code> returns each secret entry as a secret reference (a new one on every read), not the
+         * secret. Sending a reference back unchanged here keeps the stored secret, so a settings
+         * object can be read, edited and written back whole. See <code>MarketplaceAppDetail.settings</code> for
+         * what each entry returns.</p>
          * <p>The value's JSON type follows the entry's <code>type</code>:</p>
          * <p>| Entry type | Value |
          * | --- | --- |
@@ -222,9 +224,10 @@ public final class InstallDirectoryAppRequest {
          * <p>Inside a <code>oneOf</code>, only the fields of the option its <code>type</code> selects are checked, and inside
          * a <code>complexarray</code> each item's fields are. Sending an empty object installs an app with no
          * required settings.</p>
-         * <p>Sensitive entries are returned redacted by <code>get</code>, and sending one back unchanged here is a
-         * no-op that keeps the stored value, so a settings object can be read, edited and written
-         * back whole. See <code>MarketplaceAppDetail.settings</code> for what is redacted and how.</p>
+         * <p><code>get</code> returns each secret entry as a secret reference (a new one on every read), not the
+         * secret. Sending a reference back unchanged here keeps the stored secret, so a settings
+         * object can be read, edited and written back whole. See <code>MarketplaceAppDetail.settings</code> for
+         * what each entry returns.</p>
          * <p>The value's JSON type follows the entry's <code>type</code>:</p>
          * <p>| Entry type | Value |
          * | --- | --- |
@@ -275,9 +278,10 @@ public final class InstallDirectoryAppRequest {
          * <p>Inside a <code>oneOf</code>, only the fields of the option its <code>type</code> selects are checked, and inside
          * a <code>complexarray</code> each item's fields are. Sending an empty object installs an app with no
          * required settings.</p>
-         * <p>Sensitive entries are returned redacted by <code>get</code>, and sending one back unchanged here is a
-         * no-op that keeps the stored value, so a settings object can be read, edited and written
-         * back whole. See <code>MarketplaceAppDetail.settings</code> for what is redacted and how.</p>
+         * <p><code>get</code> returns each secret entry as a secret reference (a new one on every read), not the
+         * secret. Sending a reference back unchanged here keeps the stored secret, so a settings
+         * object can be read, edited and written back whole. See <code>MarketplaceAppDetail.settings</code> for
+         * what each entry returns.</p>
          * <p>The value's JSON type follows the entry's <code>type</code>:</p>
          * <p>| Entry type | Value |
          * | --- | --- |

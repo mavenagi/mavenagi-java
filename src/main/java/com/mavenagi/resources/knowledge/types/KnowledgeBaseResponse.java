@@ -176,7 +176,17 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
     }
 
     /**
-     * @return ID of the knowledge base version that is currently active. Documents can be fetched using this version ID.
+     * @return ID of the most recent knowledge base version finalized with status <code>SUCCEEDED</code>. Finalizing
+     * a version as <code>FAILED</code> or <code>CANCELED</code> does not change it. Before the first successful
+     * finalize, it names the placeholder version created with the knowledge base; the first
+     * <code>createKnowledgeBaseVersion</code> call marks that placeholder <code>FAILED</code> if it is still pending.
+     * A successfully finalized version may still be indexing, and until it publishes the agent
+     * keeps serving the version published before it.
+     * To find the serving version, call <code>listKnowledgeBaseVersions</code> and take the newest version
+     * whose <code>indexingState.status</code> is <code>PUBLISHED</code>; older versions can stay <code>PUBLISHED</code>. If none
+     * is <code>PUBLISHED</code>, take the newest version whose <code>status</code> is <code>SUCCEEDED</code> and that has no
+     * <code>indexingState</code>: it was created without versioned indexing. If there is neither, no
+     * version is serving yet.
      */
     @JsonProperty("activeVersionId")
     public Optional<EntityId> getActiveVersionId() {
@@ -439,7 +449,17 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
         _FinalStage updatedBy(ChangeAuthor updatedBy);
 
         /**
-         * <p>ID of the knowledge base version that is currently active. Documents can be fetched using this version ID.</p>
+         * <p>ID of the most recent knowledge base version finalized with status <code>SUCCEEDED</code>. Finalizing
+         * a version as <code>FAILED</code> or <code>CANCELED</code> does not change it. Before the first successful
+         * finalize, it names the placeholder version created with the knowledge base; the first
+         * <code>createKnowledgeBaseVersion</code> call marks that placeholder <code>FAILED</code> if it is still pending.
+         * A successfully finalized version may still be indexing, and until it publishes the agent
+         * keeps serving the version published before it.
+         * To find the serving version, call <code>listKnowledgeBaseVersions</code> and take the newest version
+         * whose <code>indexingState.status</code> is <code>PUBLISHED</code>; older versions can stay <code>PUBLISHED</code>. If none
+         * is <code>PUBLISHED</code>, take the newest version whose <code>status</code> is <code>SUCCEEDED</code> and that has no
+         * <code>indexingState</code>: it was created without versioned indexing. If there is neither, no
+         * version is serving yet.</p>
          */
         _FinalStage activeVersionId(Optional<EntityId> activeVersionId);
 
@@ -910,7 +930,17 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
         }
 
         /**
-         * <p>ID of the knowledge base version that is currently active. Documents can be fetched using this version ID.</p>
+         * <p>ID of the most recent knowledge base version finalized with status <code>SUCCEEDED</code>. Finalizing
+         * a version as <code>FAILED</code> or <code>CANCELED</code> does not change it. Before the first successful
+         * finalize, it names the placeholder version created with the knowledge base; the first
+         * <code>createKnowledgeBaseVersion</code> call marks that placeholder <code>FAILED</code> if it is still pending.
+         * A successfully finalized version may still be indexing, and until it publishes the agent
+         * keeps serving the version published before it.
+         * To find the serving version, call <code>listKnowledgeBaseVersions</code> and take the newest version
+         * whose <code>indexingState.status</code> is <code>PUBLISHED</code>; older versions can stay <code>PUBLISHED</code>. If none
+         * is <code>PUBLISHED</code>, take the newest version whose <code>status</code> is <code>SUCCEEDED</code> and that has no
+         * <code>indexingState</code>: it was created without versioned indexing. If there is neither, no
+         * version is serving yet.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -920,7 +950,17 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
         }
 
         /**
-         * <p>ID of the knowledge base version that is currently active. Documents can be fetched using this version ID.</p>
+         * <p>ID of the most recent knowledge base version finalized with status <code>SUCCEEDED</code>. Finalizing
+         * a version as <code>FAILED</code> or <code>CANCELED</code> does not change it. Before the first successful
+         * finalize, it names the placeholder version created with the knowledge base; the first
+         * <code>createKnowledgeBaseVersion</code> call marks that placeholder <code>FAILED</code> if it is still pending.
+         * A successfully finalized version may still be indexing, and until it publishes the agent
+         * keeps serving the version published before it.
+         * To find the serving version, call <code>listKnowledgeBaseVersions</code> and take the newest version
+         * whose <code>indexingState.status</code> is <code>PUBLISHED</code>; older versions can stay <code>PUBLISHED</code>. If none
+         * is <code>PUBLISHED</code>, take the newest version whose <code>status</code> is <code>SUCCEEDED</code> and that has no
+         * <code>indexingState</code>: it was created without versioned indexing. If there is neither, no
+         * version is serving yet.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "activeVersionId", nulls = Nulls.SKIP)

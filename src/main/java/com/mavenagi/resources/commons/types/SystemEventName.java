@@ -12,8 +12,6 @@ public final class SystemEventName {
 
     public static final SystemEventName AGENT_CREATED = new SystemEventName(Value.AGENT_CREATED, "AGENT_CREATED");
 
-    public static final SystemEventName SYNC_FAILED = new SystemEventName(Value.SYNC_FAILED, "SYNC_FAILED");
-
     public static final SystemEventName BOT_REPLY_CREATED =
             new SystemEventName(Value.BOT_REPLY_CREATED, "BOT_REPLY_CREATED");
 
@@ -45,6 +43,8 @@ public final class SystemEventName {
             new SystemEventName(Value.NOTIFICATION_FAILED, "NOTIFICATION_FAILED");
 
     public static final SystemEventName SYNC_STARTED = new SystemEventName(Value.SYNC_STARTED, "SYNC_STARTED");
+
+    public static final SystemEventName SYNC_FAILED = new SystemEventName(Value.SYNC_FAILED, "SYNC_FAILED");
 
     public static final SystemEventName SYNC_COMPLETED = new SystemEventName(Value.SYNC_COMPLETED, "SYNC_COMPLETED");
 
@@ -87,8 +87,6 @@ public final class SystemEventName {
                 return visitor.visitUserMessageCreated();
             case AGENT_CREATED:
                 return visitor.visitAgentCreated();
-            case SYNC_FAILED:
-                return visitor.visitSyncFailed();
             case BOT_REPLY_CREATED:
                 return visitor.visitBotReplyCreated();
             case INTELLIGENT_FIELD_VALUE_CHANGED:
@@ -113,6 +111,8 @@ public final class SystemEventName {
                 return visitor.visitNotificationFailed();
             case SYNC_STARTED:
                 return visitor.visitSyncStarted();
+            case SYNC_FAILED:
+                return visitor.visitSyncFailed();
             case SYNC_COMPLETED:
                 return visitor.visitSyncCompleted();
             case CONVERSATION_CLOSED:
@@ -130,8 +130,6 @@ public final class SystemEventName {
                 return USER_MESSAGE_CREATED;
             case "AGENT_CREATED":
                 return AGENT_CREATED;
-            case "SYNC_FAILED":
-                return SYNC_FAILED;
             case "BOT_REPLY_CREATED":
                 return BOT_REPLY_CREATED;
             case "INTELLIGENT_FIELD_VALUE_CHANGED":
@@ -156,6 +154,8 @@ public final class SystemEventName {
                 return NOTIFICATION_FAILED;
             case "SYNC_STARTED":
                 return SYNC_STARTED;
+            case "SYNC_FAILED":
+                return SYNC_FAILED;
             case "SYNC_COMPLETED":
                 return SYNC_COMPLETED;
             case "CONVERSATION_CLOSED":

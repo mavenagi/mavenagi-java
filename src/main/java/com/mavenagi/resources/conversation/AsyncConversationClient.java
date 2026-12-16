@@ -124,7 +124,8 @@ public class AsyncConversationClient {
     }
 
     /**
-     * Get a conversation
+     * Get a conversation with its messages. Search results have no messages, so get each
+     * conversation you need to review before you say why the agent answered as it did.
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:conversations</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<ConversationResponse> get(String conversationId) {
@@ -132,7 +133,8 @@ public class AsyncConversationClient {
     }
 
     /**
-     * Get a conversation
+     * Get a conversation with its messages. Search results have no messages, so get each
+     * conversation you need to review before you say why the agent answered as it did.
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:conversations</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<ConversationResponse> get(String conversationId, ConversationGetRequest request) {
@@ -140,7 +142,8 @@ public class AsyncConversationClient {
     }
 
     /**
-     * Get a conversation
+     * Get a conversation with its messages. Search results have no messages, so get each
+     * conversation you need to review before you say why the agent answered as it did.
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:conversations</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<ConversationResponse> get(
@@ -469,6 +472,10 @@ public class AsyncConversationClient {
     /**
      * Update metadata supplied by the calling application for an existing conversation.
      * Does not modify metadata saved by other apps.
+     * <p>The values are saved under the calling app, whichever app the conversation belongs to. For
+     * example, a custom capability's writes go under the agent's default app. Read them back from
+     * <code>allMetadata</code> of <code>get</code>, keyed by that app's ID. A Charter's conversation metadata rule reads
+     * every app's metadata merged, and the conversation's own app wins when two apps set one key.</p>
      * <p>If a metadata field already exists for the calling app, it will be overwritten.
      * If it does not exist, it will be added. Will not remove metadata fields.</p>
      * <p>Returns all metadata saved by any app on the conversation.</p>
@@ -485,6 +492,10 @@ public class AsyncConversationClient {
     /**
      * Update metadata supplied by the calling application for an existing conversation.
      * Does not modify metadata saved by other apps.
+     * <p>The values are saved under the calling app, whichever app the conversation belongs to. For
+     * example, a custom capability's writes go under the agent's default app. Read them back from
+     * <code>allMetadata</code> of <code>get</code>, keyed by that app's ID. A Charter's conversation metadata rule reads
+     * every app's metadata merged, and the conversation's own app wins when two apps set one key.</p>
      * <p>If a metadata field already exists for the calling app, it will be overwritten.
      * If it does not exist, it will be added. Will not remove metadata fields.</p>
      * <p>Returns all metadata saved by any app on the conversation.</p>
@@ -499,7 +510,16 @@ public class AsyncConversationClient {
     }
 
     /**
-     * Search conversations.
+     * Search conversations. A result is a preview: it has the conversation's analysis but no
+     * messages, so it does not show what the agent said or which knowledge and actions it used.
+     * Before you say why the agent answered as it did, or suggest how to fix the agent, read each
+     * conversation you draw on with <code>conversation.get</code>.
+     * <p>Simulations, such as conversations from the Simulator or a scenario run, are left out unless
+     * <code>filter.simulationFilter</code> is <code>SIMULATIONS</code> or <code>ALL</code>.</p>
+     * <p>To count conversations or follow a trend, use <code>analytics.getConversationTable</code> or
+     * <code>analytics.getConversationChart</code>. They return only the numbers. Search returns each
+     * conversation with its analysis and intelligent field values, so one page of 25 can be more
+     * than 50,000 characters.</p>
      * <p>Pagination is limited to the first 10,000 matching conversations: <code>(page + 1) * size</code> must
      * not exceed 10,000, and a request beyond that is rejected with a 400. To read past the
      * 10,000th result, use <code>searchCursor</code>.</p>
@@ -518,7 +538,16 @@ public class AsyncConversationClient {
     }
 
     /**
-     * Search conversations.
+     * Search conversations. A result is a preview: it has the conversation's analysis but no
+     * messages, so it does not show what the agent said or which knowledge and actions it used.
+     * Before you say why the agent answered as it did, or suggest how to fix the agent, read each
+     * conversation you draw on with <code>conversation.get</code>.
+     * <p>Simulations, such as conversations from the Simulator or a scenario run, are left out unless
+     * <code>filter.simulationFilter</code> is <code>SIMULATIONS</code> or <code>ALL</code>.</p>
+     * <p>To count conversations or follow a trend, use <code>analytics.getConversationTable</code> or
+     * <code>analytics.getConversationChart</code>. They return only the numbers. Search returns each
+     * conversation with its analysis and intelligent field values, so one page of 25 can be more
+     * than 50,000 characters.</p>
      * <p>Pagination is limited to the first 10,000 matching conversations: <code>(page + 1) * size</code> must
      * not exceed 10,000, and a request beyond that is rejected with a 400. To read past the
      * 10,000th result, use <code>searchCursor</code>.</p>
@@ -537,7 +566,16 @@ public class AsyncConversationClient {
     }
 
     /**
-     * Search conversations.
+     * Search conversations. A result is a preview: it has the conversation's analysis but no
+     * messages, so it does not show what the agent said or which knowledge and actions it used.
+     * Before you say why the agent answered as it did, or suggest how to fix the agent, read each
+     * conversation you draw on with <code>conversation.get</code>.
+     * <p>Simulations, such as conversations from the Simulator or a scenario run, are left out unless
+     * <code>filter.simulationFilter</code> is <code>SIMULATIONS</code> or <code>ALL</code>.</p>
+     * <p>To count conversations or follow a trend, use <code>analytics.getConversationTable</code> or
+     * <code>analytics.getConversationChart</code>. They return only the numbers. Search returns each
+     * conversation with its analysis and intelligent field values, so one page of 25 can be more
+     * than 50,000 characters.</p>
      * <p>Pagination is limited to the first 10,000 matching conversations: <code>(page + 1) * size</code> must
      * not exceed 10,000, and a request beyond that is rejected with a 400. To read past the
      * 10,000th result, use <code>searchCursor</code>.</p>
@@ -639,12 +677,14 @@ public class AsyncConversationClient {
     }
 
     /**
-     * Import simulation conversations from a CSV file.
+     * Deprecated: create each simulation through the API instead. Call <code>initialize</code> with a <code>simulationContext</code>
+     * to create a simulation conversation, then call <code>askSync</code> or <code>askStream</code> with its question. To keep a set
+     * of tests and run them again after each change, use the scenarios API (<code>scenarios.createOrUpdate</code>,
+     * <code>scenarios.startRun</code>).
+     * <p>Import simulation conversations from a CSV file.</p>
      * <p>This CSV format is very simple and only allows for one column: <code>question</code>. A header containing this column is required.
      * Each row will generate one simulation conversation, using the provided response config, if present.
      * The file can have at most 1,000 non-blank rows; a larger file is rejected with a 400.</p>
-     * <p>This API is offered for backwards compatibility.
-     * Most API callers should create simulations programmatically to allow for more flexibility.</p>
      * <p>Shown in Agent Designer as &quot;Import questions&quot;.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>create:simulations</code>. Importing simulations also needs <code>ask:agent</code>, <code>read:agents</code> and <code>edit:agents</code>.&lt;/Note&gt;</p>
      */
@@ -653,12 +693,14 @@ public class AsyncConversationClient {
     }
 
     /**
-     * Import simulation conversations from a CSV file.
+     * Deprecated: create each simulation through the API instead. Call <code>initialize</code> with a <code>simulationContext</code>
+     * to create a simulation conversation, then call <code>askSync</code> or <code>askStream</code> with its question. To keep a set
+     * of tests and run them again after each change, use the scenarios API (<code>scenarios.createOrUpdate</code>,
+     * <code>scenarios.startRun</code>).
+     * <p>Import simulation conversations from a CSV file.</p>
      * <p>This CSV format is very simple and only allows for one column: <code>question</code>. A header containing this column is required.
      * Each row will generate one simulation conversation, using the provided response config, if present.
      * The file can have at most 1,000 non-blank rows; a larger file is rejected with a 400.</p>
-     * <p>This API is offered for backwards compatibility.
-     * Most API callers should create simulations programmatically to allow for more flexibility.</p>
      * <p>Shown in Agent Designer as &quot;Import questions&quot;.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>create:simulations</code>. Importing simulations also needs <code>ask:agent</code>, <code>read:agents</code> and <code>edit:agents</code>.&lt;/Note&gt;</p>
      */
@@ -678,7 +720,8 @@ public class AsyncConversationClient {
      * conversation it went to.</p>
      * <p>&lt;Warning&gt;
      * Currently, messages can only be successfully delivered to conversations with the `ASYNC` capability.
-     * Delivering to a user only reaches a conversation that already exists; it never starts a new one.
+     * Delivering to a user only reaches a conversation that already exists, unless `openConversation` is set
+     * and one of the apps in `appIds` opens a new one.
      * &lt;/Warning&gt;</p>
      * <p>&lt;Warning&gt;
      * Retrying a delivery is not supported. Sending the same `conversationMessageId` again saves the message, or an
@@ -703,7 +746,8 @@ public class AsyncConversationClient {
      * conversation it went to.</p>
      * <p>&lt;Warning&gt;
      * Currently, messages can only be successfully delivered to conversations with the `ASYNC` capability.
-     * Delivering to a user only reaches a conversation that already exists; it never starts a new one.
+     * Delivering to a user only reaches a conversation that already exists, unless `openConversation` is set
+     * and one of the apps in `appIds` opens a new one.
      * &lt;/Warning&gt;</p>
      * <p>&lt;Warning&gt;
      * Retrying a delivery is not supported. Sending the same `conversationMessageId` again saves the message, or an

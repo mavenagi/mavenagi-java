@@ -13,7 +13,7 @@ import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.commons.types.IPage;
-import com.mavenagi.resources.developerscommons.types.AppResponse;
+import com.mavenagi.resources.developerscommons.types.AppSummary;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -31,7 +31,7 @@ public final class AppsSearchResponse implements IPage {
 
     private final int totalPages;
 
-    private final List<AppResponse> apps;
+    private final List<AppSummary> apps;
 
     private final Map<String, Object> additionalProperties;
 
@@ -40,7 +40,7 @@ public final class AppsSearchResponse implements IPage {
             int size,
             long totalElements,
             int totalPages,
-            List<AppResponse> apps,
+            List<AppSummary> apps,
             Map<String, Object> additionalProperties) {
         this.number = number;
         this.size = size;
@@ -90,7 +90,7 @@ public final class AppsSearchResponse implements IPage {
      * @return The apps on this page, newest first unless <code>sortDesc</code> is false.
      */
     @JsonProperty("apps")
-    public List<AppResponse> getApps() {
+    public List<AppSummary> getApps() {
         return apps;
     }
 
@@ -163,11 +163,11 @@ public final class AppsSearchResponse implements IPage {
         /**
          * <p>The apps on this page, newest first unless <code>sortDesc</code> is false.</p>
          */
-        _FinalStage apps(List<AppResponse> apps);
+        _FinalStage apps(List<AppSummary> apps);
 
-        _FinalStage addApps(AppResponse apps);
+        _FinalStage addApps(AppSummary apps);
 
-        _FinalStage addAllApps(List<AppResponse> apps);
+        _FinalStage addAllApps(List<AppSummary> apps);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -181,7 +181,7 @@ public final class AppsSearchResponse implements IPage {
 
         private int totalPages;
 
-        private List<AppResponse> apps = new ArrayList<>();
+        private List<AppSummary> apps = new ArrayList<>();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -251,7 +251,7 @@ public final class AppsSearchResponse implements IPage {
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage addAllApps(List<AppResponse> apps) {
+        public _FinalStage addAllApps(List<AppSummary> apps) {
             if (apps != null) {
                 this.apps.addAll(apps);
             }
@@ -263,7 +263,7 @@ public final class AppsSearchResponse implements IPage {
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        public _FinalStage addApps(AppResponse apps) {
+        public _FinalStage addApps(AppSummary apps) {
             this.apps.add(apps);
             return this;
         }
@@ -273,7 +273,7 @@ public final class AppsSearchResponse implements IPage {
          */
         @java.lang.Override
         @JsonSetter(value = "apps", nulls = Nulls.SKIP)
-        public _FinalStage apps(List<AppResponse> apps) {
+        public _FinalStage apps(List<AppSummary> apps) {
             this.apps.clear();
             if (apps != null) {
                 this.apps.addAll(apps);

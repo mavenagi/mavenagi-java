@@ -120,6 +120,8 @@ public class RawAssetsClient {
      * is unchanged, so a client can retry a commit; a different checksum returns a 409. Once
      * committed, don't write to the upload URL again, even with the same bytes: committing after
      * that may return a 409, and the file then has to be uploaded as a new asset.</p>
+     * <p>Commit within 30 minutes after the upload URL expires. A first commit after that returns a
+     * 409, and the file has to be uploaded as a new asset.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>ask:agent</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<Void> commitUpload(String assetReferenceId) {
@@ -133,6 +135,8 @@ public class RawAssetsClient {
      * is unchanged, so a client can retry a commit; a different checksum returns a 409. Once
      * committed, don't write to the upload URL again, even with the same bytes: committing after
      * that may return a 409, and the file then has to be uploaded as a new asset.</p>
+     * <p>Commit within 30 minutes after the upload URL expires. A first commit after that returns a
+     * 409, and the file has to be uploaded as a new asset.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>ask:agent</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<Void> commitUpload(String assetReferenceId, CommitAssetUploadRequest request) {
@@ -146,6 +150,8 @@ public class RawAssetsClient {
      * is unchanged, so a client can retry a commit; a different checksum returns a 409. Once
      * committed, don't write to the upload URL again, even with the same bytes: committing after
      * that may return a 409, and the file then has to be uploaded as a new asset.</p>
+     * <p>Commit within 30 minutes after the upload URL expires. A first commit after that returns a
+     * 409, and the file has to be uploaded as a new asset.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>ask:agent</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<Void> commitUpload(

@@ -13,8 +13,10 @@ import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -52,6 +54,8 @@ public final class InboxItemCustom implements IInboxItemBase {
 
     private final Optional<Set<ScopedEntity>> references;
 
+    private final List<InboxItemInstructionFix> fixes;
+
     private final Map<String, Object> additionalProperties;
 
     private InboxItemCustom(
@@ -69,6 +73,7 @@ public final class InboxItemCustom implements IInboxItemBase {
             Optional<String> externalUrl,
             Optional<ScopedEntity> assignee,
             Optional<Set<ScopedEntity>> references,
+            List<InboxItemInstructionFix> fixes,
             Map<String, Object> additionalProperties) {
         this.id = id;
         this.createdAt = createdAt;
@@ -84,6 +89,7 @@ public final class InboxItemCustom implements IInboxItemBase {
         this.externalUrl = externalUrl;
         this.assignee = assignee;
         this.references = references;
+        this.fixes = fixes;
         this.additionalProperties = additionalProperties;
     }
 
@@ -212,6 +218,14 @@ public final class InboxItemCustom implements IInboxItemBase {
         return references;
     }
 
+    /**
+     * @return The ways to fix the problem. The person picks one. Empty when the item has no fixes.
+     */
+    @JsonProperty("fixes")
+    public List<InboxItemInstructionFix> getFixes() {
+        return fixes;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -237,7 +251,8 @@ public final class InboxItemCustom implements IInboxItemBase {
                 && description.equals(other.description)
                 && externalUrl.equals(other.externalUrl)
                 && assignee.equals(other.assignee)
-                && references.equals(other.references);
+                && references.equals(other.references)
+                && fixes.equals(other.fixes);
     }
 
     @java.lang.Override
@@ -256,7 +271,8 @@ public final class InboxItemCustom implements IInboxItemBase {
                 this.description,
                 this.externalUrl,
                 this.assignee,
-                this.references);
+                this.references,
+                this.fixes);
     }
 
     @java.lang.Override
@@ -377,6 +393,15 @@ public final class InboxItemCustom implements IInboxItemBase {
         _FinalStage references(Optional<Set<ScopedEntity>> references);
 
         _FinalStage references(Set<ScopedEntity> references);
+
+        /**
+         * <p>The ways to fix the problem. The person picks one. Empty when the item has no fixes.</p>
+         */
+        _FinalStage fixes(List<InboxItemInstructionFix> fixes);
+
+        _FinalStage addFixes(InboxItemInstructionFix fixes);
+
+        _FinalStage addAllFixes(List<InboxItemInstructionFix> fixes);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -391,6 +416,8 @@ public final class InboxItemCustom implements IInboxItemBase {
         private InboxItemStatus status;
 
         private InboxItemSeverity severity;
+
+        private List<InboxItemInstructionFix> fixes = new ArrayList<>();
 
         private Optional<Set<ScopedEntity>> references = Optional.empty();
 
@@ -431,6 +458,7 @@ public final class InboxItemCustom implements IInboxItemBase {
             externalUrl(other.getExternalUrl());
             assignee(other.getAssignee());
             references(other.getReferences());
+            fixes(other.getFixes());
             return this;
         }
 
@@ -491,6 +519,41 @@ public final class InboxItemCustom implements IInboxItemBase {
         @JsonSetter("severity")
         public _FinalStage severity(@NotNull InboxItemSeverity severity) {
             this.severity = Objects.requireNonNull(severity, "severity must not be null");
+            return this;
+        }
+
+        /**
+         * <p>The ways to fix the problem. The person picks one. Empty when the item has no fixes.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage addAllFixes(List<InboxItemInstructionFix> fixes) {
+            if (fixes != null) {
+                this.fixes.addAll(fixes);
+            }
+            return this;
+        }
+
+        /**
+         * <p>The ways to fix the problem. The person picks one. Empty when the item has no fixes.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage addFixes(InboxItemInstructionFix fixes) {
+            this.fixes.add(fixes);
+            return this;
+        }
+
+        /**
+         * <p>The ways to fix the problem. The person picks one. Empty when the item has no fixes.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "fixes", nulls = Nulls.SKIP)
+        public _FinalStage fixes(List<InboxItemInstructionFix> fixes) {
+            this.fixes.clear();
+            if (fixes != null) {
+                this.fixes.addAll(fixes);
+            }
             return this;
         }
 
@@ -716,6 +779,7 @@ public final class InboxItemCustom implements IInboxItemBase {
                     externalUrl,
                     assignee,
                     references,
+                    fixes,
                     additionalProperties);
         }
     }

@@ -155,9 +155,9 @@ public final class KnowledgeDocumentRequest implements IBaseKnowledgeDocument {
      * <li>application/pdf</li>
      * <li>application/vnd.openxmlformats-officedocument.wordprocessingml.document (docx)</li>
      * <li>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet (xlsx)
-     * Multi-record formats that fan out into many documents (text/csv, application/json,
-     * application/jsonl) are not supported here. Any other type accepted by <code>initiateUpload</code>
-     * (e.g. images, audio, video) will result in a failed knowledge base version.
+     * Any other type, including the multi-record formats (text/csv, application/json,
+     * application/jsonl) and the images, audio, and video <code>initiateUpload</code> accepts, is
+     * rejected with a 400.
      * Either this or content is required, but not both. The asset must have a checksum provided at commit time (see <code>commitUpload</code>).</li>
      * </ul>
      */
@@ -345,9 +345,9 @@ public final class KnowledgeDocumentRequest implements IBaseKnowledgeDocument {
          * <li>application/pdf</li>
          * <li>application/vnd.openxmlformats-officedocument.wordprocessingml.document (docx)</li>
          * <li>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet (xlsx)
-         * Multi-record formats that fan out into many documents (text/csv, application/json,
-         * application/jsonl) are not supported here. Any other type accepted by <code>initiateUpload</code>
-         * (e.g. images, audio, video) will result in a failed knowledge base version.
+         * Any other type, including the multi-record formats (text/csv, application/json,
+         * application/jsonl) and the images, audio, and video <code>initiateUpload</code> accepts, is
+         * rejected with a 400.
          * Either this or content is required, but not both. The asset must have a checksum provided at commit time (see <code>commitUpload</code>).</li>
          * </ul>
          */
@@ -650,9 +650,9 @@ public final class KnowledgeDocumentRequest implements IBaseKnowledgeDocument {
          * <li>application/pdf</li>
          * <li>application/vnd.openxmlformats-officedocument.wordprocessingml.document (docx)</li>
          * <li>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet (xlsx)
-         * Multi-record formats that fan out into many documents (text/csv, application/json,
-         * application/jsonl) are not supported here. Any other type accepted by <code>initiateUpload</code>
-         * (e.g. images, audio, video) will result in a failed knowledge base version.
+         * Any other type, including the multi-record formats (text/csv, application/json,
+         * application/jsonl) and the images, audio, and video <code>initiateUpload</code> accepts, is
+         * rejected with a 400.
          * Either this or content is required, but not both. The asset must have a checksum provided at commit time (see <code>commitUpload</code>).</li>
          * </ul>
          * @return Reference to {@code this} so that method calls can be chained together.
@@ -674,9 +674,9 @@ public final class KnowledgeDocumentRequest implements IBaseKnowledgeDocument {
          * <li>application/pdf</li>
          * <li>application/vnd.openxmlformats-officedocument.wordprocessingml.document (docx)</li>
          * <li>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet (xlsx)
-         * Multi-record formats that fan out into many documents (text/csv, application/json,
-         * application/jsonl) are not supported here. Any other type accepted by <code>initiateUpload</code>
-         * (e.g. images, audio, video) will result in a failed knowledge base version.
+         * Any other type, including the multi-record formats (text/csv, application/json,
+         * application/jsonl) and the images, audio, and video <code>initiateUpload</code> accepts, is
+         * rejected with a 400.
          * Either this or content is required, but not both. The asset must have a checksum provided at commit time (see <code>commitUpload</code>).</li>
          * </ul>
          */

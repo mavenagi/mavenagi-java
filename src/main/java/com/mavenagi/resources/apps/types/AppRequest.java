@@ -29,8 +29,6 @@ import org.jetbrains.annotations.NotNull;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = AppRequest.Builder.class)
 public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDetails {
-    private final Optional<String> description;
-
     private final Optional<String> shortDescription;
 
     private final List<AppCategory> categories;
@@ -49,12 +47,13 @@ public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDeta
 
     private final String name;
 
+    private final Optional<String> description;
+
     private final Optional<List<String>> requestedPermissions;
 
     private final Map<String, Object> additionalProperties;
 
     private AppRequest(
-            Optional<String> description,
             Optional<String> shortDescription,
             List<AppCategory> categories,
             List<AppCapability> capabilities,
@@ -64,9 +63,9 @@ public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDeta
             SettingsSchema settingsSchema,
             String id,
             String name,
+            Optional<String> description,
             Optional<List<String>> requestedPermissions,
             Map<String, Object> additionalProperties) {
-        this.description = description;
         this.shortDescription = shortDescription;
         this.categories = categories;
         this.capabilities = capabilities;
@@ -76,17 +75,9 @@ public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDeta
         this.settingsSchema = settingsSchema;
         this.id = id;
         this.name = name;
+        this.description = description;
         this.requestedPermissions = requestedPermissions;
         this.additionalProperties = additionalProperties;
-    }
-
-    /**
-     * @return Full description shown on the app's detail page.
-     */
-    @JsonProperty("description")
-    @java.lang.Override
-    public Optional<String> getDescription() {
-        return description;
     }
 
     /**
@@ -174,11 +165,20 @@ public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDeta
     }
 
     /**
+     * @return Full description shown on the app's detail page.
+     */
+    @JsonProperty("description")
+    public Optional<String> getDescription() {
+        return description;
+    }
+
+    /**
      * @return The Maven API permissions the app's Functions get when they run, such as <code>read:conversations</code>.
      * Defaults to none. You can request only permissions you hold yourself. A Function's token
      * carries only the ones that act on one agent: <code>ask:agent</code>, <code>create:simulations</code>, <code>read:agents</code>,
      * <code>edit:agents</code>, <code>read:organization</code>, and reading, editing and deleting conversations and
-     * documents.
+     * documents. The list is stored with each permission once, and a list too long for the app's
+     * token is refused with a 400.
      */
     @JsonProperty("requestedPermissions")
     public Optional<List<String>> getRequestedPermissions() {
@@ -197,8 +197,7 @@ public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDeta
     }
 
     private boolean equalTo(AppRequest other) {
-        return description.equals(other.description)
-                && shortDescription.equals(other.shortDescription)
+        return shortDescription.equals(other.shortDescription)
                 && categories.equals(other.categories)
                 && capabilities.equals(other.capabilities)
                 && installationInstructions.equals(other.installationInstructions)
@@ -207,13 +206,13 @@ public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDeta
                 && settingsSchema.equals(other.settingsSchema)
                 && id.equals(other.id)
                 && name.equals(other.name)
+                && description.equals(other.description)
                 && requestedPermissions.equals(other.requestedPermissions);
     }
 
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
-                this.description,
                 this.shortDescription,
                 this.categories,
                 this.capabilities,
@@ -223,6 +222,7 @@ public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDeta
                 this.settingsSchema,
                 this.id,
                 this.name,
+                this.description,
                 this.requestedPermissions);
     }
 
@@ -263,13 +263,6 @@ public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDeta
 
     public interface _FinalStage {
         AppRequest build();
-
-        /**
-         * <p>Full description shown on the app's detail page.</p>
-         */
-        _FinalStage description(Optional<String> description);
-
-        _FinalStage description(String description);
 
         /**
          * <p>One-line summary shown on the app's card in the directory listing.</p>
@@ -322,11 +315,19 @@ public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDeta
         _FinalStage addAllLinks(List<Link> links);
 
         /**
+         * <p>Full description shown on the app's detail page.</p>
+         */
+        _FinalStage description(Optional<String> description);
+
+        _FinalStage description(String description);
+
+        /**
          * <p>The Maven API permissions the app's Functions get when they run, such as <code>read:conversations</code>.
          * Defaults to none. You can request only permissions you hold yourself. A Function's token
          * carries only the ones that act on one agent: <code>ask:agent</code>, <code>create:simulations</code>, <code>read:agents</code>,
          * <code>edit:agents</code>, <code>read:organization</code>, and reading, editing and deleting conversations and
-         * documents.</p>
+         * documents. The list is stored with each permission once, and a list too long for the app's
+         * token is refused with a 400.</p>
          */
         _FinalStage requestedPermissions(Optional<List<String>> requestedPermissions);
 
@@ -343,6 +344,8 @@ public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDeta
 
         private Optional<List<String>> requestedPermissions = Optional.empty();
 
+        private Optional<String> description = Optional.empty();
+
         private List<Link> links = new ArrayList<>();
 
         private Optional<String> instructions = Optional.empty();
@@ -355,8 +358,6 @@ public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDeta
 
         private Optional<String> shortDescription = Optional.empty();
 
-        private Optional<String> description = Optional.empty();
-
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -364,7 +365,6 @@ public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDeta
 
         @java.lang.Override
         public Builder from(AppRequest other) {
-            description(other.getDescription());
             shortDescription(other.getShortDescription());
             categories(other.getCategories());
             capabilities(other.getCapabilities());
@@ -374,6 +374,7 @@ public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDeta
             settingsSchema(other.getSettingsSchema());
             id(other.getId());
             name(other.getName());
+            description(other.getDescription());
             requestedPermissions(other.getRequestedPermissions());
             return this;
         }
@@ -425,7 +426,8 @@ public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDeta
          * Defaults to none. You can request only permissions you hold yourself. A Function's token
          * carries only the ones that act on one agent: <code>ask:agent</code>, <code>create:simulations</code>, <code>read:agents</code>,
          * <code>edit:agents</code>, <code>read:organization</code>, and reading, editing and deleting conversations and
-         * documents.</p>
+         * documents. The list is stored with each permission once, and a list too long for the app's
+         * token is refused with a 400.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -439,12 +441,33 @@ public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDeta
          * Defaults to none. You can request only permissions you hold yourself. A Function's token
          * carries only the ones that act on one agent: <code>ask:agent</code>, <code>create:simulations</code>, <code>read:agents</code>,
          * <code>edit:agents</code>, <code>read:organization</code>, and reading, editing and deleting conversations and
-         * documents.</p>
+         * documents. The list is stored with each permission once, and a list too long for the app's
+         * token is refused with a 400.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "requestedPermissions", nulls = Nulls.SKIP)
         public _FinalStage requestedPermissions(Optional<List<String>> requestedPermissions) {
             this.requestedPermissions = requestedPermissions;
+            return this;
+        }
+
+        /**
+         * <p>Full description shown on the app's detail page.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage description(String description) {
+            this.description = Optional.ofNullable(description);
+            return this;
+        }
+
+        /**
+         * <p>Full description shown on the app's detail page.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "description", nulls = Nulls.SKIP)
+        public _FinalStage description(Optional<String> description) {
+            this.description = description;
             return this;
         }
 
@@ -618,30 +641,9 @@ public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDeta
             return this;
         }
 
-        /**
-         * <p>Full description shown on the app's detail page.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage description(String description) {
-            this.description = Optional.ofNullable(description);
-            return this;
-        }
-
-        /**
-         * <p>Full description shown on the app's detail page.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "description", nulls = Nulls.SKIP)
-        public _FinalStage description(Optional<String> description) {
-            this.description = description;
-            return this;
-        }
-
         @java.lang.Override
         public AppRequest build() {
             return new AppRequest(
-                    description,
                     shortDescription,
                     categories,
                     capabilities,
@@ -651,6 +653,7 @@ public final class AppRequest implements IAppDirectoryListing, IAppDirectoryDeta
                     settingsSchema,
                     id,
                     name,
+                    description,
                     requestedPermissions,
                     additionalProperties);
         }

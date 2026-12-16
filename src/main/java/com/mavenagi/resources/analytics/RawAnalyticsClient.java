@@ -46,6 +46,10 @@ public class RawAnalyticsClient {
 
     /**
      * Retrieves structured conversation data formatted as a table, allowing users to group, filter, and define specific metrics to display as columns.
+     * <p>To count conversations, leave <code>fieldGroupings</code> empty and add one <code>count</code> column. The result
+     * is a single row. Like search, the filter leaves out simulations and conversations that are
+     * not eligible for billing. To count every conversation, set <code>conversationFilter.simulationFilter</code>
+     * to <code>ALL</code> and list all three <code>billable</code> values.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:conversations</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<ConversationTableResponse> getConversationTable(ConversationTableRequest request) {
@@ -54,6 +58,10 @@ public class RawAnalyticsClient {
 
     /**
      * Retrieves structured conversation data formatted as a table, allowing users to group, filter, and define specific metrics to display as columns.
+     * <p>To count conversations, leave <code>fieldGroupings</code> empty and add one <code>count</code> column. The result
+     * is a single row. Like search, the filter leaves out simulations and conversations that are
+     * not eligible for billing. To count every conversation, set <code>conversationFilter.simulationFilter</code>
+     * to <code>ALL</code> and list all three <code>billable</code> values.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:conversations</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<ConversationTableResponse> getConversationTable(

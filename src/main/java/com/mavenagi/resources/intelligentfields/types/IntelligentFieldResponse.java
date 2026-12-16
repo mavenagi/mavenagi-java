@@ -211,7 +211,10 @@ public final class IntelligentFieldResponse
     /**
      * @return The finite set of values this field may take. Omit to let the LLM produce any value of
      * the <code>validationType</code>. Options may be added or removed later with the patch endpoint, as long
-     * as at least one remains.
+     * as at least one remains. Option values must be unique. When this request updates an existing
+     * field, an option it keeps must keep its <code>label</code>; changing it is rejected. With <code>variantId</code>,
+     * the existing field is the one that variant has published; an option staged since then may
+     * still change its label. A field recreated after deletion may use any labels.
      * <p>Shown in Agent Designer as &quot;Select Options&quot;.</p>
      */
     @JsonProperty("enumOptions")
@@ -377,7 +380,10 @@ public final class IntelligentFieldResponse
         /**
          * <p>The finite set of values this field may take. Omit to let the LLM produce any value of
          * the <code>validationType</code>. Options may be added or removed later with the patch endpoint, as long
-         * as at least one remains.</p>
+         * as at least one remains. Option values must be unique. When this request updates an existing
+         * field, an option it keeps must keep its <code>label</code>; changing it is rejected. With <code>variantId</code>,
+         * the existing field is the one that variant has published; an option staged since then may
+         * still change its label. A field recreated after deletion may use any labels.</p>
          * <p>Shown in Agent Designer as &quot;Select Options&quot;.</p>
          */
         _FinalStage enumOptions(Optional<List<EnumOption>> enumOptions);
@@ -564,7 +570,10 @@ public final class IntelligentFieldResponse
         /**
          * <p>The finite set of values this field may take. Omit to let the LLM produce any value of
          * the <code>validationType</code>. Options may be added or removed later with the patch endpoint, as long
-         * as at least one remains.</p>
+         * as at least one remains. Option values must be unique. When this request updates an existing
+         * field, an option it keeps must keep its <code>label</code>; changing it is rejected. With <code>variantId</code>,
+         * the existing field is the one that variant has published; an option staged since then may
+         * still change its label. A field recreated after deletion may use any labels.</p>
          * <p>Shown in Agent Designer as &quot;Select Options&quot;.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -577,7 +586,10 @@ public final class IntelligentFieldResponse
         /**
          * <p>The finite set of values this field may take. Omit to let the LLM produce any value of
          * the <code>validationType</code>. Options may be added or removed later with the patch endpoint, as long
-         * as at least one remains.</p>
+         * as at least one remains. Option values must be unique. When this request updates an existing
+         * field, an option it keeps must keep its <code>label</code>; changing it is rejected. With <code>variantId</code>,
+         * the existing field is the one that variant has published; an option staged since then may
+         * still change its label. A field recreated after deletion may use any labels.</p>
          * <p>Shown in Agent Designer as &quot;Select Options&quot;.</p>
          */
         @java.lang.Override

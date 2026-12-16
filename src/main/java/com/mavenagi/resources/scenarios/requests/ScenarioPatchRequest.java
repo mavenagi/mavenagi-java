@@ -16,6 +16,8 @@ import com.mavenagi.core.Nullable;
 import com.mavenagi.core.NullableNonemptyFilter;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.commons.types.EntityIdWithoutAgent;
+import com.mavenagi.resources.scenarios.types.ScenarioAppUserSetup;
+import com.mavenagi.resources.scenarios.types.ScenarioConversationSetup;
 import com.mavenagi.resources.scenarios.types.ScenarioStatus;
 import java.util.HashMap;
 import java.util.List;
@@ -38,6 +40,10 @@ public final class ScenarioPatchRequest {
 
     private final Optional<Map<String, Object>> data;
 
+    private final Optional<ScenarioConversationSetup> conversationSetup;
+
+    private final Optional<List<ScenarioAppUserSetup>> userSetup;
+
     private final Optional<List<EntityIdWithoutAgent>> suiteIds;
 
     private final Optional<ScenarioStatus> status;
@@ -51,6 +57,8 @@ public final class ScenarioPatchRequest {
             Optional<String> behavior,
             Optional<String> expectedOutcome,
             Optional<Map<String, Object>> data,
+            Optional<ScenarioConversationSetup> conversationSetup,
+            Optional<List<ScenarioAppUserSetup>> userSetup,
             Optional<List<EntityIdWithoutAgent>> suiteIds,
             Optional<ScenarioStatus> status,
             Map<String, Object> additionalProperties) {
@@ -60,6 +68,8 @@ public final class ScenarioPatchRequest {
         this.behavior = behavior;
         this.expectedOutcome = expectedOutcome;
         this.data = data;
+        this.conversationSetup = conversationSetup;
+        this.userSetup = userSetup;
         this.suiteIds = suiteIds;
         this.status = status;
         this.additionalProperties = additionalProperties;
@@ -96,6 +106,14 @@ public final class ScenarioPatchRequest {
      * @return How the user behaves in the scenario's conversation, at most 65,536 characters.
      * Set to null to clear it. On a scenario owned by <code>agent-designer</code> whose <code>data</code> has
      * <code>questions</code>, it is copied from them, and setting it returns 400.
+     * <p>The app that runs the suite decides how it uses <code>behavior</code>. In a suite with
+     * <code>appId</code> <code>magi</code>, a simulated user reads it and writes each user message. The
+     * simulated user sees only <code>behavior</code> and the conversation, not <code>expectedOutcome</code>
+     * or the actions the agent ran. It sends at most 10 messages, and it stops when
+     * its goal is met or the agent can't help further. It fills in and submits forms
+     * the agent shows, unless <code>behavior</code> says not to, but it can't sign in. Write who
+     * the user is, what they want, and how they react, such as &quot;Ask for a $500 refund
+     * on order 1234, and push back once if refused.&quot;</p>
      */
     @JsonIgnore
     public Optional<String> getBehavior() {
@@ -110,6 +128,16 @@ public final class ScenarioPatchRequest {
      * against, at most 65,536 characters. Set to null to clear it. On a scenario owned
      * by <code>agent-designer</code> whose <code>data</code> has <code>questions</code>, it is copied from them, and
      * setting it returns 400.
+     * <p>The app that runs the suite decides how it judges the result. In a suite with
+     * <code>appId</code> <code>magi</code>, a model reads <code>behavior</code>, <code>expectedOutcome</code> and the conversation,
+     * with each action the agent ran, its parameters, and its result or error. It
+     * gives one pass or fail with a short reason. Wording and tone don't count;
+     * missing, wrong or contradicting facts and actions do. It can check that an
+     * action ran or didn't run, and what the action returned. It can't see which
+     * charters matched, intelligent field values, conversation metadata, or the
+     * connected system itself, so write what the agent must say, ask, confirm or
+     * refuse, and which actions must or must not run. Without <code>expectedOutcome</code>, the
+     * result passes when the agent handled the user well.</p>
      */
     @JsonIgnore
     public Optional<String> getExpectedOutcome() {
@@ -132,6 +160,39 @@ public final class ScenarioPatchRequest {
     @JsonProperty("data")
     public Optional<Map<String, Object>> getData() {
         return data;
+    }
+
+    /**
+     * @return The conversation setup this scenario runs with in place of its suite's, at most
+     * 64 KB as JSON with at most 16 metadata keys. When set, it replaces the suite's
+     * <code>conversationSetup</code> whole for this scenario; it is not merged with it. Replaces
+     * the stored value outright. Set to null or <code>{}</code> to clear it, and the scenario runs
+     * with its suite's again.
+     * <p>Because it replaces the suite's setup whole, the suite's <code>actionMocks</code> and
+     * <code>defaultActionBehavior</code> don't apply. Without them here, each action the agent
+     * runs calls its app, which may change real systems, such as issuing a refund.
+     * Repeat the mocks this scenario needs.</p>
+     */
+    @JsonIgnore
+    public Optional<ScenarioConversationSetup> getConversationSetup() {
+        if (conversationSetup == null) {
+            return Optional.empty();
+        }
+        return conversationSetup;
+    }
+
+    /**
+     * @return The user setup this scenario runs with in place of its suite's, at most one user
+     * per app and at most 64 KB as JSON. When set, it replaces the suite's <code>userSetup</code>
+     * whole for this scenario; it is not merged with it. Replaces the stored value
+     * outright. Set to null to clear it, and the scenario runs with its suite's again.
+     */
+    @JsonIgnore
+    public Optional<List<ScenarioAppUserSetup>> getUserSetup() {
+        if (userSetup == null) {
+            return Optional.empty();
+        }
+        return userSetup;
     }
 
     /**
@@ -172,6 +233,18 @@ public final class ScenarioPatchRequest {
         return expectedOutcome;
     }
 
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("conversationSetup")
+    private Optional<ScenarioConversationSetup> _getConversationSetup() {
+        return conversationSetup;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("userSetup")
+    private Optional<List<ScenarioAppUserSetup>> _getUserSetup() {
+        return userSetup;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -190,6 +263,8 @@ public final class ScenarioPatchRequest {
                 && behavior.equals(other.behavior)
                 && expectedOutcome.equals(other.expectedOutcome)
                 && data.equals(other.data)
+                && conversationSetup.equals(other.conversationSetup)
+                && userSetup.equals(other.userSetup)
                 && suiteIds.equals(other.suiteIds)
                 && status.equals(other.status);
     }
@@ -203,6 +278,8 @@ public final class ScenarioPatchRequest {
                 this.behavior,
                 this.expectedOutcome,
                 this.data,
+                this.conversationSetup,
+                this.userSetup,
                 this.suiteIds,
                 this.status);
     }
@@ -230,6 +307,10 @@ public final class ScenarioPatchRequest {
 
         private Optional<Map<String, Object>> data = Optional.empty();
 
+        private Optional<ScenarioConversationSetup> conversationSetup = Optional.empty();
+
+        private Optional<List<ScenarioAppUserSetup>> userSetup = Optional.empty();
+
         private Optional<List<EntityIdWithoutAgent>> suiteIds = Optional.empty();
 
         private Optional<ScenarioStatus> status = Optional.empty();
@@ -246,6 +327,8 @@ public final class ScenarioPatchRequest {
             behavior(other.getBehavior());
             expectedOutcome(other.getExpectedOutcome());
             data(other.getData());
+            conversationSetup(other.getConversationSetup());
+            userSetup(other.getUserSetup());
             suiteIds(other.getSuiteIds());
             status(other.getStatus());
             return this;
@@ -308,6 +391,14 @@ public final class ScenarioPatchRequest {
          * <p>How the user behaves in the scenario's conversation, at most 65,536 characters.
          * Set to null to clear it. On a scenario owned by <code>agent-designer</code> whose <code>data</code> has
          * <code>questions</code>, it is copied from them, and setting it returns 400.</p>
+         * <p>The app that runs the suite decides how it uses <code>behavior</code>. In a suite with
+         * <code>appId</code> <code>magi</code>, a simulated user reads it and writes each user message. The
+         * simulated user sees only <code>behavior</code> and the conversation, not <code>expectedOutcome</code>
+         * or the actions the agent ran. It sends at most 10 messages, and it stops when
+         * its goal is met or the agent can't help further. It fills in and submits forms
+         * the agent shows, unless <code>behavior</code> says not to, but it can't sign in. Write who
+         * the user is, what they want, and how they react, such as &quot;Ask for a $500 refund
+         * on order 1234, and push back once if refused.&quot;</p>
          */
         @JsonSetter(value = "behavior", nulls = Nulls.SKIP)
         public Builder behavior(Optional<String> behavior) {
@@ -336,6 +427,16 @@ public final class ScenarioPatchRequest {
          * against, at most 65,536 characters. Set to null to clear it. On a scenario owned
          * by <code>agent-designer</code> whose <code>data</code> has <code>questions</code>, it is copied from them, and
          * setting it returns 400.</p>
+         * <p>The app that runs the suite decides how it judges the result. In a suite with
+         * <code>appId</code> <code>magi</code>, a model reads <code>behavior</code>, <code>expectedOutcome</code> and the conversation,
+         * with each action the agent ran, its parameters, and its result or error. It
+         * gives one pass or fail with a short reason. Wording and tone don't count;
+         * missing, wrong or contradicting facts and actions do. It can check that an
+         * action ran or didn't run, and what the action returned. It can't see which
+         * charters matched, intelligent field values, conversation metadata, or the
+         * connected system itself, so write what the agent must say, ask, confirm or
+         * refuse, and which actions must or must not run. Without <code>expectedOutcome</code>, the
+         * result passes when the agent handled the user well.</p>
          */
         @JsonSetter(value = "expectedOutcome", nulls = Nulls.SKIP)
         public Builder expectedOutcome(Optional<String> expectedOutcome) {
@@ -381,6 +482,67 @@ public final class ScenarioPatchRequest {
         }
 
         /**
+         * <p>The conversation setup this scenario runs with in place of its suite's, at most
+         * 64 KB as JSON with at most 16 metadata keys. When set, it replaces the suite's
+         * <code>conversationSetup</code> whole for this scenario; it is not merged with it. Replaces
+         * the stored value outright. Set to null or <code>{}</code> to clear it, and the scenario runs
+         * with its suite's again.</p>
+         * <p>Because it replaces the suite's setup whole, the suite's <code>actionMocks</code> and
+         * <code>defaultActionBehavior</code> don't apply. Without them here, each action the agent
+         * runs calls its app, which may change real systems, such as issuing a refund.
+         * Repeat the mocks this scenario needs.</p>
+         */
+        @JsonSetter(value = "conversationSetup", nulls = Nulls.SKIP)
+        public Builder conversationSetup(Optional<ScenarioConversationSetup> conversationSetup) {
+            this.conversationSetup = conversationSetup;
+            return this;
+        }
+
+        public Builder conversationSetup(ScenarioConversationSetup conversationSetup) {
+            this.conversationSetup = Optional.ofNullable(conversationSetup);
+            return this;
+        }
+
+        public Builder conversationSetup(Nullable<ScenarioConversationSetup> conversationSetup) {
+            if (conversationSetup.isNull()) {
+                this.conversationSetup = null;
+            } else if (conversationSetup.isEmpty()) {
+                this.conversationSetup = Optional.empty();
+            } else {
+                this.conversationSetup = Optional.of(conversationSetup.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>The user setup this scenario runs with in place of its suite's, at most one user
+         * per app and at most 64 KB as JSON. When set, it replaces the suite's <code>userSetup</code>
+         * whole for this scenario; it is not merged with it. Replaces the stored value
+         * outright. Set to null to clear it, and the scenario runs with its suite's again.</p>
+         */
+        @JsonSetter(value = "userSetup", nulls = Nulls.SKIP)
+        public Builder userSetup(Optional<List<ScenarioAppUserSetup>> userSetup) {
+            this.userSetup = userSetup;
+            return this;
+        }
+
+        public Builder userSetup(List<ScenarioAppUserSetup> userSetup) {
+            this.userSetup = Optional.ofNullable(userSetup);
+            return this;
+        }
+
+        public Builder userSetup(Nullable<List<ScenarioAppUserSetup>> userSetup) {
+            if (userSetup.isNull()) {
+                this.userSetup = null;
+            } else if (userSetup.isEmpty()) {
+                this.userSetup = Optional.empty();
+            } else {
+                this.userSetup = Optional.of(userSetup.get());
+            }
+            return this;
+        }
+
+        /**
          * <p>The suites this scenario is in, replacing its current ones. Each must already
          * exist on the agent and not be deleted. At most 50.</p>
          */
@@ -414,7 +576,17 @@ public final class ScenarioPatchRequest {
 
         public ScenarioPatchRequest build() {
             return new ScenarioPatchRequest(
-                    appId, name, description, behavior, expectedOutcome, data, suiteIds, status, additionalProperties);
+                    appId,
+                    name,
+                    description,
+                    behavior,
+                    expectedOutcome,
+                    data,
+                    conversationSetup,
+                    userSetup,
+                    suiteIds,
+                    status,
+                    additionalProperties);
         }
     }
 }

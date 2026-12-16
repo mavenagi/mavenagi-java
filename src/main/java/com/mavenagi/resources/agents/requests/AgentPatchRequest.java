@@ -18,6 +18,7 @@ import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.agents.types.AgentEnvironment;
 import com.mavenagi.resources.agents.types.AgentMigrationsPatch;
 import com.mavenagi.resources.agents.types.AgentStatus;
+import com.mavenagi.resources.agents.types.VoiceSettingsPatch;
 import com.mavenagi.resources.commons.types.EntityIdWithoutAgent;
 import com.mavenagi.resources.commons.types.LlmPersona;
 import com.mavenagi.resources.commons.types.PiiCategory;
@@ -54,6 +55,8 @@ public final class AgentPatchRequest {
 
     private final Optional<String> contentSafetyViolationResponsePromptText;
 
+    private final Optional<VoiceSettingsPatch> voice;
+
     private final Optional<Boolean> rejectQuestionsWithoutKnowledge;
 
     private final Map<String, Object> additionalProperties;
@@ -71,6 +74,7 @@ public final class AgentPatchRequest {
             Optional<String> categoryGenerationPromptText,
             Optional<EntityIdWithoutAgent> categoryIntelligentFieldId,
             Optional<String> contentSafetyViolationResponsePromptText,
+            Optional<VoiceSettingsPatch> voice,
             Optional<Boolean> rejectQuestionsWithoutKnowledge,
             Map<String, Object> additionalProperties) {
         this.name = name;
@@ -85,6 +89,7 @@ public final class AgentPatchRequest {
         this.categoryGenerationPromptText = categoryGenerationPromptText;
         this.categoryIntelligentFieldId = categoryIntelligentFieldId;
         this.contentSafetyViolationResponsePromptText = contentSafetyViolationResponsePromptText;
+        this.voice = voice;
         this.rejectQuestionsWithoutKnowledge = rejectQuestionsWithoutKnowledge;
         this.additionalProperties = additionalProperties;
     }
@@ -107,6 +112,7 @@ public final class AgentPatchRequest {
 
     /**
      * @return Archive the agent with <code>INACTIVE</code>, or bring an archived agent back with <code>ACTIVE</code>. See <code>Agent.status</code>.
+     * While the agent is archived, its scheduled triggers don't run. Unarchiving starts each one again from its next scheduled time; a run missed while archived is skipped.
      */
     @JsonProperty("status")
     public Optional<AgentStatus> getStatus() {
@@ -208,6 +214,14 @@ public final class AgentPatchRequest {
     }
 
     /**
+     * @return Changes to how the agent sounds on voice calls. See <code>Agent.voice</code>.
+     */
+    @JsonProperty("voice")
+    public Optional<VoiceSettingsPatch> getVoice() {
+        return voice;
+    }
+
+    /**
      * @return Deprecated. Superseded by charters, which determine agent behavior per round. Has no effect for agents using charters.
      * <p>Return the system fallback message on all questions that have no relevant knowledge bases or actions.</p>
      */
@@ -270,6 +284,7 @@ public final class AgentPatchRequest {
                 && categoryGenerationPromptText.equals(other.categoryGenerationPromptText)
                 && categoryIntelligentFieldId.equals(other.categoryIntelligentFieldId)
                 && contentSafetyViolationResponsePromptText.equals(other.contentSafetyViolationResponsePromptText)
+                && voice.equals(other.voice)
                 && rejectQuestionsWithoutKnowledge.equals(other.rejectQuestionsWithoutKnowledge);
     }
 
@@ -288,6 +303,7 @@ public final class AgentPatchRequest {
                 this.categoryGenerationPromptText,
                 this.categoryIntelligentFieldId,
                 this.contentSafetyViolationResponsePromptText,
+                this.voice,
                 this.rejectQuestionsWithoutKnowledge);
     }
 
@@ -326,6 +342,8 @@ public final class AgentPatchRequest {
 
         private Optional<String> contentSafetyViolationResponsePromptText = Optional.empty();
 
+        private Optional<VoiceSettingsPatch> voice = Optional.empty();
+
         private Optional<Boolean> rejectQuestionsWithoutKnowledge = Optional.empty();
 
         @JsonAnySetter
@@ -346,6 +364,7 @@ public final class AgentPatchRequest {
             categoryGenerationPromptText(other.getCategoryGenerationPromptText());
             categoryIntelligentFieldId(other.getCategoryIntelligentFieldId());
             contentSafetyViolationResponsePromptText(other.getContentSafetyViolationResponsePromptText());
+            voice(other.getVoice());
             rejectQuestionsWithoutKnowledge(other.getRejectQuestionsWithoutKnowledge());
             return this;
         }
@@ -379,7 +398,8 @@ public final class AgentPatchRequest {
         }
 
         /**
-         * <p>Archive the agent with <code>INACTIVE</code>, or bring an archived agent back with <code>ACTIVE</code>. See <code>Agent.status</code>.</p>
+         * <p>Archive the agent with <code>INACTIVE</code>, or bring an archived agent back with <code>ACTIVE</code>. See <code>Agent.status</code>.
+         * While the agent is archived, its scheduled triggers don't run. Unarchiving starts each one again from its next scheduled time; a run missed while archived is skipped.</p>
          */
         @JsonSetter(value = "status", nulls = Nulls.SKIP)
         public Builder status(Optional<AgentStatus> status) {
@@ -585,6 +605,20 @@ public final class AgentPatchRequest {
         }
 
         /**
+         * <p>Changes to how the agent sounds on voice calls. See <code>Agent.voice</code>.</p>
+         */
+        @JsonSetter(value = "voice", nulls = Nulls.SKIP)
+        public Builder voice(Optional<VoiceSettingsPatch> voice) {
+            this.voice = voice;
+            return this;
+        }
+
+        public Builder voice(VoiceSettingsPatch voice) {
+            this.voice = Optional.ofNullable(voice);
+            return this;
+        }
+
+        /**
          * <p>Deprecated. Superseded by charters, which determine agent behavior per round. Has no effect for agents using charters.</p>
          * <p>Return the system fallback message on all questions that have no relevant knowledge bases or actions.</p>
          */
@@ -613,6 +647,7 @@ public final class AgentPatchRequest {
                     categoryGenerationPromptText,
                     categoryIntelligentFieldId,
                     contentSafetyViolationResponsePromptText,
+                    voice,
                     rejectQuestionsWithoutKnowledge,
                     additionalProperties);
         }

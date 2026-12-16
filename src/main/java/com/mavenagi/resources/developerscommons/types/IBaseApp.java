@@ -12,11 +12,7 @@ public interface IBaseApp extends IAppDirectoryListing {
 
     String getDeveloperOrganizationId();
 
-    Optional<DeveloperOrganization> getCreator();
-
     AppVisibility getVisibility();
-
-    Optional<String> getLogoUrl();
 
     Optional<Boolean> getIsAgentApp();
 }

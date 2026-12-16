@@ -35,7 +35,7 @@ public final class UpdateMetadataRequest {
     }
 
     /**
-     * @return The App ID of the conversation to modify metadata for. If not provided the ID of the calling app will be used.
+     * @return The App ID of the conversation to modify metadata for. If not provided the ID of the calling app will be used. It only finds the conversation; the values are always saved under the calling app.
      */
     @JsonProperty("appId")
     public Optional<String> getAppId() {
@@ -100,7 +100,7 @@ public final class UpdateMetadataRequest {
         }
 
         /**
-         * <p>The App ID of the conversation to modify metadata for. If not provided the ID of the calling app will be used.</p>
+         * <p>The App ID of the conversation to modify metadata for. If not provided the ID of the calling app will be used. It only finds the conversation; the values are always saved under the calling app.</p>
          */
         @JsonSetter(value = "appId", nulls = Nulls.SKIP)
         public Builder appId(Optional<String> appId) {

@@ -87,6 +87,7 @@ public class InboxClient {
      * Update mutable inbox item fields. Only supported for custom inbox items.
      * <p>The <code>appId</code> field can be provided to update a inbox item owned by a different app.
      * All other fields will overwrite the existing value on the inbox item only if provided.</p>
+     * <p>When the person finishes one of a custom item's <code>fixes</code>, set <code>status</code> to <code>USER_RESOLVED</code>.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>. Patching a Duplicate Documents item also needs <code>read:documents</code>.&lt;/Note&gt;</p>
      */
     public InboxItem patch(String inboxItemId) {
@@ -97,6 +98,7 @@ public class InboxClient {
      * Update mutable inbox item fields. Only supported for custom inbox items.
      * <p>The <code>appId</code> field can be provided to update a inbox item owned by a different app.
      * All other fields will overwrite the existing value on the inbox item only if provided.</p>
+     * <p>When the person finishes one of a custom item's <code>fixes</code>, set <code>status</code> to <code>USER_RESOLVED</code>.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>. Patching a Duplicate Documents item also needs <code>read:documents</code>.&lt;/Note&gt;</p>
      */
     public InboxItem patch(String inboxItemId, InboxItemPatchRequest request) {
@@ -107,6 +109,7 @@ public class InboxClient {
      * Update mutable inbox item fields. Only supported for custom inbox items.
      * <p>The <code>appId</code> field can be provided to update a inbox item owned by a different app.
      * All other fields will overwrite the existing value on the inbox item only if provided.</p>
+     * <p>When the person finishes one of a custom item's <code>fixes</code>, set <code>status</code> to <code>USER_RESOLVED</code>.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>. Patching a Duplicate Documents item also needs <code>read:documents</code>.&lt;/Note&gt;</p>
      */
     public InboxItem patch(String inboxItemId, InboxItemPatchRequest request, RequestOptions requestOptions) {

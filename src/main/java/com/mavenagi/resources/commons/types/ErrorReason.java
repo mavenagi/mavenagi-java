@@ -23,11 +23,11 @@ public final class ErrorReason {
 
     public static final ErrorReason NOTHING_TO_COMMIT = new ErrorReason(Value.NOTHING_TO_COMMIT, "NOTHING_TO_COMMIT");
 
-    public static final ErrorReason VARIANT_NOT_ACTIVE =
-            new ErrorReason(Value.VARIANT_NOT_ACTIVE, "VARIANT_NOT_ACTIVE");
-
     public static final ErrorReason VARIANT_HAS_STAGED_EDITS =
             new ErrorReason(Value.VARIANT_HAS_STAGED_EDITS, "VARIANT_HAS_STAGED_EDITS");
+
+    public static final ErrorReason VARIANT_NOT_ACTIVE =
+            new ErrorReason(Value.VARIANT_NOT_ACTIVE, "VARIANT_NOT_ACTIVE");
 
     public static final ErrorReason STALE_TRAFFIC_REVISION =
             new ErrorReason(Value.STALE_TRAFFIC_REVISION, "STALE_TRAFFIC_REVISION");
@@ -89,10 +89,10 @@ public final class ErrorReason {
                 return visitor.visitInvalidSettings();
             case NOTHING_TO_COMMIT:
                 return visitor.visitNothingToCommit();
-            case VARIANT_NOT_ACTIVE:
-                return visitor.visitVariantNotActive();
             case VARIANT_HAS_STAGED_EDITS:
                 return visitor.visitVariantHasStagedEdits();
+            case VARIANT_NOT_ACTIVE:
+                return visitor.visitVariantNotActive();
             case STALE_TRAFFIC_REVISION:
                 return visitor.visitStaleTrafficRevision();
             case INTELLIGENT_FIELD_TYPE_CHANGED:
@@ -126,10 +126,10 @@ public final class ErrorReason {
                 return INVALID_SETTINGS;
             case "NOTHING_TO_COMMIT":
                 return NOTHING_TO_COMMIT;
-            case "VARIANT_NOT_ACTIVE":
-                return VARIANT_NOT_ACTIVE;
             case "VARIANT_HAS_STAGED_EDITS":
                 return VARIANT_HAS_STAGED_EDITS;
+            case "VARIANT_NOT_ACTIVE":
+                return VARIANT_NOT_ACTIVE;
             case "STALE_TRAFFIC_REVISION":
                 return STALE_TRAFFIC_REVISION;
             case "INTELLIGENT_FIELD_TYPE_CHANGED":

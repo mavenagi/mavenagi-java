@@ -7,12 +7,12 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class DeploymentType {
-    public static final DeploymentType VERCEL_AND_GITHUB =
-            new DeploymentType(Value.VERCEL_AND_GITHUB, "VERCEL_AND_GITHUB");
-
     public static final DeploymentType VERCEL_ONLY = new DeploymentType(Value.VERCEL_ONLY, "VERCEL_ONLY");
 
     public static final DeploymentType NONE = new DeploymentType(Value.NONE, "NONE");
+
+    public static final DeploymentType VERCEL_AND_GITHUB =
+            new DeploymentType(Value.VERCEL_AND_GITHUB, "VERCEL_AND_GITHUB");
 
     private final Value value;
 
@@ -46,12 +46,12 @@ public final class DeploymentType {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
-            case VERCEL_AND_GITHUB:
-                return visitor.visitVercelAndGithub();
             case VERCEL_ONLY:
                 return visitor.visitVercelOnly();
             case NONE:
                 return visitor.visitNone();
+            case VERCEL_AND_GITHUB:
+                return visitor.visitVercelAndGithub();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -61,12 +61,12 @@ public final class DeploymentType {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static DeploymentType valueOf(String value) {
         switch (value) {
-            case "VERCEL_AND_GITHUB":
-                return VERCEL_AND_GITHUB;
             case "VERCEL_ONLY":
                 return VERCEL_ONLY;
             case "NONE":
                 return NONE;
+            case "VERCEL_AND_GITHUB":
+                return VERCEL_AND_GITHUB;
             default:
                 return new DeploymentType(Value.UNKNOWN, value);
         }

@@ -93,6 +93,10 @@ public final class ScenarioSuitePatchRequest {
      * @return How each conversation the suite's scenarios run in is set up, at most 64 KB as
      * JSON with at most 16 metadata keys. Replaces the stored setup outright; this is
      * not a merge. Set to null to clear it.
+     * <p>Without <code>actionMocks</code> or <code>defaultActionBehavior</code>, each action the agent runs
+     * calls its app, which may change real systems, such as issuing a refund. To stop
+     * that, give each action that writes an <code>actionMocks</code> entry with a
+     * <code>fixedResponse</code>, or set <code>defaultActionBehavior</code> to a <code>fixedResponse</code>.</p>
      */
     @JsonIgnore
     public Optional<ScenarioConversationSetup> getConversationSetup() {
@@ -105,7 +109,8 @@ public final class ScenarioSuitePatchRequest {
     /**
      * @return The app users each conversation's user starts with, at most one per app and at
      * most 64 KB as JSON. Replaces the stored list outright; this is not a merge. Set
-     * to null to clear it.
+     * to null to clear it. A scenario that sets its own <code>userSetup</code> runs with that
+     * instead.
      */
     @JsonIgnore
     public Optional<List<ScenarioAppUserSetup>> getUserSetup() {
@@ -284,6 +289,10 @@ public final class ScenarioSuitePatchRequest {
          * <p>How each conversation the suite's scenarios run in is set up, at most 64 KB as
          * JSON with at most 16 metadata keys. Replaces the stored setup outright; this is
          * not a merge. Set to null to clear it.</p>
+         * <p>Without <code>actionMocks</code> or <code>defaultActionBehavior</code>, each action the agent runs
+         * calls its app, which may change real systems, such as issuing a refund. To stop
+         * that, give each action that writes an <code>actionMocks</code> entry with a
+         * <code>fixedResponse</code>, or set <code>defaultActionBehavior</code> to a <code>fixedResponse</code>.</p>
          */
         @JsonSetter(value = "conversationSetup", nulls = Nulls.SKIP)
         public Builder conversationSetup(Optional<ScenarioConversationSetup> conversationSetup) {
@@ -310,7 +319,8 @@ public final class ScenarioSuitePatchRequest {
         /**
          * <p>The app users each conversation's user starts with, at most one per app and at
          * most 64 KB as JSON. Replaces the stored list outright; this is not a merge. Set
-         * to null to clear it.</p>
+         * to null to clear it. A scenario that sets its own <code>userSetup</code> runs with that
+         * instead.</p>
          */
         @JsonSetter(value = "userSetup", nulls = Nulls.SKIP)
         public Builder userSetup(Optional<List<ScenarioAppUserSetup>> userSetup) {

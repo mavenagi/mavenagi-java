@@ -46,7 +46,7 @@ public final class ConversationModePrecondition implements IPreconditionBase {
     }
 
     /**
-     * @return The mode the conversation must be running in for the precondition to be met. Omit the operator for an exact match, or set it to NOT to invert (NOT + VOICE is equivalent to TEXT). Any other operator is rejected with a 400.
+     * @return The mode the conversation must be running in for the precondition to be met. Use VOICE to apply a charter only on voice calls (phone or realtime audio), or TEXT to apply it only to written conversations such as chat and email. Omit the operator for an exact match, or set it to NOT to invert (NOT + VOICE is equivalent to TEXT). Any other operator is rejected with a 400.
      */
     @JsonProperty("conversationMode")
     public ConversationMode getConversationMode() {
@@ -84,7 +84,7 @@ public final class ConversationModePrecondition implements IPreconditionBase {
 
     public interface ConversationModeStage {
         /**
-         * <p>The mode the conversation must be running in for the precondition to be met. Omit the operator for an exact match, or set it to NOT to invert (NOT + VOICE is equivalent to TEXT). Any other operator is rejected with a 400.</p>
+         * <p>The mode the conversation must be running in for the precondition to be met. Use VOICE to apply a charter only on voice calls (phone or realtime audio), or TEXT to apply it only to written conversations such as chat and email. Omit the operator for an exact match, or set it to NOT to invert (NOT + VOICE is equivalent to TEXT). Any other operator is rejected with a 400.</p>
          */
         _FinalStage conversationMode(@NotNull ConversationMode conversationMode);
 
@@ -121,8 +121,8 @@ public final class ConversationModePrecondition implements IPreconditionBase {
         }
 
         /**
-         * <p>The mode the conversation must be running in for the precondition to be met. Omit the operator for an exact match, or set it to NOT to invert (NOT + VOICE is equivalent to TEXT). Any other operator is rejected with a 400.</p>
-         * <p>The mode the conversation must be running in for the precondition to be met. Omit the operator for an exact match, or set it to NOT to invert (NOT + VOICE is equivalent to TEXT). Any other operator is rejected with a 400.</p>
+         * <p>The mode the conversation must be running in for the precondition to be met. Use VOICE to apply a charter only on voice calls (phone or realtime audio), or TEXT to apply it only to written conversations such as chat and email. Omit the operator for an exact match, or set it to NOT to invert (NOT + VOICE is equivalent to TEXT). Any other operator is rejected with a 400.</p>
+         * <p>The mode the conversation must be running in for the precondition to be met. Use VOICE to apply a charter only on voice calls (phone or realtime audio), or TEXT to apply it only to written conversations such as chat and email. Omit the operator for an exact match, or set it to NOT to invert (NOT + VOICE is equivalent to TEXT). Any other operator is rejected with a 400.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

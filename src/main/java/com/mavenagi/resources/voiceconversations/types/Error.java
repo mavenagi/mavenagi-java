@@ -49,6 +49,9 @@ public final class Error implements IServerEventBase {
         return "error";
     }
 
+    /**
+     * @return A description for logs. Its text can change, so use <code>code</code>, not <code>message</code>, in your code.
+     */
     @JsonProperty("message")
     public String getMessage() {
         return message;
@@ -60,7 +63,7 @@ public final class Error implements IServerEventBase {
      * <li><code>invalid_message</code>: the server could not parse a client message, or its <code>type</code> is unknown.</li>
      * <li><code>invalid_configuration</code>: <code>outputFormat</code> differs from <code>inputFormat</code>.</li>
      * <li><code>invalid_audio_format</code>: the format is not <code>PCM_8000</code> or <code>MULAW_8000</code>.</li>
-     * <li><code>initialization_error</code>: the connection failed before the conversation started, including authentication and rate-limit failures.</li>
+     * <li><code>initialization_error</code>: the connection failed before the conversation started, including authentication and rate-limit failures. When the server refused the connection (too many connections from one address, or a token that does not authenticate), it then closes the WebSocket with code <code>1008</code>.</li>
      * <li><code>internal_error</code>: the voice model reported an error during the conversation.</li>
      * </ul>
      */
@@ -108,6 +111,9 @@ public final class Error implements IServerEventBase {
     }
 
     public interface MessageStage {
+        /**
+         * <p>A description for logs. Its text can change, so use <code>code</code>, not <code>message</code>, in your code.</p>
+         */
         CodeStage message(@NotNull String message);
     }
 
@@ -118,7 +124,7 @@ public final class Error implements IServerEventBase {
          * <li><code>invalid_message</code>: the server could not parse a client message, or its <code>type</code> is unknown.</li>
          * <li><code>invalid_configuration</code>: <code>outputFormat</code> differs from <code>inputFormat</code>.</li>
          * <li><code>invalid_audio_format</code>: the format is not <code>PCM_8000</code> or <code>MULAW_8000</code>.</li>
-         * <li><code>initialization_error</code>: the connection failed before the conversation started, including authentication and rate-limit failures.</li>
+         * <li><code>initialization_error</code>: the connection failed before the conversation started, including authentication and rate-limit failures. When the server refused the connection (too many connections from one address, or a token that does not authenticate), it then closes the WebSocket with code <code>1008</code>.</li>
          * <li><code>internal_error</code>: the voice model reported an error during the conversation.</li>
          * </ul>
          */
@@ -162,6 +168,11 @@ public final class Error implements IServerEventBase {
             return this;
         }
 
+        /**
+         * <p>A description for logs. Its text can change, so use <code>code</code>, not <code>message</code>, in your code.</p>
+         * <p>A description for logs. Its text can change, so use <code>code</code>, not <code>message</code>, in your code.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         @JsonSetter("message")
         public CodeStage message(@NotNull String message) {
@@ -175,7 +186,7 @@ public final class Error implements IServerEventBase {
          * <li><code>invalid_message</code>: the server could not parse a client message, or its <code>type</code> is unknown.</li>
          * <li><code>invalid_configuration</code>: <code>outputFormat</code> differs from <code>inputFormat</code>.</li>
          * <li><code>invalid_audio_format</code>: the format is not <code>PCM_8000</code> or <code>MULAW_8000</code>.</li>
-         * <li><code>initialization_error</code>: the connection failed before the conversation started, including authentication and rate-limit failures.</li>
+         * <li><code>initialization_error</code>: the connection failed before the conversation started, including authentication and rate-limit failures. When the server refused the connection (too many connections from one address, or a token that does not authenticate), it then closes the WebSocket with code <code>1008</code>.</li>
          * <li><code>internal_error</code>: the voice model reported an error during the conversation.</li>
          * </ul>
          * <p>One of:</p>
@@ -183,7 +194,7 @@ public final class Error implements IServerEventBase {
          * <li><code>invalid_message</code>: the server could not parse a client message, or its <code>type</code> is unknown.</li>
          * <li><code>invalid_configuration</code>: <code>outputFormat</code> differs from <code>inputFormat</code>.</li>
          * <li><code>invalid_audio_format</code>: the format is not <code>PCM_8000</code> or <code>MULAW_8000</code>.</li>
-         * <li><code>initialization_error</code>: the connection failed before the conversation started, including authentication and rate-limit failures.</li>
+         * <li><code>initialization_error</code>: the connection failed before the conversation started, including authentication and rate-limit failures. When the server refused the connection (too many connections from one address, or a token that does not authenticate), it then closes the WebSocket with code <code>1008</code>.</li>
          * <li><code>internal_error</code>: the voice model reported an error during the conversation.</li>
          * </ul>
          * @return Reference to {@code this} so that method calls can be chained together.

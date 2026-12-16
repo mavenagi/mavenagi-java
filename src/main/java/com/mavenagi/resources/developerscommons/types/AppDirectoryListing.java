@@ -22,8 +22,6 @@ import java.util.Optional;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = AppDirectoryListing.Builder.class)
 public final class AppDirectoryListing implements IAppDirectoryListing {
-    private final Optional<String> description;
-
     private final Optional<String> shortDescription;
 
     private final List<AppCategory> categories;
@@ -33,25 +31,14 @@ public final class AppDirectoryListing implements IAppDirectoryListing {
     private final Map<String, Object> additionalProperties;
 
     private AppDirectoryListing(
-            Optional<String> description,
             Optional<String> shortDescription,
             List<AppCategory> categories,
             List<AppCapability> capabilities,
             Map<String, Object> additionalProperties) {
-        this.description = description;
         this.shortDescription = shortDescription;
         this.categories = categories;
         this.capabilities = capabilities;
         this.additionalProperties = additionalProperties;
-    }
-
-    /**
-     * @return Full description shown on the app's detail page.
-     */
-    @JsonProperty("description")
-    @java.lang.Override
-    public Optional<String> getDescription() {
-        return description;
     }
 
     /**
@@ -93,15 +80,14 @@ public final class AppDirectoryListing implements IAppDirectoryListing {
     }
 
     private boolean equalTo(AppDirectoryListing other) {
-        return description.equals(other.description)
-                && shortDescription.equals(other.shortDescription)
+        return shortDescription.equals(other.shortDescription)
                 && categories.equals(other.categories)
                 && capabilities.equals(other.capabilities);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.description, this.shortDescription, this.categories, this.capabilities);
+        return Objects.hash(this.shortDescription, this.categories, this.capabilities);
     }
 
     @java.lang.Override
@@ -115,8 +101,6 @@ public final class AppDirectoryListing implements IAppDirectoryListing {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder {
-        private Optional<String> description = Optional.empty();
-
         private Optional<String> shortDescription = Optional.empty();
 
         private List<AppCategory> categories = new ArrayList<>();
@@ -129,24 +113,9 @@ public final class AppDirectoryListing implements IAppDirectoryListing {
         private Builder() {}
 
         public Builder from(AppDirectoryListing other) {
-            description(other.getDescription());
             shortDescription(other.getShortDescription());
             categories(other.getCategories());
             capabilities(other.getCapabilities());
-            return this;
-        }
-
-        /**
-         * <p>Full description shown on the app's detail page.</p>
-         */
-        @JsonSetter(value = "description", nulls = Nulls.SKIP)
-        public Builder description(Optional<String> description) {
-            this.description = description;
-            return this;
-        }
-
-        public Builder description(String description) {
-            this.description = Optional.ofNullable(description);
             return this;
         }
 
@@ -213,8 +182,7 @@ public final class AppDirectoryListing implements IAppDirectoryListing {
         }
 
         public AppDirectoryListing build() {
-            return new AppDirectoryListing(
-                    description, shortDescription, categories, capabilities, additionalProperties);
+            return new AppDirectoryListing(shortDescription, categories, capabilities, additionalProperties);
         }
     }
 }

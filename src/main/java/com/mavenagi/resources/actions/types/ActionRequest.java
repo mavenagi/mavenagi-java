@@ -168,6 +168,9 @@ public final class ActionRequest implements IActionBase, IActionProperties {
      * install and update, which replaces what it set, so a action it owns can stop matching the
      * Function. To run new code in place of such a action, create a new action owned by your app
      * and bind that. The Function itself can belong to any app.</p>
+     * <p>Binding doesn't make the agent use the action. In an agent whose <code>migrations.charterMode</code>
+     * is true, the default for agents created through <code>agents.create</code>, it runs only once a live
+     * Charter lists it in <code>references.actionIds</code>, like any action.</p>
      */
     @JsonProperty("functionBinding")
     public Optional<FunctionVersionBinding> getFunctionBinding() {
@@ -303,6 +306,9 @@ public final class ActionRequest implements IActionBase, IActionProperties {
          * install and update, which replaces what it set, so a action it owns can stop matching the
          * Function. To run new code in place of such a action, create a new action owned by your app
          * and bind that. The Function itself can belong to any app.</p>
+         * <p>Binding doesn't make the agent use the action. In an agent whose <code>migrations.charterMode</code>
+         * is true, the default for agents created through <code>agents.create</code>, it runs only once a live
+         * Charter lists it in <code>references.actionIds</code>, like any action.</p>
          */
         _FinalStage functionBinding(Optional<FunctionVersionBinding> functionBinding);
 
@@ -408,6 +414,9 @@ public final class ActionRequest implements IActionBase, IActionProperties {
          * install and update, which replaces what it set, so a action it owns can stop matching the
          * Function. To run new code in place of such a action, create a new action owned by your app
          * and bind that. The Function itself can belong to any app.</p>
+         * <p>Binding doesn't make the agent use the action. In an agent whose <code>migrations.charterMode</code>
+         * is true, the default for agents created through <code>agents.create</code>, it runs only once a live
+         * Charter lists it in <code>references.actionIds</code>, like any action.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -424,6 +433,9 @@ public final class ActionRequest implements IActionBase, IActionProperties {
          * install and update, which replaces what it set, so a action it owns can stop matching the
          * Function. To run new code in place of such a action, create a new action owned by your app
          * and bind that. The Function itself can belong to any app.</p>
+         * <p>Binding doesn't make the agent use the action. In an agent whose <code>migrations.charterMode</code>
+         * is true, the default for agents created through <code>agents.create</code>, it runs only once a live
+         * Charter lists it in <code>references.actionIds</code>, like any action.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "functionBinding", nulls = Nulls.SKIP)

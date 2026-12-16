@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
+import com.mavenagi.resources.commons.types.ChangeAuthor;
 import com.mavenagi.resources.commons.types.EntityId;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -36,6 +37,10 @@ public final class Scenario {
 
     private final Optional<String> expectedOutcome;
 
+    private final Optional<ScenarioConversationSetup> conversationSetup;
+
+    private final Optional<List<ScenarioAppUserSetup>> userSetup;
+
     private final ScenarioStatus status;
 
     private final Map<String, Object> data;
@@ -46,6 +51,10 @@ public final class Scenario {
 
     private final OffsetDateTime updatedAt;
 
+    private final Optional<ChangeAuthor> createdBy;
+
+    private final Optional<ChangeAuthor> updatedBy;
+
     private final Map<String, Object> additionalProperties;
 
     private Scenario(
@@ -54,22 +63,30 @@ public final class Scenario {
             Optional<String> description,
             Optional<String> behavior,
             Optional<String> expectedOutcome,
+            Optional<ScenarioConversationSetup> conversationSetup,
+            Optional<List<ScenarioAppUserSetup>> userSetup,
             ScenarioStatus status,
             Map<String, Object> data,
             List<EntityId> suiteIds,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
+            Optional<ChangeAuthor> createdBy,
+            Optional<ChangeAuthor> updatedBy,
             Map<String, Object> additionalProperties) {
         this.scenarioId = scenarioId;
         this.name = name;
         this.description = description;
         this.behavior = behavior;
         this.expectedOutcome = expectedOutcome;
+        this.conversationSetup = conversationSetup;
+        this.userSetup = userSetup;
         this.status = status;
         this.data = data;
         this.suiteIds = suiteIds;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.createdBy = createdBy;
+        this.updatedBy = updatedBy;
         this.additionalProperties = additionalProperties;
     }
 
@@ -98,7 +115,8 @@ public final class Scenario {
     }
 
     /**
-     * @return How the user behaves in the scenario's conversation. Absent when not set.
+     * @return How the user behaves in the scenario's conversation. Absent when not set. See
+     * <code>behavior</code> on patch for how Maven's runner uses it.
      */
     @JsonProperty("behavior")
     public Optional<String> getBehavior() {
@@ -107,11 +125,29 @@ public final class Scenario {
 
     /**
      * @return What the conversation should achieve, which the scenario's result is judged against.
-     * Absent when not set.
+     * Absent when not set. See <code>expectedOutcome</code> on patch for what Maven's runner can judge.
      */
     @JsonProperty("expectedOutcome")
     public Optional<String> getExpectedOutcome() {
         return expectedOutcome;
+    }
+
+    /**
+     * @return The conversation setup this scenario runs with in place of its suite's. Absent when not
+     * set, and the scenario runs with its suite's.
+     */
+    @JsonProperty("conversationSetup")
+    public Optional<ScenarioConversationSetup> getConversationSetup() {
+        return conversationSetup;
+    }
+
+    /**
+     * @return The user setup this scenario runs with in place of its suite's. Absent when not set, and
+     * the scenario runs with its suite's.
+     */
+    @JsonProperty("userSetup")
+    public Optional<List<ScenarioAppUserSetup>> getUserSetup() {
+        return userSetup;
     }
 
     /**
@@ -154,6 +190,22 @@ public final class Scenario {
         return updatedAt;
     }
 
+    /**
+     * @return Who created the scenario. Absent when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
+    /**
+     * @return Who last changed the scenario, as <code>updatedAt</code> dates it. Absent when no one was recorded.
+     */
+    @JsonProperty("updatedBy")
+    public Optional<ChangeAuthor> getUpdatedBy() {
+        return updatedBy;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -171,11 +223,15 @@ public final class Scenario {
                 && description.equals(other.description)
                 && behavior.equals(other.behavior)
                 && expectedOutcome.equals(other.expectedOutcome)
+                && conversationSetup.equals(other.conversationSetup)
+                && userSetup.equals(other.userSetup)
                 && status.equals(other.status)
                 && data.equals(other.data)
                 && suiteIds.equals(other.suiteIds)
                 && createdAt.equals(other.createdAt)
-                && updatedAt.equals(other.updatedAt);
+                && updatedAt.equals(other.updatedAt)
+                && createdBy.equals(other.createdBy)
+                && updatedBy.equals(other.updatedBy);
     }
 
     @java.lang.Override
@@ -186,11 +242,15 @@ public final class Scenario {
                 this.description,
                 this.behavior,
                 this.expectedOutcome,
+                this.conversationSetup,
+                this.userSetup,
                 this.status,
                 this.data,
                 this.suiteIds,
                 this.createdAt,
-                this.updatedAt);
+                this.updatedAt,
+                this.createdBy,
+                this.updatedBy);
     }
 
     @java.lang.Override
@@ -250,7 +310,8 @@ public final class Scenario {
         _FinalStage description(String description);
 
         /**
-         * <p>How the user behaves in the scenario's conversation. Absent when not set.</p>
+         * <p>How the user behaves in the scenario's conversation. Absent when not set. See
+         * <code>behavior</code> on patch for how Maven's runner uses it.</p>
          */
         _FinalStage behavior(Optional<String> behavior);
 
@@ -258,11 +319,27 @@ public final class Scenario {
 
         /**
          * <p>What the conversation should achieve, which the scenario's result is judged against.
-         * Absent when not set.</p>
+         * Absent when not set. See <code>expectedOutcome</code> on patch for what Maven's runner can judge.</p>
          */
         _FinalStage expectedOutcome(Optional<String> expectedOutcome);
 
         _FinalStage expectedOutcome(String expectedOutcome);
+
+        /**
+         * <p>The conversation setup this scenario runs with in place of its suite's. Absent when not
+         * set, and the scenario runs with its suite's.</p>
+         */
+        _FinalStage conversationSetup(Optional<ScenarioConversationSetup> conversationSetup);
+
+        _FinalStage conversationSetup(ScenarioConversationSetup conversationSetup);
+
+        /**
+         * <p>The user setup this scenario runs with in place of its suite's. Absent when not set, and
+         * the scenario runs with its suite's.</p>
+         */
+        _FinalStage userSetup(Optional<List<ScenarioAppUserSetup>> userSetup);
+
+        _FinalStage userSetup(List<ScenarioAppUserSetup> userSetup);
 
         /**
          * <p>The owning app's setup for the scenario.</p>
@@ -281,6 +358,20 @@ public final class Scenario {
         _FinalStage addSuiteIds(EntityId suiteIds);
 
         _FinalStage addAllSuiteIds(List<EntityId> suiteIds);
+
+        /**
+         * <p>Who created the scenario. Absent when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
+
+        /**
+         * <p>Who last changed the scenario, as <code>updatedAt</code> dates it. Absent when no one was recorded.</p>
+         */
+        _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy);
+
+        _FinalStage updatedBy(ChangeAuthor updatedBy);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -296,9 +387,17 @@ public final class Scenario {
 
         private OffsetDateTime updatedAt;
 
+        private Optional<ChangeAuthor> updatedBy = Optional.empty();
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
+
         private List<EntityId> suiteIds = new ArrayList<>();
 
         private Map<String, Object> data = new LinkedHashMap<>();
+
+        private Optional<List<ScenarioAppUserSetup>> userSetup = Optional.empty();
+
+        private Optional<ScenarioConversationSetup> conversationSetup = Optional.empty();
 
         private Optional<String> expectedOutcome = Optional.empty();
 
@@ -318,11 +417,15 @@ public final class Scenario {
             description(other.getDescription());
             behavior(other.getBehavior());
             expectedOutcome(other.getExpectedOutcome());
+            conversationSetup(other.getConversationSetup());
+            userSetup(other.getUserSetup());
             status(other.getStatus());
             data(other.getData());
             suiteIds(other.getSuiteIds());
             createdAt(other.getCreatedAt());
             updatedAt(other.getUpdatedAt());
+            createdBy(other.getCreatedBy());
+            updatedBy(other.getUpdatedBy());
             return this;
         }
 
@@ -383,6 +486,46 @@ public final class Scenario {
         @JsonSetter("updatedAt")
         public _FinalStage updatedAt(@NotNull OffsetDateTime updatedAt) {
             this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Who last changed the scenario, as <code>updatedAt</code> dates it. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage updatedBy(ChangeAuthor updatedBy) {
+            this.updatedBy = Optional.ofNullable(updatedBy);
+            return this;
+        }
+
+        /**
+         * <p>Who last changed the scenario, as <code>updatedAt</code> dates it. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "updatedBy", nulls = Nulls.SKIP)
+        public _FinalStage updatedBy(Optional<ChangeAuthor> updatedBy) {
+            this.updatedBy = updatedBy;
+            return this;
+        }
+
+        /**
+         * <p>Who created the scenario. Absent when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who created the scenario. Absent when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
             return this;
         }
 
@@ -457,8 +600,52 @@ public final class Scenario {
         }
 
         /**
+         * <p>The user setup this scenario runs with in place of its suite's. Absent when not set, and
+         * the scenario runs with its suite's.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage userSetup(List<ScenarioAppUserSetup> userSetup) {
+            this.userSetup = Optional.ofNullable(userSetup);
+            return this;
+        }
+
+        /**
+         * <p>The user setup this scenario runs with in place of its suite's. Absent when not set, and
+         * the scenario runs with its suite's.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "userSetup", nulls = Nulls.SKIP)
+        public _FinalStage userSetup(Optional<List<ScenarioAppUserSetup>> userSetup) {
+            this.userSetup = userSetup;
+            return this;
+        }
+
+        /**
+         * <p>The conversation setup this scenario runs with in place of its suite's. Absent when not
+         * set, and the scenario runs with its suite's.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage conversationSetup(ScenarioConversationSetup conversationSetup) {
+            this.conversationSetup = Optional.ofNullable(conversationSetup);
+            return this;
+        }
+
+        /**
+         * <p>The conversation setup this scenario runs with in place of its suite's. Absent when not
+         * set, and the scenario runs with its suite's.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "conversationSetup", nulls = Nulls.SKIP)
+        public _FinalStage conversationSetup(Optional<ScenarioConversationSetup> conversationSetup) {
+            this.conversationSetup = conversationSetup;
+            return this;
+        }
+
+        /**
          * <p>What the conversation should achieve, which the scenario's result is judged against.
-         * Absent when not set.</p>
+         * Absent when not set. See <code>expectedOutcome</code> on patch for what Maven's runner can judge.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -469,7 +656,7 @@ public final class Scenario {
 
         /**
          * <p>What the conversation should achieve, which the scenario's result is judged against.
-         * Absent when not set.</p>
+         * Absent when not set. See <code>expectedOutcome</code> on patch for what Maven's runner can judge.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "expectedOutcome", nulls = Nulls.SKIP)
@@ -479,7 +666,8 @@ public final class Scenario {
         }
 
         /**
-         * <p>How the user behaves in the scenario's conversation. Absent when not set.</p>
+         * <p>How the user behaves in the scenario's conversation. Absent when not set. See
+         * <code>behavior</code> on patch for how Maven's runner uses it.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -489,7 +677,8 @@ public final class Scenario {
         }
 
         /**
-         * <p>How the user behaves in the scenario's conversation. Absent when not set.</p>
+         * <p>How the user behaves in the scenario's conversation. Absent when not set. See
+         * <code>behavior</code> on patch for how Maven's runner uses it.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "behavior", nulls = Nulls.SKIP)
@@ -526,11 +715,15 @@ public final class Scenario {
                     description,
                     behavior,
                     expectedOutcome,
+                    conversationSetup,
+                    userSetup,
                     status,
                     data,
                     suiteIds,
                     createdAt,
                     updatedAt,
+                    createdBy,
+                    updatedBy,
                     additionalProperties);
         }
     }

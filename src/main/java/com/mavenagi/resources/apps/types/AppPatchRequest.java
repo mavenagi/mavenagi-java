@@ -160,7 +160,7 @@ public final class AppPatchRequest {
     }
 
     /**
-     * @return The Maven API permissions the app's Functions get when they run. You can request only permissions you hold yourself.
+     * @return The Maven API permissions the app's Functions get when they run. You can request only permissions you hold yourself. The list is stored with each permission once, and a list too long for the app's token is refused with a 400.
      */
     @JsonProperty("requestedPermissions")
     public Optional<List<String>> getRequestedPermissions() {
@@ -451,7 +451,7 @@ public final class AppPatchRequest {
         }
 
         /**
-         * <p>The Maven API permissions the app's Functions get when they run. You can request only permissions you hold yourself.</p>
+         * <p>The Maven API permissions the app's Functions get when they run. You can request only permissions you hold yourself. The list is stored with each permission once, and a list too long for the app's token is refused with a 400.</p>
          */
         @JsonSetter(value = "requestedPermissions", nulls = Nulls.SKIP)
         public Builder requestedPermissions(Optional<List<String>> requestedPermissions) {

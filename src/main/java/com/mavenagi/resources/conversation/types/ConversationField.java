@@ -34,8 +34,6 @@ public final class ConversationField {
     public static final ConversationField INTELLIGENT_FIELD =
             new ConversationField(Value.INTELLIGENT_FIELD, "IntelligentField");
 
-    public static final ConversationField USERS = new ConversationField(Value.USERS, "Users");
-
     public static final ConversationField THUMBS_UP_COUNT =
             new ConversationField(Value.THUMBS_UP_COUNT, "ThumbsUpCount");
 
@@ -66,6 +64,8 @@ public final class ConversationField {
 
     public static final ConversationField ORGANIZATION_ID =
             new ConversationField(Value.ORGANIZATION_ID, "OrganizationId");
+
+    public static final ConversationField USERS = new ConversationField(Value.USERS, "Users");
 
     public static final ConversationField CATEGORY = new ConversationField(Value.CATEGORY, "Category");
 
@@ -154,8 +154,6 @@ public final class ConversationField {
                 return visitor.visitCsat();
             case INTELLIGENT_FIELD:
                 return visitor.visitIntelligentField();
-            case USERS:
-                return visitor.visitUsers();
             case THUMBS_UP_COUNT:
                 return visitor.visitThumbsUpCount();
             case ACTION_EXECUTION_COUNT:
@@ -182,6 +180,8 @@ public final class ConversationField {
                 return visitor.visitSentiment();
             case ORGANIZATION_ID:
                 return visitor.visitOrganizationId();
+            case USERS:
+                return visitor.visitUsers();
             case CATEGORY:
                 return visitor.visitCategory();
             case THUMBS_DOWN_COUNT:
@@ -239,8 +239,6 @@ public final class ConversationField {
                 return CSAT;
             case "IntelligentField":
                 return INTELLIGENT_FIELD;
-            case "Users":
-                return USERS;
             case "ThumbsUpCount":
                 return THUMBS_UP_COUNT;
             case "ActionExecutionCount":
@@ -267,6 +265,8 @@ public final class ConversationField {
                 return SENTIMENT;
             case "OrganizationId":
                 return ORGANIZATION_ID;
+            case "Users":
+                return USERS;
             case "Category":
                 return CATEGORY;
             case "ThumbsDownCount":

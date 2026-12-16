@@ -13,6 +13,9 @@ import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.core.RequestOptions;
 import com.mavenagi.resources.appdirectory.requests.GetAppSettingUploadUrlRequest;
 import com.mavenagi.resources.appdirectory.types.DirectoryAppsSearchRequest;
+import com.mavenagi.resources.appdirectory.types.DirectoryFunction;
+import com.mavenagi.resources.appdirectory.types.DirectoryFunctionsSearchRequest;
+import com.mavenagi.resources.appdirectory.types.DirectoryFunctionsSearchResponse;
 import com.mavenagi.resources.appdirectory.types.GetDirectoryAppSettingDownloadUrlResponse;
 import com.mavenagi.resources.appdirectory.types.GetDirectoryAppSettingUploadUrlResponse;
 import com.mavenagi.resources.appdirectory.types.InstallDirectoryAppRequest;
@@ -45,21 +48,27 @@ public class AsyncRawAppDirectoryClient {
     }
 
     /**
-     * Lists apps available to install on the agent, with filtering and pagination.
+     * Lists apps available to install on the agent, with filtering and pagination. Each result is a
+     * summary: <code>get</code> returns the app's full description, settings schema and instructions.
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<AppsResponse>> search() {
         return search(DirectoryAppsSearchRequest.builder().build());
     }
 
     /**
-     * Lists apps available to install on the agent, with filtering and pagination.
+     * Lists apps available to install on the agent, with filtering and pagination. Each result is a
+     * summary: <code>get</code> returns the app's full description, settings schema and instructions.
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<AppsResponse>> search(DirectoryAppsSearchRequest request) {
         return search(request, null);
     }
 
     /**
-     * Lists apps available to install on the agent, with filtering and pagination.
+     * Lists apps available to install on the agent, with filtering and pagination. Each result is a
+     * summary: <code>get</code> returns the app's full description, settings schema and instructions.
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<AppsResponse>> search(
             DirectoryAppsSearchRequest request, RequestOptions requestOptions) {
@@ -148,9 +157,251 @@ public class AsyncRawAppDirectoryClient {
     }
 
     /**
+     * Searches the Functions of the apps that <code>search</code> shows to the agent. Use it to find a
+     * Function to bind an action to.
+     * <p>Each result is a Function that has a published version, in an ACTIVE state, in an app that
+     * is not archived. Drafts, deleted Functions and INACTIVE Functions are not returned. Results
+     * are newest first by default.</p>
+     * <p>Only a Function whose <code>functionType</code> is <code>ACTION</code> can run an action. To return only those,
+     * set <code>filter.functionTypes</code> to <code>[ACTION]</code>.</p>
+     * <p>To bind an action to a result, the Function's app must be installed on the agent. If
+     * <code>installed</code> is <code>NOT_INSTALLED</code>, install the app with <code>install</code> first. Then create an action
+     * with <code>functionBinding.functionId</code> set to the result's <code>functionId</code> and
+     * <code>functionBinding.versionId</code> set to its <code>publishedVersionId</code>. The action's parameters must
+     * match the version's: read them, and the code, with <code>getFunction</code>.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<MavenAGIHttpResponse<DirectoryFunctionsSearchResponse>> searchFunctions() {
+        return searchFunctions(DirectoryFunctionsSearchRequest.builder().build());
+    }
+
+    /**
+     * Searches the Functions of the apps that <code>search</code> shows to the agent. Use it to find a
+     * Function to bind an action to.
+     * <p>Each result is a Function that has a published version, in an ACTIVE state, in an app that
+     * is not archived. Drafts, deleted Functions and INACTIVE Functions are not returned. Results
+     * are newest first by default.</p>
+     * <p>Only a Function whose <code>functionType</code> is <code>ACTION</code> can run an action. To return only those,
+     * set <code>filter.functionTypes</code> to <code>[ACTION]</code>.</p>
+     * <p>To bind an action to a result, the Function's app must be installed on the agent. If
+     * <code>installed</code> is <code>NOT_INSTALLED</code>, install the app with <code>install</code> first. Then create an action
+     * with <code>functionBinding.functionId</code> set to the result's <code>functionId</code> and
+     * <code>functionBinding.versionId</code> set to its <code>publishedVersionId</code>. The action's parameters must
+     * match the version's: read them, and the code, with <code>getFunction</code>.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<MavenAGIHttpResponse<DirectoryFunctionsSearchResponse>> searchFunctions(
+            DirectoryFunctionsSearchRequest request) {
+        return searchFunctions(request, null);
+    }
+
+    /**
+     * Searches the Functions of the apps that <code>search</code> shows to the agent. Use it to find a
+     * Function to bind an action to.
+     * <p>Each result is a Function that has a published version, in an ACTIVE state, in an app that
+     * is not archived. Drafts, deleted Functions and INACTIVE Functions are not returned. Results
+     * are newest first by default.</p>
+     * <p>Only a Function whose <code>functionType</code> is <code>ACTION</code> can run an action. To return only those,
+     * set <code>filter.functionTypes</code> to <code>[ACTION]</code>.</p>
+     * <p>To bind an action to a result, the Function's app must be installed on the agent. If
+     * <code>installed</code> is <code>NOT_INSTALLED</code>, install the app with <code>install</code> first. Then create an action
+     * with <code>functionBinding.functionId</code> set to the result's <code>functionId</code> and
+     * <code>functionBinding.versionId</code> set to its <code>publishedVersionId</code>. The action's parameters must
+     * match the version's: read them, and the code, with <code>getFunction</code>.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<MavenAGIHttpResponse<DirectoryFunctionsSearchResponse>> searchFunctions(
+            DirectoryFunctionsSearchRequest request, RequestOptions requestOptions) {
+        HttpUrl httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("v1/directory/functions/search")
+                .build();
+        RequestBody body;
+        try {
+            body = RequestBody.create(
+                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+        } catch (JsonProcessingException e) {
+            throw new MavenAGIException("Failed to serialize request", e);
+        }
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl)
+                .method("POST", body)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Content-Type", "application/json")
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        CompletableFuture<MavenAGIHttpResponse<DirectoryFunctionsSearchResponse>> future = new CompletableFuture<>();
+        client.newCall(okhttpRequest).enqueue(new Callback() {
+            @Override
+            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                try (ResponseBody responseBody = response.body()) {
+                    if (response.isSuccessful()) {
+                        future.complete(new MavenAGIHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBody.string(), DirectoryFunctionsSearchResponse.class),
+                                response));
+                        return;
+                    }
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                    try {
+                        switch (response.code()) {
+                            case 400:
+                                future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 404:
+                                future.completeExceptionally(new NotFoundError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 413:
+                                future.completeExceptionally(new PayloadTooLargeError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 500:
+                                future.completeExceptionally(new ServerError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                        }
+                    } catch (JsonProcessingException ignored) {
+                        // unable to map error response, throwing generic error
+                    }
+                    future.completeExceptionally(new MavenAGIApiException(
+                            "Error with status code " + response.code(),
+                            response.code(),
+                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                            response));
+                    return;
+                } catch (IOException e) {
+                    future.completeExceptionally(new MavenAGIException("Network error executing HTTP request", e));
+                }
+            }
+
+            @Override
+            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                future.completeExceptionally(new MavenAGIException("Network error executing HTTP request", e));
+            }
+        });
+        return future;
+    }
+
+    /**
+     * Gets a Function of an app that <code>search</code> shows to the agent, with its published version, that
+     * version's parameters and code included. Returns 404 for a Function that <code>searchFunctions</code>
+     * does not return. Older versions and drafts are not returned.
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<MavenAGIHttpResponse<DirectoryFunction>> getFunction(
+            String appId, String functionReferenceId) {
+        return getFunction(appId, functionReferenceId, null);
+    }
+
+    /**
+     * Gets a Function of an app that <code>search</code> shows to the agent, with its published version, that
+     * version's parameters and code included. Returns 404 for a Function that <code>searchFunctions</code>
+     * does not return. Older versions and drafts are not returned.
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<MavenAGIHttpResponse<DirectoryFunction>> getFunction(
+            String appId, String functionReferenceId, RequestOptions requestOptions) {
+        HttpUrl httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("v1/directory")
+                .addPathSegment(appId)
+                .addPathSegments("functions")
+                .addPathSegment(functionReferenceId)
+                .build();
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl)
+                .method("GET", null)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        CompletableFuture<MavenAGIHttpResponse<DirectoryFunction>> future = new CompletableFuture<>();
+        client.newCall(okhttpRequest).enqueue(new Callback() {
+            @Override
+            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                try (ResponseBody responseBody = response.body()) {
+                    if (response.isSuccessful()) {
+                        future.complete(new MavenAGIHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBody.string(), DirectoryFunction.class),
+                                response));
+                        return;
+                    }
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                    try {
+                        switch (response.code()) {
+                            case 400:
+                                future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 404:
+                                future.completeExceptionally(new NotFoundError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 413:
+                                future.completeExceptionally(new PayloadTooLargeError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 500:
+                                future.completeExceptionally(new ServerError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                        }
+                    } catch (JsonProcessingException ignored) {
+                        // unable to map error response, throwing generic error
+                    }
+                    future.completeExceptionally(new MavenAGIApiException(
+                            "Error with status code " + response.code(),
+                            response.code(),
+                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                            response));
+                    return;
+                } catch (IOException e) {
+                    future.completeExceptionally(new MavenAGIException("Network error executing HTTP request", e));
+                }
+            }
+
+            @Override
+            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                future.completeExceptionally(new MavenAGIException("Network error executing HTTP request", e));
+            }
+        });
+        return future;
+    }
+
+    /**
      * Gets an app and its installation status for the agent.
      * <p>Before installing, read <code>installationInstructions</code> for what to gather and set up first, and
      * <code>settingsSchema</code> for the settings <code>install</code> takes.</p>
+     * <p><code>settings</code> returns each <code>HIDDEN</code> or <code>PARTIALLY_VISIBLE</code> entry as a secret reference
+     * (<code>&lt;kid&gt;:&lt;nonce&gt;:&lt;mac&gt;</code>), not the secret. The reference is new on every read, so a value that
+     * differs between two reads does not mean that the secret changed or leaked.</p>
      * <p>Installing is often not the last step. Once the app is installed:</p>
      * <ol>
      * <li>Follow <code>instructions</code>, the app's post-install steps, filled in for this agent. They can
@@ -181,6 +432,9 @@ public class AsyncRawAppDirectoryClient {
      * Gets an app and its installation status for the agent.
      * <p>Before installing, read <code>installationInstructions</code> for what to gather and set up first, and
      * <code>settingsSchema</code> for the settings <code>install</code> takes.</p>
+     * <p><code>settings</code> returns each <code>HIDDEN</code> or <code>PARTIALLY_VISIBLE</code> entry as a secret reference
+     * (<code>&lt;kid&gt;:&lt;nonce&gt;:&lt;mac&gt;</code>), not the secret. The reference is new on every read, so a value that
+     * differs between two reads does not mean that the secret changed or leaked.</p>
      * <p>Installing is often not the last step. Once the app is installed:</p>
      * <ol>
      * <li>Follow <code>instructions</code>, the app's post-install steps, filled in for this agent. They can
@@ -587,8 +841,10 @@ public class AsyncRawAppDirectoryClient {
     /**
      * Gets a presigned url for uploading a file app setting before installation.
      * Upload the file by sending its bytes in an HTTP PUT to the returned url.
-     * The file must be a PNG, JPEG or web font of at most 2 MB. Once uploaded, it is read back
-     * as the key's value, including for a key that was cleared.
+     * The file must be a PNG, JPEG, SVG or web font of at most 2 MB. Once uploaded, it is read back
+     * as the key's value, including for a key that was cleared. That value, like the returned
+     * download URL, serves the file as a download. An <code>&lt;img&gt;</code> element or a CSS <code>@font-face</code> rule
+     * shows it, but a browser that opens the URL directly downloads the file and does not show it.
      * <p><code>settingsKey</code> is the setting's full path in the app's settings schema. For an image inside a
      * <code>section</code>, join the section's key and the image's key with a dot, such as <code>branding.logo</code>.</p>
      */
@@ -600,8 +856,10 @@ public class AsyncRawAppDirectoryClient {
     /**
      * Gets a presigned url for uploading a file app setting before installation.
      * Upload the file by sending its bytes in an HTTP PUT to the returned url.
-     * The file must be a PNG, JPEG or web font of at most 2 MB. Once uploaded, it is read back
-     * as the key's value, including for a key that was cleared.
+     * The file must be a PNG, JPEG, SVG or web font of at most 2 MB. Once uploaded, it is read back
+     * as the key's value, including for a key that was cleared. That value, like the returned
+     * download URL, serves the file as a download. An <code>&lt;img&gt;</code> element or a CSS <code>@font-face</code> rule
+     * shows it, but a browser that opens the URL directly downloads the file and does not show it.
      * <p><code>settingsKey</code> is the setting's full path in the app's settings schema. For an image inside a
      * <code>section</code>, join the section's key and the image's key with a dot, such as <code>branding.logo</code>.</p>
      */

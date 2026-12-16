@@ -89,7 +89,7 @@ public final class AttachmentRequest implements IBaseAttachment {
     }
 
     /**
-     * @return Inline attachment data, up to 5MB.
+     * @return Inline attachment data. Ask accepts up to 5 MB; initialize, append, deliver, and patch store up to 25 MB. Use the Assets API for larger files.
      */
     @JsonProperty("content")
     public Optional<byte[]> getContent() {
@@ -182,7 +182,7 @@ public final class AttachmentRequest implements IBaseAttachment {
         _FinalStage name(String name);
 
         /**
-         * <p>Inline attachment data, up to 5MB.</p>
+         * <p>Inline attachment data. Ask accepts up to 5 MB; initialize, append, deliver, and patch store up to 25 MB. Use the Assets API for larger files.</p>
          */
         _FinalStage content(Optional<byte[]> content);
 
@@ -305,7 +305,7 @@ public final class AttachmentRequest implements IBaseAttachment {
         }
 
         /**
-         * <p>Inline attachment data, up to 5MB.</p>
+         * <p>Inline attachment data. Ask accepts up to 5 MB; initialize, append, deliver, and patch store up to 25 MB. Use the Assets API for larger files.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -315,7 +315,7 @@ public final class AttachmentRequest implements IBaseAttachment {
         }
 
         /**
-         * <p>Inline attachment data, up to 5MB.</p>
+         * <p>Inline attachment data. Ask accepts up to 5 MB; initialize, append, deliver, and patch store up to 25 MB. Use the Assets API for larger files.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "content", nulls = Nulls.SKIP)

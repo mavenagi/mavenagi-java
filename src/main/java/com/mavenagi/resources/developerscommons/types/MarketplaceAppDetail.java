@@ -24,7 +24,7 @@ import org.jetbrains.annotations.NotNull;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = MarketplaceAppDetail.Builder.class)
 public final class MarketplaceAppDetail
-        implements IBaseDetailApp, IBaseApp, IAppDirectoryDetails, IAppDirectoryListing {
+        implements IBaseDetailApp, IBaseApp, IAppProfile, IAppDirectoryDetails, IAppDirectoryListing, IAppAttribution {
     private final Optional<String> previewUrl;
 
     private final String id;
@@ -33,13 +33,11 @@ public final class MarketplaceAppDetail
 
     private final String developerOrganizationId;
 
-    private final Optional<DeveloperOrganization> creator;
-
     private final AppVisibility visibility;
 
-    private final Optional<String> logoUrl;
-
     private final Optional<Boolean> isAgentApp;
+
+    private final Optional<String> description;
 
     private final Optional<String> installationInstructions;
 
@@ -49,13 +47,15 @@ public final class MarketplaceAppDetail
 
     private final SettingsSchema settingsSchema;
 
-    private final Optional<String> description;
-
     private final Optional<String> shortDescription;
 
     private final List<AppCategory> categories;
 
     private final List<AppCapability> capabilities;
+
+    private final Optional<DeveloperOrganization> creator;
+
+    private final Optional<String> logoUrl;
 
     private final AppInstalled installed;
 
@@ -68,18 +68,18 @@ public final class MarketplaceAppDetail
             String id,
             String name,
             String developerOrganizationId,
-            Optional<DeveloperOrganization> creator,
             AppVisibility visibility,
-            Optional<String> logoUrl,
             Optional<Boolean> isAgentApp,
+            Optional<String> description,
             Optional<String> installationInstructions,
             Optional<String> instructions,
             List<Link> links,
             SettingsSchema settingsSchema,
-            Optional<String> description,
             Optional<String> shortDescription,
             List<AppCategory> categories,
             List<AppCapability> capabilities,
+            Optional<DeveloperOrganization> creator,
+            Optional<String> logoUrl,
             AppInstalled installed,
             Optional<Object> settings,
             Map<String, Object> additionalProperties) {
@@ -87,18 +87,18 @@ public final class MarketplaceAppDetail
         this.id = id;
         this.name = name;
         this.developerOrganizationId = developerOrganizationId;
-        this.creator = creator;
         this.visibility = visibility;
-        this.logoUrl = logoUrl;
         this.isAgentApp = isAgentApp;
+        this.description = description;
         this.installationInstructions = installationInstructions;
         this.instructions = instructions;
         this.links = links;
         this.settingsSchema = settingsSchema;
-        this.description = description;
         this.shortDescription = shortDescription;
         this.categories = categories;
         this.capabilities = capabilities;
+        this.creator = creator;
+        this.logoUrl = logoUrl;
         this.installed = installed;
         this.settings = settings;
         this.additionalProperties = additionalProperties;
@@ -142,15 +142,6 @@ public final class MarketplaceAppDetail
     }
 
     /**
-     * @return Public profile of the authoring organization, for attribution in the directory.
-     */
-    @JsonProperty("creator")
-    @java.lang.Override
-    public Optional<DeveloperOrganization> getCreator() {
-        return creator;
-    }
-
-    /**
      * @return Who can discover the app. PUBLIC is listed for every organization; PRIVATE is limited to the
      * authoring organization and any organization it has been shared with; IN_DEVELOPMENT is not
      * yet listed.
@@ -162,21 +153,21 @@ public final class MarketplaceAppDetail
     }
 
     /**
-     * @return URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.
-     */
-    @JsonProperty("logoUrl")
-    @java.lang.Override
-    public Optional<String> getLogoUrl() {
-        return logoUrl;
-    }
-
-    /**
      * @return Whether this app is an auto-provisioned agent app created for a specific agent.
      */
     @JsonProperty("isAgentApp")
     @java.lang.Override
     public Optional<Boolean> getIsAgentApp() {
         return isAgentApp;
+    }
+
+    /**
+     * @return Full description shown on the app's detail page.
+     */
+    @JsonProperty("description")
+    @java.lang.Override
+    public Optional<String> getDescription() {
+        return description;
     }
 
     /**
@@ -219,15 +210,6 @@ public final class MarketplaceAppDetail
     }
 
     /**
-     * @return Full description shown on the app's detail page.
-     */
-    @JsonProperty("description")
-    @java.lang.Override
-    public Optional<String> getDescription() {
-        return description;
-    }
-
-    /**
      * @return One-line summary shown on the app's card in the directory listing.
      */
     @JsonProperty("shortDescription")
@@ -255,6 +237,24 @@ public final class MarketplaceAppDetail
     }
 
     /**
+     * @return Public profile of the authoring organization, for attribution in the directory.
+     */
+    @JsonProperty("creator")
+    @java.lang.Override
+    public Optional<DeveloperOrganization> getCreator() {
+        return creator;
+    }
+
+    /**
+     * @return URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.
+     */
+    @JsonProperty("logoUrl")
+    @java.lang.Override
+    public Optional<String> getLogoUrl() {
+        return logoUrl;
+    }
+
+    /**
      * @return Whether this app is currently installed on the agent the request was scoped to.
      */
     @JsonProperty("installed")
@@ -278,14 +278,19 @@ public final class MarketplaceAppDetail
      * <li><code>oauth</code> entries return <code>accessToken</code> redacted, with <code>scopes</code> and <code>status</code> intact, so the
      * connection still reads as connected without exposing the token.</li>
      * </ul>
-     * <p>Entries the app's schema marks as sensitive are redacted: <code>HIDDEN</code> becomes <code>********</code>, and
-     * <code>PARTIALLY_VISIBLE</code> keeps only the last three characters (<code>sk-live-abc</code> returns as
-     * <code>********abc</code>). Values of three characters or fewer are left alone. OAuth access tokens are
-     * redacted whatever the schema says.</p>
-     * <p>Redacted values are safe to send back. Install compares each incoming value against the
-     * stored one and skips it when it is that value's redaction, so this object can be read,
-     * edited and written back whole without stripping anything — an untouched credential keeps
-     * its stored value rather than being overwritten with asterisks.</p>
+     * <p>A <code>text</code>, <code>multiline</code> or <code>array</code> entry that the app's schema marks <code>HIDDEN</code> or
+     * <code>PARTIALLY_VISIBLE</code> returns a secret reference in place of each value:
+     * <code>&lt;kid&gt;:&lt;nonce&gt;:&lt;mac&gt;</code> for <code>HIDDEN</code>, and <code>&lt;kid&gt;:&lt;nonce&gt;:&lt;mac&gt;:&lt;last 3 characters&gt;</code> for
+     * <code>PARTIALLY_VISIBLE</code> (<code>sk-live-abc</code> returns as <code>&lt;kid&gt;:&lt;nonce&gt;:&lt;mac&gt;:abc</code>). A reference is not
+     * the secret and does not contain it. The nonce is new on every read, so the same secret
+     * returns a different reference each time, and two equal secrets never look equal. A
+     * reference that changes between reads does not show that the secret changed. An empty or
+     * unset secret returns <code>&quot;&quot;</code> (<code>[]</code> for an <code>array</code>). OAuth access tokens return <code>********</code>
+     * whatever the schema says.</p>
+     * <p>References and redacted values are safe to send back. Install keeps the stored secret for
+     * each reference that matches it, so this object can be read, edited and written back whole.
+     * A reference that matches no stored secret fails with a 400: the secret changed after the
+     * read, or the reference came from another installation. Read the settings again and retry.</p>
      */
     @JsonProperty("settings")
     public Optional<Object> getSettings() {
@@ -308,18 +313,18 @@ public final class MarketplaceAppDetail
                 && id.equals(other.id)
                 && name.equals(other.name)
                 && developerOrganizationId.equals(other.developerOrganizationId)
-                && creator.equals(other.creator)
                 && visibility.equals(other.visibility)
-                && logoUrl.equals(other.logoUrl)
                 && isAgentApp.equals(other.isAgentApp)
+                && description.equals(other.description)
                 && installationInstructions.equals(other.installationInstructions)
                 && instructions.equals(other.instructions)
                 && links.equals(other.links)
                 && settingsSchema.equals(other.settingsSchema)
-                && description.equals(other.description)
                 && shortDescription.equals(other.shortDescription)
                 && categories.equals(other.categories)
                 && capabilities.equals(other.capabilities)
+                && creator.equals(other.creator)
+                && logoUrl.equals(other.logoUrl)
                 && installed.equals(other.installed)
                 && settings.equals(other.settings);
     }
@@ -331,18 +336,18 @@ public final class MarketplaceAppDetail
                 this.id,
                 this.name,
                 this.developerOrganizationId,
-                this.creator,
                 this.visibility,
-                this.logoUrl,
                 this.isAgentApp,
+                this.description,
                 this.installationInstructions,
                 this.instructions,
                 this.links,
                 this.settingsSchema,
-                this.description,
                 this.shortDescription,
                 this.categories,
                 this.capabilities,
+                this.creator,
+                this.logoUrl,
                 this.installed,
                 this.settings);
     }
@@ -415,25 +420,18 @@ public final class MarketplaceAppDetail
         _FinalStage previewUrl(String previewUrl);
 
         /**
-         * <p>Public profile of the authoring organization, for attribution in the directory.</p>
-         */
-        _FinalStage creator(Optional<DeveloperOrganization> creator);
-
-        _FinalStage creator(DeveloperOrganization creator);
-
-        /**
-         * <p>URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.</p>
-         */
-        _FinalStage logoUrl(Optional<String> logoUrl);
-
-        _FinalStage logoUrl(String logoUrl);
-
-        /**
          * <p>Whether this app is an auto-provisioned agent app created for a specific agent.</p>
          */
         _FinalStage isAgentApp(Optional<Boolean> isAgentApp);
 
         _FinalStage isAgentApp(Boolean isAgentApp);
+
+        /**
+         * <p>Full description shown on the app's detail page.</p>
+         */
+        _FinalStage description(Optional<String> description);
+
+        _FinalStage description(String description);
 
         /**
          * <p>Guidance shown while installing the app, for example how to obtain the credentials it asks for.
@@ -461,13 +459,6 @@ public final class MarketplaceAppDetail
         _FinalStage addAllLinks(List<Link> links);
 
         /**
-         * <p>Full description shown on the app's detail page.</p>
-         */
-        _FinalStage description(Optional<String> description);
-
-        _FinalStage description(String description);
-
-        /**
          * <p>One-line summary shown on the app's card in the directory listing.</p>
          */
         _FinalStage shortDescription(Optional<String> shortDescription);
@@ -493,6 +484,20 @@ public final class MarketplaceAppDetail
         _FinalStage addAllCapabilities(List<AppCapability> capabilities);
 
         /**
+         * <p>Public profile of the authoring organization, for attribution in the directory.</p>
+         */
+        _FinalStage creator(Optional<DeveloperOrganization> creator);
+
+        _FinalStage creator(DeveloperOrganization creator);
+
+        /**
+         * <p>URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.</p>
+         */
+        _FinalStage logoUrl(Optional<String> logoUrl);
+
+        _FinalStage logoUrl(String logoUrl);
+
+        /**
          * <p>The installation's stored configuration, as an object keyed by setting key. Present only
          * when the app is installed on this agent. The keys mirror the app's <code>settingsSchema</code>, and a
          * key is absent when it has never been set, except <code>image</code> and <code>section</code> keys, which are
@@ -508,14 +513,19 @@ public final class MarketplaceAppDetail
          * <li><code>oauth</code> entries return <code>accessToken</code> redacted, with <code>scopes</code> and <code>status</code> intact, so the
          * connection still reads as connected without exposing the token.</li>
          * </ul>
-         * <p>Entries the app's schema marks as sensitive are redacted: <code>HIDDEN</code> becomes <code>********</code>, and
-         * <code>PARTIALLY_VISIBLE</code> keeps only the last three characters (<code>sk-live-abc</code> returns as
-         * <code>********abc</code>). Values of three characters or fewer are left alone. OAuth access tokens are
-         * redacted whatever the schema says.</p>
-         * <p>Redacted values are safe to send back. Install compares each incoming value against the
-         * stored one and skips it when it is that value's redaction, so this object can be read,
-         * edited and written back whole without stripping anything — an untouched credential keeps
-         * its stored value rather than being overwritten with asterisks.</p>
+         * <p>A <code>text</code>, <code>multiline</code> or <code>array</code> entry that the app's schema marks <code>HIDDEN</code> or
+         * <code>PARTIALLY_VISIBLE</code> returns a secret reference in place of each value:
+         * <code>&lt;kid&gt;:&lt;nonce&gt;:&lt;mac&gt;</code> for <code>HIDDEN</code>, and <code>&lt;kid&gt;:&lt;nonce&gt;:&lt;mac&gt;:&lt;last 3 characters&gt;</code> for
+         * <code>PARTIALLY_VISIBLE</code> (<code>sk-live-abc</code> returns as <code>&lt;kid&gt;:&lt;nonce&gt;:&lt;mac&gt;:abc</code>). A reference is not
+         * the secret and does not contain it. The nonce is new on every read, so the same secret
+         * returns a different reference each time, and two equal secrets never look equal. A
+         * reference that changes between reads does not show that the secret changed. An empty or
+         * unset secret returns <code>&quot;&quot;</code> (<code>[]</code> for an <code>array</code>). OAuth access tokens return <code>********</code>
+         * whatever the schema says.</p>
+         * <p>References and redacted values are safe to send back. Install keeps the stored secret for
+         * each reference that matches it, so this object can be read, edited and written back whole.
+         * A reference that matches no stored secret fails with a 400: the secret changed after the
+         * read, or the reference came from another installation. Read the settings again and retry.</p>
          */
         _FinalStage settings(Optional<Object> settings);
 
@@ -545,13 +555,15 @@ public final class MarketplaceAppDetail
 
         private Optional<Object> settings = Optional.empty();
 
+        private Optional<String> logoUrl = Optional.empty();
+
+        private Optional<DeveloperOrganization> creator = Optional.empty();
+
         private List<AppCapability> capabilities = new ArrayList<>();
 
         private List<AppCategory> categories = new ArrayList<>();
 
         private Optional<String> shortDescription = Optional.empty();
-
-        private Optional<String> description = Optional.empty();
 
         private List<Link> links = new ArrayList<>();
 
@@ -559,11 +571,9 @@ public final class MarketplaceAppDetail
 
         private Optional<String> installationInstructions = Optional.empty();
 
+        private Optional<String> description = Optional.empty();
+
         private Optional<Boolean> isAgentApp = Optional.empty();
-
-        private Optional<String> logoUrl = Optional.empty();
-
-        private Optional<DeveloperOrganization> creator = Optional.empty();
 
         private Optional<String> previewUrl = Optional.empty();
 
@@ -578,18 +588,18 @@ public final class MarketplaceAppDetail
             id(other.getId());
             name(other.getName());
             developerOrganizationId(other.getDeveloperOrganizationId());
-            creator(other.getCreator());
             visibility(other.getVisibility());
-            logoUrl(other.getLogoUrl());
             isAgentApp(other.getIsAgentApp());
+            description(other.getDescription());
             installationInstructions(other.getInstallationInstructions());
             instructions(other.getInstructions());
             links(other.getLinks());
             settingsSchema(other.getSettingsSchema());
-            description(other.getDescription());
             shortDescription(other.getShortDescription());
             categories(other.getCategories());
             capabilities(other.getCapabilities());
+            creator(other.getCreator());
+            logoUrl(other.getLogoUrl());
             installed(other.getInstalled());
             settings(other.getSettings());
             return this;
@@ -690,14 +700,19 @@ public final class MarketplaceAppDetail
          * <li><code>oauth</code> entries return <code>accessToken</code> redacted, with <code>scopes</code> and <code>status</code> intact, so the
          * connection still reads as connected without exposing the token.</li>
          * </ul>
-         * <p>Entries the app's schema marks as sensitive are redacted: <code>HIDDEN</code> becomes <code>********</code>, and
-         * <code>PARTIALLY_VISIBLE</code> keeps only the last three characters (<code>sk-live-abc</code> returns as
-         * <code>********abc</code>). Values of three characters or fewer are left alone. OAuth access tokens are
-         * redacted whatever the schema says.</p>
-         * <p>Redacted values are safe to send back. Install compares each incoming value against the
-         * stored one and skips it when it is that value's redaction, so this object can be read,
-         * edited and written back whole without stripping anything — an untouched credential keeps
-         * its stored value rather than being overwritten with asterisks.</p>
+         * <p>A <code>text</code>, <code>multiline</code> or <code>array</code> entry that the app's schema marks <code>HIDDEN</code> or
+         * <code>PARTIALLY_VISIBLE</code> returns a secret reference in place of each value:
+         * <code>&lt;kid&gt;:&lt;nonce&gt;:&lt;mac&gt;</code> for <code>HIDDEN</code>, and <code>&lt;kid&gt;:&lt;nonce&gt;:&lt;mac&gt;:&lt;last 3 characters&gt;</code> for
+         * <code>PARTIALLY_VISIBLE</code> (<code>sk-live-abc</code> returns as <code>&lt;kid&gt;:&lt;nonce&gt;:&lt;mac&gt;:abc</code>). A reference is not
+         * the secret and does not contain it. The nonce is new on every read, so the same secret
+         * returns a different reference each time, and two equal secrets never look equal. A
+         * reference that changes between reads does not show that the secret changed. An empty or
+         * unset secret returns <code>&quot;&quot;</code> (<code>[]</code> for an <code>array</code>). OAuth access tokens return <code>********</code>
+         * whatever the schema says.</p>
+         * <p>References and redacted values are safe to send back. Install keeps the stored secret for
+         * each reference that matches it, so this object can be read, edited and written back whole.
+         * A reference that matches no stored secret fails with a 400: the secret changed after the
+         * read, or the reference came from another installation. Read the settings again and retry.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -722,19 +737,64 @@ public final class MarketplaceAppDetail
          * <li><code>oauth</code> entries return <code>accessToken</code> redacted, with <code>scopes</code> and <code>status</code> intact, so the
          * connection still reads as connected without exposing the token.</li>
          * </ul>
-         * <p>Entries the app's schema marks as sensitive are redacted: <code>HIDDEN</code> becomes <code>********</code>, and
-         * <code>PARTIALLY_VISIBLE</code> keeps only the last three characters (<code>sk-live-abc</code> returns as
-         * <code>********abc</code>). Values of three characters or fewer are left alone. OAuth access tokens are
-         * redacted whatever the schema says.</p>
-         * <p>Redacted values are safe to send back. Install compares each incoming value against the
-         * stored one and skips it when it is that value's redaction, so this object can be read,
-         * edited and written back whole without stripping anything — an untouched credential keeps
-         * its stored value rather than being overwritten with asterisks.</p>
+         * <p>A <code>text</code>, <code>multiline</code> or <code>array</code> entry that the app's schema marks <code>HIDDEN</code> or
+         * <code>PARTIALLY_VISIBLE</code> returns a secret reference in place of each value:
+         * <code>&lt;kid&gt;:&lt;nonce&gt;:&lt;mac&gt;</code> for <code>HIDDEN</code>, and <code>&lt;kid&gt;:&lt;nonce&gt;:&lt;mac&gt;:&lt;last 3 characters&gt;</code> for
+         * <code>PARTIALLY_VISIBLE</code> (<code>sk-live-abc</code> returns as <code>&lt;kid&gt;:&lt;nonce&gt;:&lt;mac&gt;:abc</code>). A reference is not
+         * the secret and does not contain it. The nonce is new on every read, so the same secret
+         * returns a different reference each time, and two equal secrets never look equal. A
+         * reference that changes between reads does not show that the secret changed. An empty or
+         * unset secret returns <code>&quot;&quot;</code> (<code>[]</code> for an <code>array</code>). OAuth access tokens return <code>********</code>
+         * whatever the schema says.</p>
+         * <p>References and redacted values are safe to send back. Install keeps the stored secret for
+         * each reference that matches it, so this object can be read, edited and written back whole.
+         * A reference that matches no stored secret fails with a 400: the secret changed after the
+         * read, or the reference came from another installation. Read the settings again and retry.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "settings", nulls = Nulls.SKIP)
         public _FinalStage settings(Optional<Object> settings) {
             this.settings = settings;
+            return this;
+        }
+
+        /**
+         * <p>URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage logoUrl(String logoUrl) {
+            this.logoUrl = Optional.ofNullable(logoUrl);
+            return this;
+        }
+
+        /**
+         * <p>URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "logoUrl", nulls = Nulls.SKIP)
+        public _FinalStage logoUrl(Optional<String> logoUrl) {
+            this.logoUrl = logoUrl;
+            return this;
+        }
+
+        /**
+         * <p>Public profile of the authoring organization, for attribution in the directory.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage creator(DeveloperOrganization creator) {
+            this.creator = Optional.ofNullable(creator);
+            return this;
+        }
+
+        /**
+         * <p>Public profile of the authoring organization, for attribution in the directory.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "creator", nulls = Nulls.SKIP)
+        public _FinalStage creator(Optional<DeveloperOrganization> creator) {
+            this.creator = creator;
             return this;
         }
 
@@ -829,26 +889,6 @@ public final class MarketplaceAppDetail
         }
 
         /**
-         * <p>Full description shown on the app's detail page.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage description(String description) {
-            this.description = Optional.ofNullable(description);
-            return this;
-        }
-
-        /**
-         * <p>Full description shown on the app's detail page.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "description", nulls = Nulls.SKIP)
-        public _FinalStage description(Optional<String> description) {
-            this.description = description;
-            return this;
-        }
-
-        /**
          * <p>Supporting links published by the author, such as documentation or a privacy policy. Their URLs
          * may use <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/placeholders">placeholders</a> such as <code>${appHost}</code>, but never settings: links are public.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
@@ -929,6 +969,26 @@ public final class MarketplaceAppDetail
         }
 
         /**
+         * <p>Full description shown on the app's detail page.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage description(String description) {
+            this.description = Optional.ofNullable(description);
+            return this;
+        }
+
+        /**
+         * <p>Full description shown on the app's detail page.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "description", nulls = Nulls.SKIP)
+        public _FinalStage description(Optional<String> description) {
+            this.description = description;
+            return this;
+        }
+
+        /**
          * <p>Whether this app is an auto-provisioned agent app created for a specific agent.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -945,46 +1005,6 @@ public final class MarketplaceAppDetail
         @JsonSetter(value = "isAgentApp", nulls = Nulls.SKIP)
         public _FinalStage isAgentApp(Optional<Boolean> isAgentApp) {
             this.isAgentApp = isAgentApp;
-            return this;
-        }
-
-        /**
-         * <p>URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage logoUrl(String logoUrl) {
-            this.logoUrl = Optional.ofNullable(logoUrl);
-            return this;
-        }
-
-        /**
-         * <p>URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "logoUrl", nulls = Nulls.SKIP)
-        public _FinalStage logoUrl(Optional<String> logoUrl) {
-            this.logoUrl = logoUrl;
-            return this;
-        }
-
-        /**
-         * <p>Public profile of the authoring organization, for attribution in the directory.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage creator(DeveloperOrganization creator) {
-            this.creator = Optional.ofNullable(creator);
-            return this;
-        }
-
-        /**
-         * <p>Public profile of the authoring organization, for attribution in the directory.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "creator", nulls = Nulls.SKIP)
-        public _FinalStage creator(Optional<DeveloperOrganization> creator) {
-            this.creator = creator;
             return this;
         }
 
@@ -1017,18 +1037,18 @@ public final class MarketplaceAppDetail
                     id,
                     name,
                     developerOrganizationId,
-                    creator,
                     visibility,
-                    logoUrl,
                     isAgentApp,
+                    description,
                     installationInstructions,
                     instructions,
                     links,
                     settingsSchema,
-                    description,
                     shortDescription,
                     categories,
                     capabilities,
+                    creator,
+                    logoUrl,
                     installed,
                     settings,
                     additionalProperties);

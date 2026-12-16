@@ -43,6 +43,9 @@ public class AsyncFunctionsClient {
      * Create or update a function in the app named by <code>functionId.appId</code>. The <code>X-Organization-Id</code>
      * organization must be the app's owning organization. A new function has no versions until one
      * is created.
+     * <p>So the app can't be one you only installed, or one that calls on your behalf, such as the
+     * Maven MCP server's own app <code>mcp</code>: naming one returns 404. Put an agent's functions in its
+     * own app, which <code>apps.search</code> lists and whose ID usually ends in <code>-default</code>.</p>
      * <p>The call is idempotent: a function with this ID is returned unchanged, and a request naming a
      * different <code>functionType</code> than the function's is a 409. When no function has this ID,
      * including when one with this ID was deleted, a new function is created with no versions and
@@ -58,6 +61,9 @@ public class AsyncFunctionsClient {
      * Create or update a function in the app named by <code>functionId.appId</code>. The <code>X-Organization-Id</code>
      * organization must be the app's owning organization. A new function has no versions until one
      * is created.
+     * <p>So the app can't be one you only installed, or one that calls on your behalf, such as the
+     * Maven MCP server's own app <code>mcp</code>: naming one returns 404. Put an agent's functions in its
+     * own app, which <code>apps.search</code> lists and whose ID usually ends in <code>-default</code>.</p>
      * <p>The call is idempotent: a function with this ID is returned unchanged, and a request naming a
      * different <code>functionType</code> than the function's is a 409. When no function has this ID,
      * including when one with this ID was deleted, a new function is created with no versions and

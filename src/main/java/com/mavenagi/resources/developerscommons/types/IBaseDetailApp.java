@@ -5,6 +5,6 @@ package com.mavenagi.resources.developerscommons.types;
 
 import java.util.Optional;
 
-public interface IBaseDetailApp extends IBaseApp, IAppDirectoryDetails {
+public interface IBaseDetailApp extends IBaseApp, IAppProfile, IAppDirectoryDetails {
     Optional<String> getPreviewUrl();
 }

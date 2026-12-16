@@ -34,6 +34,8 @@ public class EventsClient {
      * existing event in the same app is rejected with a 409 and leaves that event unchanged.
      * <p>Once a conversation has been deleted, an event that references it, or one of its messages,
      * can be refused with a <code>409 Conflict</code>.</p>
+     * <p>Keep the event's <code>id.referenceId</code> to 191 characters or fewer. A longer one can make the
+     * event's ID too long to store, and the create is then rejected with a 400.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>ask:agent</code>. An event with <code>executionMode: SIMULATION</code> also needs <code>create:simulations</code>.&lt;/Note&gt;</p>
      */
     public EventResponse create(EventRequest request) {
@@ -45,6 +47,8 @@ public class EventsClient {
      * existing event in the same app is rejected with a 409 and leaves that event unchanged.
      * <p>Once a conversation has been deleted, an event that references it, or one of its messages,
      * can be refused with a <code>409 Conflict</code>.</p>
+     * <p>Keep the event's <code>id.referenceId</code> to 191 characters or fewer. A longer one can make the
+     * event's ID too long to store, and the create is then rejected with a 400.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>ask:agent</code>. An event with <code>executionMode: SIMULATION</code> also needs <code>create:simulations</code>.&lt;/Note&gt;</p>
      */
     public EventResponse create(EventRequest request, RequestOptions requestOptions) {

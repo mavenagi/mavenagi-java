@@ -29,15 +29,9 @@ public final class BaseApp implements IBaseApp, IAppDirectoryListing {
 
     private final String developerOrganizationId;
 
-    private final Optional<DeveloperOrganization> creator;
-
     private final AppVisibility visibility;
 
-    private final Optional<String> logoUrl;
-
     private final Optional<Boolean> isAgentApp;
-
-    private final Optional<String> description;
 
     private final Optional<String> shortDescription;
 
@@ -51,11 +45,8 @@ public final class BaseApp implements IBaseApp, IAppDirectoryListing {
             String id,
             String name,
             String developerOrganizationId,
-            Optional<DeveloperOrganization> creator,
             AppVisibility visibility,
-            Optional<String> logoUrl,
             Optional<Boolean> isAgentApp,
-            Optional<String> description,
             Optional<String> shortDescription,
             List<AppCategory> categories,
             List<AppCapability> capabilities,
@@ -63,11 +54,8 @@ public final class BaseApp implements IBaseApp, IAppDirectoryListing {
         this.id = id;
         this.name = name;
         this.developerOrganizationId = developerOrganizationId;
-        this.creator = creator;
         this.visibility = visibility;
-        this.logoUrl = logoUrl;
         this.isAgentApp = isAgentApp;
-        this.description = description;
         this.shortDescription = shortDescription;
         this.categories = categories;
         this.capabilities = capabilities;
@@ -102,15 +90,6 @@ public final class BaseApp implements IBaseApp, IAppDirectoryListing {
     }
 
     /**
-     * @return Public profile of the authoring organization, for attribution in the directory.
-     */
-    @JsonProperty("creator")
-    @java.lang.Override
-    public Optional<DeveloperOrganization> getCreator() {
-        return creator;
-    }
-
-    /**
      * @return Who can discover the app. PUBLIC is listed for every organization; PRIVATE is limited to the
      * authoring organization and any organization it has been shared with; IN_DEVELOPMENT is not
      * yet listed.
@@ -122,30 +101,12 @@ public final class BaseApp implements IBaseApp, IAppDirectoryListing {
     }
 
     /**
-     * @return URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.
-     */
-    @JsonProperty("logoUrl")
-    @java.lang.Override
-    public Optional<String> getLogoUrl() {
-        return logoUrl;
-    }
-
-    /**
      * @return Whether this app is an auto-provisioned agent app created for a specific agent.
      */
     @JsonProperty("isAgentApp")
     @java.lang.Override
     public Optional<Boolean> getIsAgentApp() {
         return isAgentApp;
-    }
-
-    /**
-     * @return Full description shown on the app's detail page.
-     */
-    @JsonProperty("description")
-    @java.lang.Override
-    public Optional<String> getDescription() {
-        return description;
     }
 
     /**
@@ -190,11 +151,8 @@ public final class BaseApp implements IBaseApp, IAppDirectoryListing {
         return id.equals(other.id)
                 && name.equals(other.name)
                 && developerOrganizationId.equals(other.developerOrganizationId)
-                && creator.equals(other.creator)
                 && visibility.equals(other.visibility)
-                && logoUrl.equals(other.logoUrl)
                 && isAgentApp.equals(other.isAgentApp)
-                && description.equals(other.description)
                 && shortDescription.equals(other.shortDescription)
                 && categories.equals(other.categories)
                 && capabilities.equals(other.capabilities);
@@ -206,11 +164,8 @@ public final class BaseApp implements IBaseApp, IAppDirectoryListing {
                 this.id,
                 this.name,
                 this.developerOrganizationId,
-                this.creator,
                 this.visibility,
-                this.logoUrl,
                 this.isAgentApp,
-                this.description,
                 this.shortDescription,
                 this.categories,
                 this.capabilities);
@@ -261,32 +216,11 @@ public final class BaseApp implements IBaseApp, IAppDirectoryListing {
         BaseApp build();
 
         /**
-         * <p>Public profile of the authoring organization, for attribution in the directory.</p>
-         */
-        _FinalStage creator(Optional<DeveloperOrganization> creator);
-
-        _FinalStage creator(DeveloperOrganization creator);
-
-        /**
-         * <p>URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.</p>
-         */
-        _FinalStage logoUrl(Optional<String> logoUrl);
-
-        _FinalStage logoUrl(String logoUrl);
-
-        /**
          * <p>Whether this app is an auto-provisioned agent app created for a specific agent.</p>
          */
         _FinalStage isAgentApp(Optional<Boolean> isAgentApp);
 
         _FinalStage isAgentApp(Boolean isAgentApp);
-
-        /**
-         * <p>Full description shown on the app's detail page.</p>
-         */
-        _FinalStage description(Optional<String> description);
-
-        _FinalStage description(String description);
 
         /**
          * <p>One-line summary shown on the app's card in the directory listing.</p>
@@ -331,13 +265,7 @@ public final class BaseApp implements IBaseApp, IAppDirectoryListing {
 
         private Optional<String> shortDescription = Optional.empty();
 
-        private Optional<String> description = Optional.empty();
-
         private Optional<Boolean> isAgentApp = Optional.empty();
-
-        private Optional<String> logoUrl = Optional.empty();
-
-        private Optional<DeveloperOrganization> creator = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -349,11 +277,8 @@ public final class BaseApp implements IBaseApp, IAppDirectoryListing {
             id(other.getId());
             name(other.getName());
             developerOrganizationId(other.getDeveloperOrganizationId());
-            creator(other.getCreator());
             visibility(other.getVisibility());
-            logoUrl(other.getLogoUrl());
             isAgentApp(other.getIsAgentApp());
-            description(other.getDescription());
             shortDescription(other.getShortDescription());
             categories(other.getCategories());
             capabilities(other.getCapabilities());
@@ -504,26 +429,6 @@ public final class BaseApp implements IBaseApp, IAppDirectoryListing {
         }
 
         /**
-         * <p>Full description shown on the app's detail page.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage description(String description) {
-            this.description = Optional.ofNullable(description);
-            return this;
-        }
-
-        /**
-         * <p>Full description shown on the app's detail page.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "description", nulls = Nulls.SKIP)
-        public _FinalStage description(Optional<String> description) {
-            this.description = description;
-            return this;
-        }
-
-        /**
          * <p>Whether this app is an auto-provisioned agent app created for a specific agent.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -543,57 +448,14 @@ public final class BaseApp implements IBaseApp, IAppDirectoryListing {
             return this;
         }
 
-        /**
-         * <p>URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage logoUrl(String logoUrl) {
-            this.logoUrl = Optional.ofNullable(logoUrl);
-            return this;
-        }
-
-        /**
-         * <p>URL of the app's logo. Presigned and short-lived when the logo is stored by Maven.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "logoUrl", nulls = Nulls.SKIP)
-        public _FinalStage logoUrl(Optional<String> logoUrl) {
-            this.logoUrl = logoUrl;
-            return this;
-        }
-
-        /**
-         * <p>Public profile of the authoring organization, for attribution in the directory.</p>
-         * @return Reference to {@code this} so that method calls can be chained together.
-         */
-        @java.lang.Override
-        public _FinalStage creator(DeveloperOrganization creator) {
-            this.creator = Optional.ofNullable(creator);
-            return this;
-        }
-
-        /**
-         * <p>Public profile of the authoring organization, for attribution in the directory.</p>
-         */
-        @java.lang.Override
-        @JsonSetter(value = "creator", nulls = Nulls.SKIP)
-        public _FinalStage creator(Optional<DeveloperOrganization> creator) {
-            this.creator = creator;
-            return this;
-        }
-
         @java.lang.Override
         public BaseApp build() {
             return new BaseApp(
                     id,
                     name,
                     developerOrganizationId,
-                    creator,
                     visibility,
-                    logoUrl,
                     isAgentApp,
-                    description,
                     shortDescription,
                     categories,
                     capabilities,

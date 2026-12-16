@@ -107,7 +107,7 @@ public final class ScenarioResult {
 
     /**
      * @return The suite the scenario ran in, which set up its conversation and whose app ran it.
-     * Present only for a run started with <code>targets</code>. The suite may have been deleted since.
+     * Missing on some older results. The suite may have been deleted since.
      */
     @JsonProperty("suiteId")
     public Optional<EntityId> getSuiteId() {
@@ -127,8 +127,8 @@ public final class ScenarioResult {
      * (type <code>USER</code>) of that app, not an agent user. Its <code>referenceId</code> is the <code>userId</code> to pass
      * when asking, and the users API reads it.
      * <p>Every result gets its own <code>SIMULATION</code> agent user when its scenario starts. That agent
-     * user has one app user per entry in the suite's <code>userSetup</code>, with that entry's identifiers
-     * and data, and this app user. A <code>userSetup</code> entry for the app running the scenario sets up
+     * user has one app user per entry in the scenario's <code>userSetup</code>, or its suite's when the
+     * scenario sets none, with that entry's identifiers and data, and this app user. A <code>userSetup</code> entry for the app running the scenario sets up
      * this app user itself. Absent until the scenario starts.</p>
      * <p>The app running the scenario can change only this app user, for example to add data,
      * through the users API with <code>executionMode</code> <code>SIMULATION</code>. The agent user's other app users
@@ -290,7 +290,7 @@ public final class ScenarioResult {
 
         /**
          * <p>The suite the scenario ran in, which set up its conversation and whose app ran it.
-         * Present only for a run started with <code>targets</code>. The suite may have been deleted since.</p>
+         * Missing on some older results. The suite may have been deleted since.</p>
          */
         _FinalStage suiteId(Optional<EntityId> suiteId);
 
@@ -308,8 +308,8 @@ public final class ScenarioResult {
          * (type <code>USER</code>) of that app, not an agent user. Its <code>referenceId</code> is the <code>userId</code> to pass
          * when asking, and the users API reads it.</p>
          * <p>Every result gets its own <code>SIMULATION</code> agent user when its scenario starts. That agent
-         * user has one app user per entry in the suite's <code>userSetup</code>, with that entry's identifiers
-         * and data, and this app user. A <code>userSetup</code> entry for the app running the scenario sets up
+         * user has one app user per entry in the scenario's <code>userSetup</code>, or its suite's when the
+         * scenario sets none, with that entry's identifiers and data, and this app user. A <code>userSetup</code> entry for the app running the scenario sets up
          * this app user itself. Absent until the scenario starts.</p>
          * <p>The app running the scenario can change only this app user, for example to add data,
          * through the users API with <code>executionMode</code> <code>SIMULATION</code>. The agent user's other app users
@@ -574,8 +574,8 @@ public final class ScenarioResult {
          * (type <code>USER</code>) of that app, not an agent user. Its <code>referenceId</code> is the <code>userId</code> to pass
          * when asking, and the users API reads it.</p>
          * <p>Every result gets its own <code>SIMULATION</code> agent user when its scenario starts. That agent
-         * user has one app user per entry in the suite's <code>userSetup</code>, with that entry's identifiers
-         * and data, and this app user. A <code>userSetup</code> entry for the app running the scenario sets up
+         * user has one app user per entry in the scenario's <code>userSetup</code>, or its suite's when the
+         * scenario sets none, with that entry's identifiers and data, and this app user. A <code>userSetup</code> entry for the app running the scenario sets up
          * this app user itself. Absent until the scenario starts.</p>
          * <p>The app running the scenario can change only this app user, for example to add data,
          * through the users API with <code>executionMode</code> <code>SIMULATION</code>. The agent user's other app users
@@ -593,8 +593,8 @@ public final class ScenarioResult {
          * (type <code>USER</code>) of that app, not an agent user. Its <code>referenceId</code> is the <code>userId</code> to pass
          * when asking, and the users API reads it.</p>
          * <p>Every result gets its own <code>SIMULATION</code> agent user when its scenario starts. That agent
-         * user has one app user per entry in the suite's <code>userSetup</code>, with that entry's identifiers
-         * and data, and this app user. A <code>userSetup</code> entry for the app running the scenario sets up
+         * user has one app user per entry in the scenario's <code>userSetup</code>, or its suite's when the
+         * scenario sets none, with that entry's identifiers and data, and this app user. A <code>userSetup</code> entry for the app running the scenario sets up
          * this app user itself. Absent until the scenario starts.</p>
          * <p>The app running the scenario can change only this app user, for example to add data,
          * through the users API with <code>executionMode</code> <code>SIMULATION</code>. The agent user's other app users
@@ -629,7 +629,7 @@ public final class ScenarioResult {
 
         /**
          * <p>The suite the scenario ran in, which set up its conversation and whose app ran it.
-         * Present only for a run started with <code>targets</code>. The suite may have been deleted since.</p>
+         * Missing on some older results. The suite may have been deleted since.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -640,7 +640,7 @@ public final class ScenarioResult {
 
         /**
          * <p>The suite the scenario ran in, which set up its conversation and whose app ran it.
-         * Present only for a run started with <code>targets</code>. The suite may have been deleted since.</p>
+         * Missing on some older results. The suite may have been deleted since.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "suiteId", nulls = Nulls.SKIP)

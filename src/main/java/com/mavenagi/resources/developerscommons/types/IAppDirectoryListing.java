@@ -7,8 +7,6 @@ import java.util.List;
 import java.util.Optional;
 
 public interface IAppDirectoryListing {
-    Optional<String> getDescription();
-
     Optional<String> getShortDescription();
 
     List<AppCategory> getCategories();

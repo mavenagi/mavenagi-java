@@ -11,6 +11,8 @@ import com.mavenagi.core.MavenAGIHttpResponse;
 import com.mavenagi.core.MediaTypes;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.core.RequestOptions;
+import com.mavenagi.resources.apps.requests.AppLogoUploadUrlRequest;
+import com.mavenagi.resources.apps.types.AppLogoUploadUrlResponse;
 import com.mavenagi.resources.apps.types.AppPatchRequest;
 import com.mavenagi.resources.apps.types.AppRequest;
 import com.mavenagi.resources.apps.types.AppsSearchRequest;
@@ -48,11 +50,11 @@ public class RawAppsClient {
      * 409. Requesting a permission you don't hold is a 403.</p>
      * <p>A new app is in development: only your organization can see it in the app directory, and install
      * it on its agents with the app directory's install (<code>POST /v1/directory/{appId}/install</code>). Its code
-     * runs as Functions, which you add with the Functions API. Making the app public, sharing it with
-     * other organizations, and setting its logo can't be done through this API.</p>
-     * <p>It can't change an app with a hosted deployment, made in App Studio (409), and it can't change
-     * the permissions of an app other organizations can install, because the change would reach them
-     * with no consent (409).</p>
+     * runs as Functions, which you add with the Functions API. This API can't make the app public or
+     * share it with other organizations. To set the app's logo, use <code>getLogoUploadUrl</code>.</p>
+     * <p>It can also replace an app with a hosted deployment, made in App Studio. The app keeps its
+     * deployment. It can't change the permissions of an app other organizations can install, because
+     * the change would reach them with no consent (409).</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:apps</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<AppResponse> createOrUpdate(AppRequest request) {
@@ -67,11 +69,11 @@ public class RawAppsClient {
      * 409. Requesting a permission you don't hold is a 403.</p>
      * <p>A new app is in development: only your organization can see it in the app directory, and install
      * it on its agents with the app directory's install (<code>POST /v1/directory/{appId}/install</code>). Its code
-     * runs as Functions, which you add with the Functions API. Making the app public, sharing it with
-     * other organizations, and setting its logo can't be done through this API.</p>
-     * <p>It can't change an app with a hosted deployment, made in App Studio (409), and it can't change
-     * the permissions of an app other organizations can install, because the change would reach them
-     * with no consent (409).</p>
+     * runs as Functions, which you add with the Functions API. This API can't make the app public or
+     * share it with other organizations. To set the app's logo, use <code>getLogoUploadUrl</code>.</p>
+     * <p>It can also replace an app with a hosted deployment, made in App Studio. The app keeps its
+     * deployment. It can't change the permissions of an app other organizations can install, because
+     * the change would reach them with no consent (409).</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:apps</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<AppResponse> createOrUpdate(AppRequest request, RequestOptions requestOptions) {
@@ -136,8 +138,9 @@ public class RawAppsClient {
     }
 
     /**
-     * Get an app your organization owns, as <code>createOrUpdate</code>, <code>patch</code> and <code>search</code> return it. An app
-     * your organization doesn't own, or that doesn't exist, is a 403.
+     * Get an app your organization owns, as <code>createOrUpdate</code> and <code>patch</code> return it. An app your
+     * organization doesn't own, or that doesn't exist, is a 403. A deleted app is a 403 too, so to
+     * confirm a delete, check that <code>search</code> no longer lists the app.
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<App> get(String appId) {
@@ -145,8 +148,9 @@ public class RawAppsClient {
     }
 
     /**
-     * Get an app your organization owns, as <code>createOrUpdate</code>, <code>patch</code> and <code>search</code> return it. An app
-     * your organization doesn't own, or that doesn't exist, is a 403.
+     * Get an app your organization owns, as <code>createOrUpdate</code> and <code>patch</code> return it. An app your
+     * organization doesn't own, or that doesn't exist, is a 403. A deleted app is a 403 too, so to
+     * confirm a delete, check that <code>search</code> no longer lists the app.
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<App> get(String appId, RequestOptions requestOptions) {
@@ -207,9 +211,9 @@ public class RawAppsClient {
      * Change some fields of an app your organization owns. Fields the request leaves out keep their
      * values. Set a text field to null to clear it; send <code>[]</code> to empty a list.
      * <p>An app your organization doesn't own, or that doesn't exist, is a 403. Requesting a permission
-     * you don't hold is a 403. It can't change an app with a hosted deployment, made in App Studio
-     * (409), and it can't change the permissions of an app other organizations can install, because
-     * the change would reach them with no consent (409).</p>
+     * you don't hold is a 403. It can also change an app with a hosted deployment, made in App Studio.
+     * The app keeps its deployment. It can't change the permissions of an app other organizations can
+     * install, because the change would reach them with no consent (409).</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:apps</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<AppResponse> patch(String appId) {
@@ -220,9 +224,9 @@ public class RawAppsClient {
      * Change some fields of an app your organization owns. Fields the request leaves out keep their
      * values. Set a text field to null to clear it; send <code>[]</code> to empty a list.
      * <p>An app your organization doesn't own, or that doesn't exist, is a 403. Requesting a permission
-     * you don't hold is a 403. It can't change an app with a hosted deployment, made in App Studio
-     * (409), and it can't change the permissions of an app other organizations can install, because
-     * the change would reach them with no consent (409).</p>
+     * you don't hold is a 403. It can also change an app with a hosted deployment, made in App Studio.
+     * The app keeps its deployment. It can't change the permissions of an app other organizations can
+     * install, because the change would reach them with no consent (409).</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:apps</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<AppResponse> patch(String appId, AppPatchRequest request) {
@@ -233,9 +237,9 @@ public class RawAppsClient {
      * Change some fields of an app your organization owns. Fields the request leaves out keep their
      * values. Set a text field to null to clear it; send <code>[]</code> to empty a list.
      * <p>An app your organization doesn't own, or that doesn't exist, is a 403. Requesting a permission
-     * you don't hold is a 403. It can't change an app with a hosted deployment, made in App Studio
-     * (409), and it can't change the permissions of an app other organizations can install, because
-     * the change would reach them with no consent (409).</p>
+     * you don't hold is a 403. It can also change an app with a hosted deployment, made in App Studio.
+     * The app keeps its deployment. It can't change the permissions of an app other organizations can
+     * install, because the change would reach them with no consent (409).</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:apps</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<AppResponse> patch(
@@ -305,6 +309,8 @@ public class RawAppsClient {
     /**
      * Search the apps your organization owns, newest first unless <code>sortDesc</code> is false, with how many
      * agents each is installed on. Includes each agent's own app, which holds that agent's Functions.
+     * Each result is a summary: <code>get</code> returns the app's full description, settings schema and
+     * instructions.
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<AppsSearchResponse> search() {
@@ -314,6 +320,8 @@ public class RawAppsClient {
     /**
      * Search the apps your organization owns, newest first unless <code>sortDesc</code> is false, with how many
      * agents each is installed on. Includes each agent's own app, which holds that agent's Functions.
+     * Each result is a summary: <code>get</code> returns the app's full description, settings schema and
+     * instructions.
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<AppsSearchResponse> search(AppsSearchRequest request) {
@@ -323,6 +331,8 @@ public class RawAppsClient {
     /**
      * Search the apps your organization owns, newest first unless <code>sortDesc</code> is false, with how many
      * agents each is installed on. Includes each agent's own app, which holds that agent's Functions.
+     * Each result is a summary: <code>get</code> returns the app's full description, settings schema and
+     * instructions.
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:apps</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<AppsSearchResponse> search(AppsSearchRequest request, RequestOptions requestOptions) {
@@ -416,6 +426,178 @@ public class RawAppsClient {
                 .newBuilder()
                 .addPathSegments("v1/apps")
                 .addPathSegment(appId)
+                .build();
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl)
+                .method("DELETE", null)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        try (Response response = client.newCall(okhttpRequest).execute()) {
+            ResponseBody responseBody = response.body();
+            if (response.isSuccessful()) {
+                return new MavenAGIHttpResponse<>(null, response);
+            }
+            String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            try {
+                switch (response.code()) {
+                    case 400:
+                        throw new BadRequestError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                    case 404:
+                        throw new NotFoundError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                    case 413:
+                        throw new PayloadTooLargeError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                    case 500:
+                        throw new ServerError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                }
+            } catch (JsonProcessingException ignored) {
+                // unable to map error response, throwing generic error
+            }
+            throw new MavenAGIApiException(
+                    "Error with status code " + response.code(),
+                    response.code(),
+                    ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                    response);
+        } catch (IOException e) {
+            throw new MavenAGIException("Network error executing HTTP request", e);
+        }
+    }
+
+    /**
+     * Get a URL to upload the logo of an app your organization owns. Upload the file with an HTTP PUT
+     * of its bytes to <code>uploadUrl</code>, with the <code>Content-Type</code> and <code>Content-Length</code> of this request and
+     * the header <code>x-ms-blob-type: BlockBlob</code>. Some storage needs that header, and all storage accepts
+     * it. The file must be a PNG, JPEG or SVG of at most 2 MB. The upload replaces the app's logo
+     * immediately: no other call is necessary. The upload URL is valid for a short time only.
+     * <p><code>logoUrl</code> returns only a PNG, JPEG or SVG of at most 2 MB. If you upload a different file, the
+     * app has no logo. <code>logoUrl</code> serves the file as a download. An <code>&lt;img&gt;</code> element shows it, but a
+     * browser that opens the URL directly downloads the file and does not show it.</p>
+     * <p><code>get</code>, <code>createOrUpdate</code> and <code>patch</code> return the logo as <code>logoUrl</code>. When the app has no logo,
+     * <code>logoUrl</code> is not set. To remove the logo, use <code>deleteLogo</code>. This endpoint and <code>deleteLogo</code> also
+     * work on an app with a hosted deployment, made in App Studio.</p>
+     * <p>An app your organization doesn't own, or that doesn't exist, is a 403. A different file type, or
+     * a file larger than 2 MB, is a 400.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:apps</code>&lt;/Note&gt;</p>
+     */
+    public MavenAGIHttpResponse<AppLogoUploadUrlResponse> getLogoUploadUrl(
+            String appId, AppLogoUploadUrlRequest request) {
+        return getLogoUploadUrl(appId, request, null);
+    }
+
+    /**
+     * Get a URL to upload the logo of an app your organization owns. Upload the file with an HTTP PUT
+     * of its bytes to <code>uploadUrl</code>, with the <code>Content-Type</code> and <code>Content-Length</code> of this request and
+     * the header <code>x-ms-blob-type: BlockBlob</code>. Some storage needs that header, and all storage accepts
+     * it. The file must be a PNG, JPEG or SVG of at most 2 MB. The upload replaces the app's logo
+     * immediately: no other call is necessary. The upload URL is valid for a short time only.
+     * <p><code>logoUrl</code> returns only a PNG, JPEG or SVG of at most 2 MB. If you upload a different file, the
+     * app has no logo. <code>logoUrl</code> serves the file as a download. An <code>&lt;img&gt;</code> element shows it, but a
+     * browser that opens the URL directly downloads the file and does not show it.</p>
+     * <p><code>get</code>, <code>createOrUpdate</code> and <code>patch</code> return the logo as <code>logoUrl</code>. When the app has no logo,
+     * <code>logoUrl</code> is not set. To remove the logo, use <code>deleteLogo</code>. This endpoint and <code>deleteLogo</code> also
+     * work on an app with a hosted deployment, made in App Studio.</p>
+     * <p>An app your organization doesn't own, or that doesn't exist, is a 403. A different file type, or
+     * a file larger than 2 MB, is a 400.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:apps</code>&lt;/Note&gt;</p>
+     */
+    public MavenAGIHttpResponse<AppLogoUploadUrlResponse> getLogoUploadUrl(
+            String appId, AppLogoUploadUrlRequest request, RequestOptions requestOptions) {
+        HttpUrl httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("v1/apps")
+                .addPathSegment(appId)
+                .addPathSegments("logo/upload-url")
+                .build();
+        RequestBody body;
+        try {
+            body = RequestBody.create(
+                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+        } catch (JsonProcessingException e) {
+            throw new MavenAGIException("Failed to serialize request", e);
+        }
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl)
+                .method("POST", body)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Content-Type", "application/json")
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        try (Response response = client.newCall(okhttpRequest).execute()) {
+            ResponseBody responseBody = response.body();
+            if (response.isSuccessful()) {
+                return new MavenAGIHttpResponse<>(
+                        ObjectMappers.JSON_MAPPER.readValue(responseBody.string(), AppLogoUploadUrlResponse.class),
+                        response);
+            }
+            String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            try {
+                switch (response.code()) {
+                    case 400:
+                        throw new BadRequestError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                    case 404:
+                        throw new NotFoundError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                    case 413:
+                        throw new PayloadTooLargeError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                    case 429:
+                        throw new TooManyRequestsError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                    case 500:
+                        throw new ServerError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class), response);
+                }
+            } catch (JsonProcessingException ignored) {
+                // unable to map error response, throwing generic error
+            }
+            throw new MavenAGIApiException(
+                    "Error with status code " + response.code(),
+                    response.code(),
+                    ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                    response);
+        } catch (IOException e) {
+            throw new MavenAGIException("Network error executing HTTP request", e);
+        }
+    }
+
+    /**
+     * Remove the logo of an app your organization owns. After this, <code>get</code> returns no <code>logoUrl</code>. An app
+     * with no logo is not an error. An app your organization doesn't own, or that doesn't exist, is a
+     * 403.
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:apps</code>&lt;/Note&gt;</p>
+     */
+    public MavenAGIHttpResponse<Void> deleteLogo(String appId) {
+        return deleteLogo(appId, null);
+    }
+
+    /**
+     * Remove the logo of an app your organization owns. After this, <code>get</code> returns no <code>logoUrl</code>. An app
+     * with no logo is not an error. An app your organization doesn't own, or that doesn't exist, is a
+     * 403.
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:apps</code>&lt;/Note&gt;</p>
+     */
+    public MavenAGIHttpResponse<Void> deleteLogo(String appId, RequestOptions requestOptions) {
+        HttpUrl httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("v1/apps")
+                .addPathSegment(appId)
+                .addPathSegments("logo")
                 .build();
         Request okhttpRequest = new Request.Builder()
                 .url(httpUrl)

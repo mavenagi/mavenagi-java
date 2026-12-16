@@ -44,6 +44,8 @@ public final class CapabilitiesSearchRequest implements IBaseCappedPaginatedRequ
 
     private final Optional<Boolean> userInteractionRequired;
 
+    private final Optional<List<EntityIdWithoutAgent>> functionIds;
+
     private final Optional<CapabilitySortField> sortId;
 
     private final Optional<EntityIdWithoutAgent> variantId;
@@ -60,6 +62,7 @@ public final class CapabilitiesSearchRequest implements IBaseCappedPaginatedRequ
             Optional<String> name,
             Optional<String> description,
             Optional<Boolean> userInteractionRequired,
+            Optional<List<EntityIdWithoutAgent>> functionIds,
             Optional<CapabilitySortField> sortId,
             Optional<EntityIdWithoutAgent> variantId,
             Map<String, Object> additionalProperties) {
@@ -72,6 +75,7 @@ public final class CapabilitiesSearchRequest implements IBaseCappedPaginatedRequ
         this.name = name;
         this.description = description;
         this.userInteractionRequired = userInteractionRequired;
+        this.functionIds = functionIds;
         this.sortId = sortId;
         this.variantId = variantId;
         this.additionalProperties = additionalProperties;
@@ -155,6 +159,17 @@ public final class CapabilitiesSearchRequest implements IBaseCappedPaginatedRequ
     }
 
     /**
+     * @return Only return capabilities bound to one of these Functions, at any version. Each ID
+     * has <code>type</code> <code>FUNCTION</code> and names the Function by its <code>appId</code> and <code>referenceId</code>, as
+     * a capability's <code>functionBinding.functionId</code> does. Only Actions, Triggers and
+     * Conversation Kickoffs can be bound to a Function. At most 50.
+     */
+    @JsonProperty("functionIds")
+    public Optional<List<EntityIdWithoutAgent>> getFunctionIds() {
+        return functionIds;
+    }
+
+    /**
      * @return The field to sort by. Defaults to when the capability was created.
      */
     @JsonProperty("sortId")
@@ -197,6 +212,7 @@ public final class CapabilitiesSearchRequest implements IBaseCappedPaginatedRequ
                 && name.equals(other.name)
                 && description.equals(other.description)
                 && userInteractionRequired.equals(other.userInteractionRequired)
+                && functionIds.equals(other.functionIds)
                 && sortId.equals(other.sortId)
                 && variantId.equals(other.variantId);
     }
@@ -213,6 +229,7 @@ public final class CapabilitiesSearchRequest implements IBaseCappedPaginatedRequ
                 this.name,
                 this.description,
                 this.userInteractionRequired,
+                this.functionIds,
                 this.sortId,
                 this.variantId);
     }
@@ -246,6 +263,8 @@ public final class CapabilitiesSearchRequest implements IBaseCappedPaginatedRequ
 
         private Optional<Boolean> userInteractionRequired = Optional.empty();
 
+        private Optional<List<EntityIdWithoutAgent>> functionIds = Optional.empty();
+
         private Optional<CapabilitySortField> sortId = Optional.empty();
 
         private Optional<EntityIdWithoutAgent> variantId = Optional.empty();
@@ -265,6 +284,7 @@ public final class CapabilitiesSearchRequest implements IBaseCappedPaginatedRequ
             name(other.getName());
             description(other.getDescription());
             userInteractionRequired(other.getUserInteractionRequired());
+            functionIds(other.getFunctionIds());
             sortId(other.getSortId());
             variantId(other.getVariantId());
             return this;
@@ -399,6 +419,23 @@ public final class CapabilitiesSearchRequest implements IBaseCappedPaginatedRequ
         }
 
         /**
+         * <p>Only return capabilities bound to one of these Functions, at any version. Each ID
+         * has <code>type</code> <code>FUNCTION</code> and names the Function by its <code>appId</code> and <code>referenceId</code>, as
+         * a capability's <code>functionBinding.functionId</code> does. Only Actions, Triggers and
+         * Conversation Kickoffs can be bound to a Function. At most 50.</p>
+         */
+        @JsonSetter(value = "functionIds", nulls = Nulls.SKIP)
+        public Builder functionIds(Optional<List<EntityIdWithoutAgent>> functionIds) {
+            this.functionIds = functionIds;
+            return this;
+        }
+
+        public Builder functionIds(List<EntityIdWithoutAgent> functionIds) {
+            this.functionIds = Optional.ofNullable(functionIds);
+            return this;
+        }
+
+        /**
          * <p>The field to sort by. Defaults to when the capability was created.</p>
          */
         @JsonSetter(value = "sortId", nulls = Nulls.SKIP)
@@ -443,6 +480,7 @@ public final class CapabilitiesSearchRequest implements IBaseCappedPaginatedRequ
                     name,
                     description,
                     userInteractionRequired,
+                    functionIds,
                     sortId,
                     variantId,
                     additionalProperties);

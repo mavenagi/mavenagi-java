@@ -56,6 +56,8 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
 
     private final Optional<String> timezone;
 
+    private final Optional<UserMessageLogic> logic;
+
     private final Map<String, Object> additionalProperties;
 
     private UserMessage(
@@ -75,6 +77,7 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
             Optional<ChangeAuthor> updatedBy,
             Optional<UserMessageResponseState> responseState,
             Optional<String> timezone,
+            Optional<UserMessageLogic> logic,
             Map<String, Object> additionalProperties) {
         this.userId = userId;
         this.text = text;
@@ -92,6 +95,7 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
         this.updatedBy = updatedBy;
         this.responseState = responseState;
         this.timezone = timezone;
+        this.logic = logic;
         this.additionalProperties = additionalProperties;
     }
 
@@ -245,6 +249,16 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
         return timezone;
     }
 
+    /**
+     * @return What Maven did to this message when it received it. Only present on the getConversation
+     * request, unless it passes <code>includeLogic=false</code>. Absent when Maven recorded nothing about
+     * the message.
+     */
+    @JsonProperty("logic")
+    public Optional<UserMessageLogic> getLogic() {
+        return logic;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -272,7 +286,8 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
                 && createdBy.equals(other.createdBy)
                 && updatedBy.equals(other.updatedBy)
                 && responseState.equals(other.responseState)
-                && timezone.equals(other.timezone);
+                && timezone.equals(other.timezone)
+                && logic.equals(other.logic);
     }
 
     @java.lang.Override
@@ -293,7 +308,8 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
                 this.createdBy,
                 this.updatedBy,
                 this.responseState,
-                this.timezone);
+                this.timezone,
+                this.logic);
     }
 
     @java.lang.Override
@@ -439,6 +455,15 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
         _FinalStage timezone(Optional<String> timezone);
 
         _FinalStage timezone(String timezone);
+
+        /**
+         * <p>What Maven did to this message when it received it. Only present on the getConversation
+         * request, unless it passes <code>includeLogic=false</code>. Absent when Maven recorded nothing about
+         * the message.</p>
+         */
+        _FinalStage logic(Optional<UserMessageLogic> logic);
+
+        _FinalStage logic(UserMessageLogic logic);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -458,6 +483,8 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
         private EntityId conversationMessageId;
 
         private MessageStatus status;
+
+        private Optional<UserMessageLogic> logic = Optional.empty();
 
         private Optional<String> timezone = Optional.empty();
 
@@ -504,6 +531,7 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
             updatedBy(other.getUpdatedBy());
             responseState(other.getResponseState());
             timezone(other.getTimezone());
+            logic(other.getLogic());
             return this;
         }
 
@@ -572,6 +600,30 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
         @JsonSetter("status")
         public _FinalStage status(@NotNull MessageStatus status) {
             this.status = Objects.requireNonNull(status, "status must not be null");
+            return this;
+        }
+
+        /**
+         * <p>What Maven did to this message when it received it. Only present on the getConversation
+         * request, unless it passes <code>includeLogic=false</code>. Absent when Maven recorded nothing about
+         * the message.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage logic(UserMessageLogic logic) {
+            this.logic = Optional.ofNullable(logic);
+            return this;
+        }
+
+        /**
+         * <p>What Maven did to this message when it received it. Only present on the getConversation
+         * request, unless it passes <code>includeLogic=false</code>. Absent when Maven recorded nothing about
+         * the message.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "logic", nulls = Nulls.SKIP)
+        public _FinalStage logic(Optional<UserMessageLogic> logic) {
+            this.logic = logic;
             return this;
         }
 
@@ -855,6 +907,7 @@ public final class UserMessage implements IUserMessageBase, IConversationMessage
                     updatedBy,
                     responseState,
                     timezone,
+                    logic,
                     additionalProperties);
         }
     }

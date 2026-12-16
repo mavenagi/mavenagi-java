@@ -13,11 +13,13 @@ import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
 import com.mavenagi.resources.commons.types.EntityIdBase;
+import com.mavenagi.resources.commons.types.InboxItemInstructionFix;
 import com.mavenagi.resources.commons.types.InboxItemSeverity;
 import com.mavenagi.resources.commons.types.InboxItemStatus;
 import com.mavenagi.resources.commons.types.ScopedEntity;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -45,6 +47,8 @@ public final class InboxItemCreateRequest {
 
     private final Optional<Set<ScopedEntity>> references;
 
+    private final Optional<List<InboxItemInstructionFix>> fixes;
+
     private final Map<String, Object> additionalProperties;
 
     private InboxItemCreateRequest(
@@ -57,6 +61,7 @@ public final class InboxItemCreateRequest {
             Optional<String> externalUrl,
             Optional<ScopedEntity> assignee,
             Optional<Set<ScopedEntity>> references,
+            Optional<List<InboxItemInstructionFix>> fixes,
             Map<String, Object> additionalProperties) {
         this.inboxItemId = inboxItemId;
         this.status = status;
@@ -67,6 +72,7 @@ public final class InboxItemCreateRequest {
         this.externalUrl = externalUrl;
         this.assignee = assignee;
         this.references = references;
+        this.fixes = fixes;
         this.additionalProperties = additionalProperties;
     }
 
@@ -146,6 +152,14 @@ public final class InboxItemCreateRequest {
         return references;
     }
 
+    /**
+     * @return The ways to fix the problem, as instructions for an LLM. The list replaces the item's current fixes; leaving it out removes them. At most 10 fixes, each with a <code>name</code> of at most 100 characters and <code>instructions</code> of at most 10,000.
+     */
+    @JsonProperty("fixes")
+    public Optional<List<InboxItemInstructionFix>> getFixes() {
+        return fixes;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -166,7 +180,8 @@ public final class InboxItemCreateRequest {
                 && description.equals(other.description)
                 && externalUrl.equals(other.externalUrl)
                 && assignee.equals(other.assignee)
-                && references.equals(other.references);
+                && references.equals(other.references)
+                && fixes.equals(other.fixes);
     }
 
     @java.lang.Override
@@ -180,7 +195,8 @@ public final class InboxItemCreateRequest {
                 this.description,
                 this.externalUrl,
                 this.assignee,
-                this.references);
+                this.references,
+                this.fixes);
     }
 
     @java.lang.Override
@@ -265,6 +281,13 @@ public final class InboxItemCreateRequest {
         _FinalStage references(Optional<Set<ScopedEntity>> references);
 
         _FinalStage references(Set<ScopedEntity> references);
+
+        /**
+         * <p>The ways to fix the problem, as instructions for an LLM. The list replaces the item's current fixes; leaving it out removes them. At most 10 fixes, each with a <code>name</code> of at most 100 characters and <code>instructions</code> of at most 10,000.</p>
+         */
+        _FinalStage fixes(Optional<List<InboxItemInstructionFix>> fixes);
+
+        _FinalStage fixes(List<InboxItemInstructionFix> fixes);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -276,6 +299,8 @@ public final class InboxItemCreateRequest {
         private InboxItemSeverity severity;
 
         private String title;
+
+        private Optional<List<InboxItemInstructionFix>> fixes = Optional.empty();
 
         private Optional<Set<ScopedEntity>> references = Optional.empty();
 
@@ -303,6 +328,7 @@ public final class InboxItemCreateRequest {
             externalUrl(other.getExternalUrl());
             assignee(other.getAssignee());
             references(other.getReferences());
+            fixes(other.getFixes());
             return this;
         }
 
@@ -351,6 +377,26 @@ public final class InboxItemCreateRequest {
         @JsonSetter("title")
         public _FinalStage title(@NotNull String title) {
             this.title = Objects.requireNonNull(title, "title must not be null");
+            return this;
+        }
+
+        /**
+         * <p>The ways to fix the problem, as instructions for an LLM. The list replaces the item's current fixes; leaving it out removes them. At most 10 fixes, each with a <code>name</code> of at most 100 characters and <code>instructions</code> of at most 10,000.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage fixes(List<InboxItemInstructionFix> fixes) {
+            this.fixes = Optional.ofNullable(fixes);
+            return this;
+        }
+
+        /**
+         * <p>The ways to fix the problem, as instructions for an LLM. The list replaces the item's current fixes; leaving it out removes them. At most 10 fixes, each with a <code>name</code> of at most 100 characters and <code>instructions</code> of at most 10,000.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "fixes", nulls = Nulls.SKIP)
+        public _FinalStage fixes(Optional<List<InboxItemInstructionFix>> fixes) {
+            this.fixes = fixes;
             return this;
         }
 
@@ -493,6 +539,7 @@ public final class InboxItemCreateRequest {
                     externalUrl,
                     assignee,
                     references,
+                    fixes,
                     additionalProperties);
         }
     }

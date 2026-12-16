@@ -13,7 +13,6 @@ import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -23,34 +22,20 @@ import java.util.Optional;
 public final class UserDataEffect {
     private final Optional<Map<String, UserDataPatch>> data;
 
-    private final Optional<List<String>> removeKeys;
-
     private final Map<String, Object> additionalProperties;
 
-    private UserDataEffect(
-            Optional<Map<String, UserDataPatch>> data,
-            Optional<List<String>> removeKeys,
-            Map<String, Object> additionalProperties) {
+    private UserDataEffect(Optional<Map<String, UserDataPatch>> data, Map<String, Object> additionalProperties) {
         this.data = data;
-        this.removeKeys = removeKeys;
         this.additionalProperties = additionalProperties;
     }
 
     /**
-     * @return Keys to set. Keys not named are left as they are.
+     * @return Keys to set. Keys not named are left as they are. There is no delete; an empty string
+     * blanks a key's value.
      */
     @JsonProperty("data")
     public Optional<Map<String, UserDataPatch>> getData() {
         return data;
-    }
-
-    /**
-     * @return Keys to clear. Each is set to an empty string with <code>VISIBLE</code> visibility; there is no
-     * delete. A key may not also appear in <code>data</code>.
-     */
-    @JsonProperty("removeKeys")
-    public Optional<List<String>> getRemoveKeys() {
-        return removeKeys;
     }
 
     @java.lang.Override
@@ -65,12 +50,12 @@ public final class UserDataEffect {
     }
 
     private boolean equalTo(UserDataEffect other) {
-        return data.equals(other.data) && removeKeys.equals(other.removeKeys);
+        return data.equals(other.data);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.data, this.removeKeys);
+        return Objects.hash(this.data);
     }
 
     @java.lang.Override
@@ -86,8 +71,6 @@ public final class UserDataEffect {
     public static final class Builder {
         private Optional<Map<String, UserDataPatch>> data = Optional.empty();
 
-        private Optional<List<String>> removeKeys = Optional.empty();
-
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -95,12 +78,12 @@ public final class UserDataEffect {
 
         public Builder from(UserDataEffect other) {
             data(other.getData());
-            removeKeys(other.getRemoveKeys());
             return this;
         }
 
         /**
-         * <p>Keys to set. Keys not named are left as they are.</p>
+         * <p>Keys to set. Keys not named are left as they are. There is no delete; an empty string
+         * blanks a key's value.</p>
          */
         @JsonSetter(value = "data", nulls = Nulls.SKIP)
         public Builder data(Optional<Map<String, UserDataPatch>> data) {
@@ -113,23 +96,8 @@ public final class UserDataEffect {
             return this;
         }
 
-        /**
-         * <p>Keys to clear. Each is set to an empty string with <code>VISIBLE</code> visibility; there is no
-         * delete. A key may not also appear in <code>data</code>.</p>
-         */
-        @JsonSetter(value = "removeKeys", nulls = Nulls.SKIP)
-        public Builder removeKeys(Optional<List<String>> removeKeys) {
-            this.removeKeys = removeKeys;
-            return this;
-        }
-
-        public Builder removeKeys(List<String> removeKeys) {
-            this.removeKeys = Optional.ofNullable(removeKeys);
-            return this;
-        }
-
         public UserDataEffect build() {
-            return new UserDataEffect(data, removeKeys, additionalProperties);
+            return new UserDataEffect(data, additionalProperties);
         }
     }
 }

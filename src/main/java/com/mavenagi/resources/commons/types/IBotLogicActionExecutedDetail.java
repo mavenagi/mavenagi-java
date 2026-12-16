@@ -19,4 +19,6 @@ public interface IBotLogicActionExecutedDetail extends IBotLogicActionReviewedDe
     Optional<OffsetDateTime> getStartedAt();
 
     Optional<Long> getDurationMs();
+
+    Optional<MockOutcome> getMockOutcome();
 }

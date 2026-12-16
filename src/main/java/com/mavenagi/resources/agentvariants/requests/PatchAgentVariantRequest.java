@@ -67,7 +67,7 @@ public final class PatchAgentVariantRequest {
     }
 
     /**
-     * @return The new status of the agent variant, ACTIVE or INACTIVE. DELETED is rejected; use delete instead.
+     * @return The new status of the agent variant, ACTIVE or INACTIVE. INACTIVE archives the variant (&quot;Archived&quot; in Agent Designer), and ACTIVE unarchives it. A variant with live traffic can't be archived (reason <code>CANNOT_ARCHIVE_LIVE_VARIANT</code>), so move its traffic first. DELETED is rejected; use delete instead.
      */
     @JsonProperty("status")
     public Optional<AgentVariantStatus> getStatus() {
@@ -183,7 +183,7 @@ public final class PatchAgentVariantRequest {
         }
 
         /**
-         * <p>The new status of the agent variant, ACTIVE or INACTIVE. DELETED is rejected; use delete instead.</p>
+         * <p>The new status of the agent variant, ACTIVE or INACTIVE. INACTIVE archives the variant (&quot;Archived&quot; in Agent Designer), and ACTIVE unarchives it. A variant with live traffic can't be archived (reason <code>CANNOT_ARCHIVE_LIVE_VARIANT</code>), so move its traffic first. DELETED is rejected; use delete instead.</p>
          */
         @JsonSetter(value = "status", nulls = Nulls.SKIP)
         public Builder status(Optional<AgentVariantStatus> status) {

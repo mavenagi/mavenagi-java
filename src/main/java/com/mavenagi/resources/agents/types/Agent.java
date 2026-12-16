@@ -56,6 +56,8 @@ public final class Agent {
 
     private final Optional<EntityIdWithoutAgent> categoryIntelligentFieldId;
 
+    private final VoiceSettings voice;
+
     private final Map<String, Object> additionalProperties;
 
     private Agent(
@@ -73,6 +75,7 @@ public final class Agent {
             Optional<String> systemFallbackMessage,
             AgentPrompting prompting,
             Optional<EntityIdWithoutAgent> categoryIntelligentFieldId,
+            VoiceSettings voice,
             Map<String, Object> additionalProperties) {
         this.agentId = agentId;
         this.name = name;
@@ -88,6 +91,7 @@ public final class Agent {
         this.systemFallbackMessage = systemFallbackMessage;
         this.prompting = prompting;
         this.categoryIntelligentFieldId = categoryIntelligentFieldId;
+        this.voice = voice;
         this.additionalProperties = additionalProperties;
     }
 
@@ -165,8 +169,13 @@ public final class Agent {
 
     /**
      * @return The PII categories that are enabled for the agent.
-     * PII will be automatically redacted from all conversation message text.
-     * Attachments and form submissions are not affected.
+     * Each user message (<code>userMessageType</code> <code>USER</code>, <code>HUMAN_AGENT</code> or <code>EXTERNAL_SYSTEM</code>) and each
+     * steering request is redacted before it is saved, and the original text is not kept. Bot responses,
+     * bot suggestions and action results are not redacted, and neither are attachments and form
+     * submissions.
+     * <p>A category can also match a number that isn't personal data, such as an order or tracking
+     * number. The saved message then shows asterisks in its place, and the agent can't use it.
+     * To keep such numbers, remove the category with <code>patch</code>.</p>
      * <p>Defaults to <code>AbaRoutingNumber</code>, <code>CreditCardNumber</code>, <code>IpAddress</code>, <code>PhoneNumber</code>, <code>SwiftCode</code>,
      * <code>UsBankAccountNumber</code>, <code>UsDriversLicenseNumber</code>, <code>UsIndividualTaxpayerIdentification</code>,
      * <code>UsUkPassportNumber</code>, <code>UsSocialSecurityNumber</code>.</p>
@@ -212,6 +221,14 @@ public final class Agent {
         return categoryIntelligentFieldId;
     }
 
+    /**
+     * @return How the agent sounds on voice calls. It applies to the whole agent and every agent variant.
+     */
+    @JsonProperty("voice")
+    public VoiceSettings getVoice() {
+        return voice;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -237,7 +254,8 @@ public final class Agent {
                 && migrations.equals(other.migrations)
                 && systemFallbackMessage.equals(other.systemFallbackMessage)
                 && prompting.equals(other.prompting)
-                && categoryIntelligentFieldId.equals(other.categoryIntelligentFieldId);
+                && categoryIntelligentFieldId.equals(other.categoryIntelligentFieldId)
+                && voice.equals(other.voice);
     }
 
     @java.lang.Override
@@ -256,7 +274,8 @@ public final class Agent {
                 this.migrations,
                 this.systemFallbackMessage,
                 this.prompting,
-                this.categoryIntelligentFieldId);
+                this.categoryIntelligentFieldId,
+                this.voice);
     }
 
     @java.lang.Override
@@ -323,7 +342,14 @@ public final class Agent {
         /**
          * <p>Agent prompting settings.</p>
          */
-        _FinalStage prompting(@NotNull AgentPrompting prompting);
+        VoiceStage prompting(@NotNull AgentPrompting prompting);
+    }
+
+    public interface VoiceStage {
+        /**
+         * <p>How the agent sounds on voice calls. It applies to the whole agent and every agent variant.</p>
+         */
+        _FinalStage voice(@NotNull VoiceSettings voice);
     }
 
     public interface _FinalStage {
@@ -352,8 +378,13 @@ public final class Agent {
 
         /**
          * <p>The PII categories that are enabled for the agent.
-         * PII will be automatically redacted from all conversation message text.
-         * Attachments and form submissions are not affected.</p>
+         * Each user message (<code>userMessageType</code> <code>USER</code>, <code>HUMAN_AGENT</code> or <code>EXTERNAL_SYSTEM</code>) and each
+         * steering request is redacted before it is saved, and the original text is not kept. Bot responses,
+         * bot suggestions and action results are not redacted, and neither are attachments and form
+         * submissions.</p>
+         * <p>A category can also match a number that isn't personal data, such as an order or tracking
+         * number. The saved message then shows asterisks in its place, and the agent can't use it.
+         * To keep such numbers, remove the category with <code>patch</code>.</p>
          * <p>Defaults to <code>AbaRoutingNumber</code>, <code>CreditCardNumber</code>, <code>IpAddress</code>, <code>PhoneNumber</code>, <code>SwiftCode</code>,
          * <code>UsBankAccountNumber</code>, <code>UsDriversLicenseNumber</code>, <code>UsIndividualTaxpayerIdentification</code>,
          * <code>UsUkPassportNumber</code>, <code>UsSocialSecurityNumber</code>.</p>
@@ -393,6 +424,7 @@ public final class Agent {
                     DefaultTimezoneStage,
                     MigrationsStage,
                     PromptingStage,
+                    VoiceStage,
                     _FinalStage {
         private EntityId agentId;
 
@@ -409,6 +441,8 @@ public final class Agent {
         private AgentMigrations migrations;
 
         private AgentPrompting prompting;
+
+        private VoiceSettings voice;
 
         private Optional<EntityIdWithoutAgent> categoryIntelligentFieldId = Optional.empty();
 
@@ -443,6 +477,7 @@ public final class Agent {
             systemFallbackMessage(other.getSystemFallbackMessage());
             prompting(other.getPrompting());
             categoryIntelligentFieldId(other.getCategoryIntelligentFieldId());
+            voice(other.getVoice());
             return this;
         }
 
@@ -537,8 +572,20 @@ public final class Agent {
          */
         @java.lang.Override
         @JsonSetter("prompting")
-        public _FinalStage prompting(@NotNull AgentPrompting prompting) {
+        public VoiceStage prompting(@NotNull AgentPrompting prompting) {
             this.prompting = Objects.requireNonNull(prompting, "prompting must not be null");
+            return this;
+        }
+
+        /**
+         * <p>How the agent sounds on voice calls. It applies to the whole agent and every agent variant.</p>
+         * <p>How the agent sounds on voice calls. It applies to the whole agent and every agent variant.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("voice")
+        public _FinalStage voice(@NotNull VoiceSettings voice) {
+            this.voice = Objects.requireNonNull(voice, "voice must not be null");
             return this;
         }
 
@@ -590,8 +637,13 @@ public final class Agent {
 
         /**
          * <p>The PII categories that are enabled for the agent.
-         * PII will be automatically redacted from all conversation message text.
-         * Attachments and form submissions are not affected.</p>
+         * Each user message (<code>userMessageType</code> <code>USER</code>, <code>HUMAN_AGENT</code> or <code>EXTERNAL_SYSTEM</code>) and each
+         * steering request is redacted before it is saved, and the original text is not kept. Bot responses,
+         * bot suggestions and action results are not redacted, and neither are attachments and form
+         * submissions.</p>
+         * <p>A category can also match a number that isn't personal data, such as an order or tracking
+         * number. The saved message then shows asterisks in its place, and the agent can't use it.
+         * To keep such numbers, remove the category with <code>patch</code>.</p>
          * <p>Defaults to <code>AbaRoutingNumber</code>, <code>CreditCardNumber</code>, <code>IpAddress</code>, <code>PhoneNumber</code>, <code>SwiftCode</code>,
          * <code>UsBankAccountNumber</code>, <code>UsDriversLicenseNumber</code>, <code>UsIndividualTaxpayerIdentification</code>,
          * <code>UsUkPassportNumber</code>, <code>UsSocialSecurityNumber</code>.</p>
@@ -608,8 +660,13 @@ public final class Agent {
 
         /**
          * <p>The PII categories that are enabled for the agent.
-         * PII will be automatically redacted from all conversation message text.
-         * Attachments and form submissions are not affected.</p>
+         * Each user message (<code>userMessageType</code> <code>USER</code>, <code>HUMAN_AGENT</code> or <code>EXTERNAL_SYSTEM</code>) and each
+         * steering request is redacted before it is saved, and the original text is not kept. Bot responses,
+         * bot suggestions and action results are not redacted, and neither are attachments and form
+         * submissions.</p>
+         * <p>A category can also match a number that isn't personal data, such as an order or tracking
+         * number. The saved message then shows asterisks in its place, and the agent can't use it.
+         * To keep such numbers, remove the category with <code>patch</code>.</p>
          * <p>Defaults to <code>AbaRoutingNumber</code>, <code>CreditCardNumber</code>, <code>IpAddress</code>, <code>PhoneNumber</code>, <code>SwiftCode</code>,
          * <code>UsBankAccountNumber</code>, <code>UsDriversLicenseNumber</code>, <code>UsIndividualTaxpayerIdentification</code>,
          * <code>UsUkPassportNumber</code>, <code>UsSocialSecurityNumber</code>.</p>
@@ -624,8 +681,13 @@ public final class Agent {
 
         /**
          * <p>The PII categories that are enabled for the agent.
-         * PII will be automatically redacted from all conversation message text.
-         * Attachments and form submissions are not affected.</p>
+         * Each user message (<code>userMessageType</code> <code>USER</code>, <code>HUMAN_AGENT</code> or <code>EXTERNAL_SYSTEM</code>) and each
+         * steering request is redacted before it is saved, and the original text is not kept. Bot responses,
+         * bot suggestions and action results are not redacted, and neither are attachments and form
+         * submissions.</p>
+         * <p>A category can also match a number that isn't personal data, such as an order or tracking
+         * number. The saved message then shows asterisks in its place, and the agent can't use it.
+         * To keep such numbers, remove the category with <code>patch</code>.</p>
          * <p>Defaults to <code>AbaRoutingNumber</code>, <code>CreditCardNumber</code>, <code>IpAddress</code>, <code>PhoneNumber</code>, <code>SwiftCode</code>,
          * <code>UsBankAccountNumber</code>, <code>UsDriversLicenseNumber</code>, <code>UsIndividualTaxpayerIdentification</code>,
          * <code>UsUkPassportNumber</code>, <code>UsSocialSecurityNumber</code>.</p>
@@ -718,6 +780,7 @@ public final class Agent {
                     systemFallbackMessage,
                     prompting,
                     categoryIntelligentFieldId,
+                    voice,
                     additionalProperties);
         }
     }

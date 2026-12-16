@@ -22,13 +22,14 @@ import org.jetbrains.annotations.NotNull;
 public final class ConversationReady implements IServerEventBase {
     private final OffsetDateTime timestamp;
 
-    private final String sessionId;
+    private final String conversationId;
 
     private final Map<String, Object> additionalProperties;
 
-    private ConversationReady(OffsetDateTime timestamp, String sessionId, Map<String, Object> additionalProperties) {
+    private ConversationReady(
+            OffsetDateTime timestamp, String conversationId, Map<String, Object> additionalProperties) {
         this.timestamp = timestamp;
-        this.sessionId = sessionId;
+        this.conversationId = conversationId;
         this.additionalProperties = additionalProperties;
     }
 
@@ -47,11 +48,11 @@ public final class ConversationReady implements IServerEventBase {
     }
 
     /**
-     * @return The conversation ID the server created for this connection.
+     * @return The ID of the conversation this call belongs to. On a <code>connectVoice</code> call, it is the conversation you passed to <code>connectVoice</code>.
      */
-    @JsonProperty("sessionId")
-    public String getSessionId() {
-        return sessionId;
+    @JsonProperty("conversationId")
+    public String getConversationId() {
+        return conversationId;
     }
 
     @java.lang.Override
@@ -66,12 +67,12 @@ public final class ConversationReady implements IServerEventBase {
     }
 
     private boolean equalTo(ConversationReady other) {
-        return timestamp.equals(other.timestamp) && sessionId.equals(other.sessionId);
+        return timestamp.equals(other.timestamp) && conversationId.equals(other.conversationId);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.timestamp, this.sessionId);
+        return Objects.hash(this.timestamp, this.conversationId);
     }
 
     @java.lang.Override
@@ -87,16 +88,16 @@ public final class ConversationReady implements IServerEventBase {
         /**
          * <p>When the server sent the event.</p>
          */
-        SessionIdStage timestamp(@NotNull OffsetDateTime timestamp);
+        ConversationIdStage timestamp(@NotNull OffsetDateTime timestamp);
 
         Builder from(ConversationReady other);
     }
 
-    public interface SessionIdStage {
+    public interface ConversationIdStage {
         /**
-         * <p>The conversation ID the server created for this connection.</p>
+         * <p>The ID of the conversation this call belongs to. On a <code>connectVoice</code> call, it is the conversation you passed to <code>connectVoice</code>.</p>
          */
-        _FinalStage sessionId(@NotNull String sessionId);
+        _FinalStage conversationId(@NotNull String conversationId);
     }
 
     public interface _FinalStage {
@@ -104,10 +105,10 @@ public final class ConversationReady implements IServerEventBase {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public static final class Builder implements TimestampStage, SessionIdStage, _FinalStage {
+    public static final class Builder implements TimestampStage, ConversationIdStage, _FinalStage {
         private OffsetDateTime timestamp;
 
-        private String sessionId;
+        private String conversationId;
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -117,7 +118,7 @@ public final class ConversationReady implements IServerEventBase {
         @java.lang.Override
         public Builder from(ConversationReady other) {
             timestamp(other.getTimestamp());
-            sessionId(other.getSessionId());
+            conversationId(other.getConversationId());
             return this;
         }
 
@@ -128,26 +129,26 @@ public final class ConversationReady implements IServerEventBase {
          */
         @java.lang.Override
         @JsonSetter("timestamp")
-        public SessionIdStage timestamp(@NotNull OffsetDateTime timestamp) {
+        public ConversationIdStage timestamp(@NotNull OffsetDateTime timestamp) {
             this.timestamp = Objects.requireNonNull(timestamp, "timestamp must not be null");
             return this;
         }
 
         /**
-         * <p>The conversation ID the server created for this connection.</p>
-         * <p>The conversation ID the server created for this connection.</p>
+         * <p>The ID of the conversation this call belongs to. On a <code>connectVoice</code> call, it is the conversation you passed to <code>connectVoice</code>.</p>
+         * <p>The ID of the conversation this call belongs to. On a <code>connectVoice</code> call, it is the conversation you passed to <code>connectVoice</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
-        @JsonSetter("sessionId")
-        public _FinalStage sessionId(@NotNull String sessionId) {
-            this.sessionId = Objects.requireNonNull(sessionId, "sessionId must not be null");
+        @JsonSetter("conversationId")
+        public _FinalStage conversationId(@NotNull String conversationId) {
+            this.conversationId = Objects.requireNonNull(conversationId, "conversationId must not be null");
             return this;
         }
 
         @java.lang.Override
         public ConversationReady build() {
-            return new ConversationReady(timestamp, sessionId, additionalProperties);
+            return new ConversationReady(timestamp, conversationId, additionalProperties);
         }
     }
 }

@@ -257,7 +257,9 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
     /**
      * @return When a scheduled trigger is next due, approximately. Absent for event triggers, for a
      * disabled or uninstalled trigger, and for a schedule that has ended (past <code>endAt</code>, or
-     * after <code>maxFires</code> fires).
+     * after <code>maxFires</code> fires). While the agent is archived, a scheduled trigger does not fire:
+     * <code>nextFireAt</code> is cleared when it comes due, and unarchiving the agent sets it to the next
+     * slot.
      */
     @JsonProperty("nextFireAt")
     public Optional<OffsetDateTime> getNextFireAt() {
@@ -467,7 +469,9 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
         /**
          * <p>When a scheduled trigger is next due, approximately. Absent for event triggers, for a
          * disabled or uninstalled trigger, and for a schedule that has ended (past <code>endAt</code>, or
-         * after <code>maxFires</code> fires).</p>
+         * after <code>maxFires</code> fires). While the agent is archived, a scheduled trigger does not fire:
+         * <code>nextFireAt</code> is cleared when it comes due, and unarchiving the agent sets it to the next
+         * slot.</p>
          */
         _FinalStage nextFireAt(Optional<OffsetDateTime> nextFireAt);
 
@@ -677,7 +681,9 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
         /**
          * <p>When a scheduled trigger is next due, approximately. Absent for event triggers, for a
          * disabled or uninstalled trigger, and for a schedule that has ended (past <code>endAt</code>, or
-         * after <code>maxFires</code> fires).</p>
+         * after <code>maxFires</code> fires). While the agent is archived, a scheduled trigger does not fire:
+         * <code>nextFireAt</code> is cleared when it comes due, and unarchiving the agent sets it to the next
+         * slot.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -689,7 +695,9 @@ public final class EventTriggerResponse implements IEventTriggerBase, ICapabilit
         /**
          * <p>When a scheduled trigger is next due, approximately. Absent for event triggers, for a
          * disabled or uninstalled trigger, and for a schedule that has ended (past <code>endAt</code>, or
-         * after <code>maxFires</code> fires).</p>
+         * after <code>maxFires</code> fires). While the agent is archived, a scheduled trigger does not fire:
+         * <code>nextFireAt</code> is cleared when it comes due, and unarchiving the agent sets it to the next
+         * slot.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "nextFireAt", nulls = Nulls.SKIP)

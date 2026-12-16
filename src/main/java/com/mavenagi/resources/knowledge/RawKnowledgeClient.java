@@ -319,6 +319,8 @@ public class RawKnowledgeClient {
      * Request that a knowledge base refresh itself.
      * <p>Knowledge bases refresh on a schedule determined by the <code>refreshFrequency</code> field.
      * They can also be refreshed on demand by calling this endpoint.</p>
+     * <p>If the latest version of the knowledge base is still pending or in progress, the request
+     * fails with a 409 Conflict. Wait for that version to finish, or cancel it first.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<Void> refreshKnowledgeBase(String knowledgeBaseReferenceId) {
@@ -330,6 +332,8 @@ public class RawKnowledgeClient {
      * Request that a knowledge base refresh itself.
      * <p>Knowledge bases refresh on a schedule determined by the <code>refreshFrequency</code> field.
      * They can also be refreshed on demand by calling this endpoint.</p>
+     * <p>If the latest version of the knowledge base is still pending or in progress, the request
+     * fails with a 409 Conflict. Wait for that version to finish, or cancel it first.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<Void> refreshKnowledgeBase(
@@ -341,6 +345,8 @@ public class RawKnowledgeClient {
      * Request that a knowledge base refresh itself.
      * <p>Knowledge bases refresh on a schedule determined by the <code>refreshFrequency</code> field.
      * They can also be refreshed on demand by calling this endpoint.</p>
+     * <p>If the latest version of the knowledge base is still pending or in progress, the request
+     * fails with a 409 Conflict. Wait for that version to finish, or cancel it first.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public MavenAGIHttpResponse<Void> refreshKnowledgeBase(

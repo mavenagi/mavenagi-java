@@ -88,7 +88,7 @@ public final class ActionPatchRequest {
     }
 
     /**
-     * @return The instructions given to the LLM when determining whether to execute the action.
+     * @return The instructions given to the LLM when determining whether to execute the action. At most 4,096 characters.
      */
     @JsonProperty("instructions")
     public Optional<String> getInstructions() {
@@ -136,6 +136,9 @@ public final class ActionPatchRequest {
      * install and update, which replaces what it set, so a action it owns can stop matching the
      * Function. To run new code in place of such a action, create a new action owned by your app
      * and bind that. The Function itself can belong to any app.</p>
+     * <p>Binding doesn't make the agent use the action. In an agent whose <code>migrations.charterMode</code>
+     * is true, the default for agents created through <code>agents.create</code>, it runs only once a live
+     * Charter lists it in <code>references.actionIds</code>, like any action.</p>
      */
     @JsonIgnore
     public Optional<FunctionVersionBinding> getFunctionBinding() {
@@ -284,7 +287,7 @@ public final class ActionPatchRequest {
         }
 
         /**
-         * <p>The instructions given to the LLM when determining whether to execute the action.</p>
+         * <p>The instructions given to the LLM when determining whether to execute the action. At most 4,096 characters.</p>
          */
         @JsonSetter(value = "instructions", nulls = Nulls.SKIP)
         public Builder instructions(Optional<String> instructions) {
@@ -372,6 +375,9 @@ public final class ActionPatchRequest {
          * install and update, which replaces what it set, so a action it owns can stop matching the
          * Function. To run new code in place of such a action, create a new action owned by your app
          * and bind that. The Function itself can belong to any app.</p>
+         * <p>Binding doesn't make the agent use the action. In an agent whose <code>migrations.charterMode</code>
+         * is true, the default for agents created through <code>agents.create</code>, it runs only once a live
+         * Charter lists it in <code>references.actionIds</code>, like any action.</p>
          */
         @JsonSetter(value = "functionBinding", nulls = Nulls.SKIP)
         public Builder functionBinding(Optional<FunctionVersionBinding> functionBinding) {

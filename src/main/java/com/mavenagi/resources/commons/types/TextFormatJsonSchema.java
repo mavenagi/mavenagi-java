@@ -37,7 +37,8 @@ public final class TextFormatJsonSchema {
      * @return The required shape. Property names and their <code>description</code>s are what tell the agent how
      * to fill each field, so name and describe them as you would for a reader.
      * <p>The answer is enforced against this schema rather than merely guided by it, so the schema
-     * has to be one that can be enforced. Each rule is checked when the request arrives.</p>
+     * has to be one that can be enforced. Maven checks the submitted schema when the request
+     * arrives.</p>
      * <p><strong>Schema Requirements:</strong></p>
      * <ul>
      * <li>Root type must be &quot;object&quot; with a non-empty <code>properties</code> map</li>
@@ -46,16 +47,26 @@ public final class TextFormatJsonSchema {
      * <li>Required fields: All fields must be required (no optional properties). A value that may be absent is required with a type that includes <code>null</code>, so expect every property to come back, with <code>null</code> where it does not apply</li>
      * <li>Additional properties: Must be set to false</li>
      * </ul>
-     * <p><strong>Limits:</strong></p>
+     * <p><strong>Limits for the complete answer schema:</strong></p>
      * <ul>
      * <li>Maximum nesting depth: 5 levels</li>
      * <li>Maximum total properties: 100</li>
      * <li>Maximum total string length: 15,000 characters</li>
      * <li>Maximum total enum values: 500</li>
      * </ul>
-     * <p>Recursive schemas are supported; a self-reference resolves against this schema. Describe
-     * the object as a whole with <code>description</code> below, and annotate individual fields with their
-     * own <code>description</code>.</p>
+     * <p>Maven places this object inside the answer schema, alongside fields such as the prose
+     * reply, quick replies, and citations. The complete schema must fit these limits, so a
+     * five-level caller object is too deep and the available property count depends on the
+     * answer features in use. The legacy check of the complete schema is off by default. When
+     * it is enabled, <code>ask</code>, <code>askSync</code>, and <code>askStream</code> can return HTTP 400 before generating an
+     * answer or opening the stream. The error identifies the rule that failed.</p>
+     * <p>Recursive schemas are supported. A self-reference resolves against this schema.
+     * Maven discards annotations beside a <code>$ref</code>, such as <code>title</code>, <code>description</code>, and
+     * <code>default</code>. The complete schema check rejects any other keyword in the same schema object,
+     * and a <code>$ref</code> that does not name the schema itself (<code>#</code>) or a whole definition
+     * (<code>#/$defs/&lt;name&gt;</code>). Put value constraints and any description the model should read in
+     * the referenced schema. Describe the object as a whole with <code>description</code> below, and
+     * annotate individual fields with their own <code>description</code>.</p>
      */
     @JsonProperty("schema")
     public Object getSchema() {
@@ -105,7 +116,8 @@ public final class TextFormatJsonSchema {
          * <p>The required shape. Property names and their <code>description</code>s are what tell the agent how
          * to fill each field, so name and describe them as you would for a reader.</p>
          * <p>The answer is enforced against this schema rather than merely guided by it, so the schema
-         * has to be one that can be enforced. Each rule is checked when the request arrives.</p>
+         * has to be one that can be enforced. Maven checks the submitted schema when the request
+         * arrives.</p>
          * <p><strong>Schema Requirements:</strong></p>
          * <ul>
          * <li>Root type must be &quot;object&quot; with a non-empty <code>properties</code> map</li>
@@ -114,16 +126,26 @@ public final class TextFormatJsonSchema {
          * <li>Required fields: All fields must be required (no optional properties). A value that may be absent is required with a type that includes <code>null</code>, so expect every property to come back, with <code>null</code> where it does not apply</li>
          * <li>Additional properties: Must be set to false</li>
          * </ul>
-         * <p><strong>Limits:</strong></p>
+         * <p><strong>Limits for the complete answer schema:</strong></p>
          * <ul>
          * <li>Maximum nesting depth: 5 levels</li>
          * <li>Maximum total properties: 100</li>
          * <li>Maximum total string length: 15,000 characters</li>
          * <li>Maximum total enum values: 500</li>
          * </ul>
-         * <p>Recursive schemas are supported; a self-reference resolves against this schema. Describe
-         * the object as a whole with <code>description</code> below, and annotate individual fields with their
-         * own <code>description</code>.</p>
+         * <p>Maven places this object inside the answer schema, alongside fields such as the prose
+         * reply, quick replies, and citations. The complete schema must fit these limits, so a
+         * five-level caller object is too deep and the available property count depends on the
+         * answer features in use. The legacy check of the complete schema is off by default. When
+         * it is enabled, <code>ask</code>, <code>askSync</code>, and <code>askStream</code> can return HTTP 400 before generating an
+         * answer or opening the stream. The error identifies the rule that failed.</p>
+         * <p>Recursive schemas are supported. A self-reference resolves against this schema.
+         * Maven discards annotations beside a <code>$ref</code>, such as <code>title</code>, <code>description</code>, and
+         * <code>default</code>. The complete schema check rejects any other keyword in the same schema object,
+         * and a <code>$ref</code> that does not name the schema itself (<code>#</code>) or a whole definition
+         * (<code>#/$defs/&lt;name&gt;</code>). Put value constraints and any description the model should read in
+         * the referenced schema. Describe the object as a whole with <code>description</code> below, and
+         * annotate individual fields with their own <code>description</code>.</p>
          */
         _FinalStage schema(Object schema);
 
@@ -164,7 +186,8 @@ public final class TextFormatJsonSchema {
          * <p>The required shape. Property names and their <code>description</code>s are what tell the agent how
          * to fill each field, so name and describe them as you would for a reader.</p>
          * <p>The answer is enforced against this schema rather than merely guided by it, so the schema
-         * has to be one that can be enforced. Each rule is checked when the request arrives.</p>
+         * has to be one that can be enforced. Maven checks the submitted schema when the request
+         * arrives.</p>
          * <p><strong>Schema Requirements:</strong></p>
          * <ul>
          * <li>Root type must be &quot;object&quot; with a non-empty <code>properties</code> map</li>
@@ -173,20 +196,31 @@ public final class TextFormatJsonSchema {
          * <li>Required fields: All fields must be required (no optional properties). A value that may be absent is required with a type that includes <code>null</code>, so expect every property to come back, with <code>null</code> where it does not apply</li>
          * <li>Additional properties: Must be set to false</li>
          * </ul>
-         * <p><strong>Limits:</strong></p>
+         * <p><strong>Limits for the complete answer schema:</strong></p>
          * <ul>
          * <li>Maximum nesting depth: 5 levels</li>
          * <li>Maximum total properties: 100</li>
          * <li>Maximum total string length: 15,000 characters</li>
          * <li>Maximum total enum values: 500</li>
          * </ul>
-         * <p>Recursive schemas are supported; a self-reference resolves against this schema. Describe
-         * the object as a whole with <code>description</code> below, and annotate individual fields with their
-         * own <code>description</code>.</p>
+         * <p>Maven places this object inside the answer schema, alongside fields such as the prose
+         * reply, quick replies, and citations. The complete schema must fit these limits, so a
+         * five-level caller object is too deep and the available property count depends on the
+         * answer features in use. The legacy check of the complete schema is off by default. When
+         * it is enabled, <code>ask</code>, <code>askSync</code>, and <code>askStream</code> can return HTTP 400 before generating an
+         * answer or opening the stream. The error identifies the rule that failed.</p>
+         * <p>Recursive schemas are supported. A self-reference resolves against this schema.
+         * Maven discards annotations beside a <code>$ref</code>, such as <code>title</code>, <code>description</code>, and
+         * <code>default</code>. The complete schema check rejects any other keyword in the same schema object,
+         * and a <code>$ref</code> that does not name the schema itself (<code>#</code>) or a whole definition
+         * (<code>#/$defs/&lt;name&gt;</code>). Put value constraints and any description the model should read in
+         * the referenced schema. Describe the object as a whole with <code>description</code> below, and
+         * annotate individual fields with their own <code>description</code>.</p>
          * <p>The required shape. Property names and their <code>description</code>s are what tell the agent how
          * to fill each field, so name and describe them as you would for a reader.</p>
          * <p>The answer is enforced against this schema rather than merely guided by it, so the schema
-         * has to be one that can be enforced. Each rule is checked when the request arrives.</p>
+         * has to be one that can be enforced. Maven checks the submitted schema when the request
+         * arrives.</p>
          * <p><strong>Schema Requirements:</strong></p>
          * <ul>
          * <li>Root type must be &quot;object&quot; with a non-empty <code>properties</code> map</li>
@@ -195,16 +229,26 @@ public final class TextFormatJsonSchema {
          * <li>Required fields: All fields must be required (no optional properties). A value that may be absent is required with a type that includes <code>null</code>, so expect every property to come back, with <code>null</code> where it does not apply</li>
          * <li>Additional properties: Must be set to false</li>
          * </ul>
-         * <p><strong>Limits:</strong></p>
+         * <p><strong>Limits for the complete answer schema:</strong></p>
          * <ul>
          * <li>Maximum nesting depth: 5 levels</li>
          * <li>Maximum total properties: 100</li>
          * <li>Maximum total string length: 15,000 characters</li>
          * <li>Maximum total enum values: 500</li>
          * </ul>
-         * <p>Recursive schemas are supported; a self-reference resolves against this schema. Describe
-         * the object as a whole with <code>description</code> below, and annotate individual fields with their
-         * own <code>description</code>.</p>
+         * <p>Maven places this object inside the answer schema, alongside fields such as the prose
+         * reply, quick replies, and citations. The complete schema must fit these limits, so a
+         * five-level caller object is too deep and the available property count depends on the
+         * answer features in use. The legacy check of the complete schema is off by default. When
+         * it is enabled, <code>ask</code>, <code>askSync</code>, and <code>askStream</code> can return HTTP 400 before generating an
+         * answer or opening the stream. The error identifies the rule that failed.</p>
+         * <p>Recursive schemas are supported. A self-reference resolves against this schema.
+         * Maven discards annotations beside a <code>$ref</code>, such as <code>title</code>, <code>description</code>, and
+         * <code>default</code>. The complete schema check rejects any other keyword in the same schema object,
+         * and a <code>$ref</code> that does not name the schema itself (<code>#</code>) or a whole definition
+         * (<code>#/$defs/&lt;name&gt;</code>). Put value constraints and any description the model should read in
+         * the referenced schema. Describe the object as a whole with <code>description</code> below, and
+         * annotate individual fields with their own <code>description</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

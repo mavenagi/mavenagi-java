@@ -512,7 +512,9 @@ public class RawScenariosClient {
      * include returns 400.</p>
      * <p>Only the name is set here; use patch to change the description, setup, data or status. A
      * new suite starts <code>ACTIVE</code> with no description, no setup and empty data, and renaming an
-     * existing suite keeps everything else.</p>
+     * existing suite keeps everything else. The setup is <code>conversationSetup</code>
+     * (<code>ScenarioConversationSetup</code>: tags, metadata, response config, charter evaluation,
+     * <code>actionMocks</code> and <code>defaultActionBehavior</code>) and <code>userSetup</code>.</p>
      * <p>Recreating a deleted suite creates a new suite under the same reference ID: <code>ACTIVE</code>,
      * with no description, no setup, empty data, and no scenarios.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
@@ -531,7 +533,9 @@ public class RawScenariosClient {
      * include returns 400.</p>
      * <p>Only the name is set here; use patch to change the description, setup, data or status. A
      * new suite starts <code>ACTIVE</code> with no description, no setup and empty data, and renaming an
-     * existing suite keeps everything else.</p>
+     * existing suite keeps everything else. The setup is <code>conversationSetup</code>
+     * (<code>ScenarioConversationSetup</code>: tags, metadata, response config, charter evaluation,
+     * <code>actionMocks</code> and <code>defaultActionBehavior</code>) and <code>userSetup</code>.</p>
      * <p>Recreating a deleted suite creates a new suite under the same reference ID: <code>ACTIVE</code>,
      * with no description, no setup, empty data, and no scenarios.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
@@ -966,7 +970,9 @@ public class RawScenariosClient {
      * <p>An agent can have only a few runs open at once. Starting another returns 400 until one
      * completes; repeating the start of a run that already exists still returns it.</p>
      * <p>A run's conversations call each action's app as usual, unless the suite's setup mocks the
-     * action.</p>
+     * action. That app may change real systems, so mock each action that writes, or set the
+     * suite's <code>defaultActionBehavior</code> to a <code>fixedResponse</code> (see <code>conversationSetup</code> on
+     * patchSuite).</p>
      * <p><code>targets</code> names suites to run in: the run gets one result per scenario and suite. A target
      * with no <code>scenarioIds</code> runs the suite's <code>ACTIVE</code> scenarios. A scenario named in
      * <code>scenarioIds</code> runs whatever its status, and must be in the target's suite. A scenario never
@@ -987,7 +993,9 @@ public class RawScenariosClient {
      * <p>An agent can have only a few runs open at once. Starting another returns 400 until one
      * completes; repeating the start of a run that already exists still returns it.</p>
      * <p>A run's conversations call each action's app as usual, unless the suite's setup mocks the
-     * action.</p>
+     * action. That app may change real systems, so mock each action that writes, or set the
+     * suite's <code>defaultActionBehavior</code> to a <code>fixedResponse</code> (see <code>conversationSetup</code> on
+     * patchSuite).</p>
      * <p><code>targets</code> names suites to run in: the run gets one result per scenario and suite. A target
      * with no <code>scenarioIds</code> runs the suite's <code>ACTIVE</code> scenarios. A scenario named in
      * <code>scenarioIds</code> runs whatever its status, and must be in the target's suite. A scenario never
@@ -1494,8 +1502,8 @@ public class RawScenariosClient {
      * ends, the app sets <code>PASSED</code>, <code>FAILED</code> or <code>ERROR</code> with the <code>reason</code>. <code>PENDING</code> and
      * <code>TIMED_OUT</code> are set only by Maven.
      * <p>Only the app that owns the result's suite can report on it, and others get a 403. Maven
-     * runs the results in an <code>agent-designer</code> suite, and a result in no suite comes from a run of
-     * <code>ids</code>, so no app can report on either.</p>
+     * runs the results in an <code>agent-designer</code> suite, and an older result may be in no suite, so
+     * no app can report on either.</p>
      * <p>A result that already has an outcome, such as one that timed out or whose run was
      * cancelled, is returned unchanged, so a repeated report is harmless.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>create:simulations</code>&lt;/Note&gt;</p>
@@ -1510,8 +1518,8 @@ public class RawScenariosClient {
      * ends, the app sets <code>PASSED</code>, <code>FAILED</code> or <code>ERROR</code> with the <code>reason</code>. <code>PENDING</code> and
      * <code>TIMED_OUT</code> are set only by Maven.
      * <p>Only the app that owns the result's suite can report on it, and others get a 403. Maven
-     * runs the results in an <code>agent-designer</code> suite, and a result in no suite comes from a run of
-     * <code>ids</code>, so no app can report on either.</p>
+     * runs the results in an <code>agent-designer</code> suite, and an older result may be in no suite, so
+     * no app can report on either.</p>
      * <p>A result that already has an outcome, such as one that timed out or whose run was
      * cancelled, is returned unchanged, so a repeated report is harmless.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>create:simulations</code>&lt;/Note&gt;</p>
@@ -1526,8 +1534,8 @@ public class RawScenariosClient {
      * ends, the app sets <code>PASSED</code>, <code>FAILED</code> or <code>ERROR</code> with the <code>reason</code>. <code>PENDING</code> and
      * <code>TIMED_OUT</code> are set only by Maven.
      * <p>Only the app that owns the result's suite can report on it, and others get a 403. Maven
-     * runs the results in an <code>agent-designer</code> suite, and a result in no suite comes from a run of
-     * <code>ids</code>, so no app can report on either.</p>
+     * runs the results in an <code>agent-designer</code> suite, and an older result may be in no suite, so
+     * no app can report on either.</p>
      * <p>A result that already has an outcome, such as one that timed out or whose run was
      * cancelled, is returned unchanged, so a repeated report is harmless.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>create:simulations</code>&lt;/Note&gt;</p>

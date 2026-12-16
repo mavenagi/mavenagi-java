@@ -490,7 +490,7 @@ public class InboxWireTest {
     public void testCreateOrUpdate() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"type\":\"custom\",\"id\":{\"referenceId\":\"todo-item-1\",\"appId\":\"myapp\",\"organizationId\":\"acme\",\"agentId\":\"support\",\"type\":\"INBOX_ITEM\"},\"status\":\"OPEN\",\"severity\":\"HIGH\",\"createdAt\":\"2025-01-01T00:00:00Z\",\"updatedAt\":\"2025-02-01T00:00:00Z\",\"metadata\":{\"key\":\"value\"}}"));
+            .setBody("{\"type\":\"custom\",\"id\":{\"referenceId\":\"todo-item-1\",\"appId\":\"myapp\",\"organizationId\":\"acme\",\"agentId\":\"support\",\"type\":\"INBOX_ITEM\"},\"status\":\"OPEN\",\"severity\":\"HIGH\",\"createdAt\":\"2025-01-01T00:00:00Z\",\"updatedAt\":\"2025-02-01T00:00:00Z\",\"metadata\":{\"key\":\"value\"},\"fixes\":[{\"name\":\"Clear the prompt text\",\"instructions\":\"Ask the person whether to clear the unused prompt text on the agent. If they agree, call `agents.patch` with `\\\"additionalPromptText\\\": null`.\"}]}"));
         InboxItem response = client.inbox().createOrUpdate(
             InboxItemCreateRequest
                 .builder()
@@ -620,7 +620,13 @@ public class InboxWireTest {
             + "  \"updatedAt\": \"2025-02-01T00:00:00Z\",\n"
             + "  \"metadata\": {\n"
             + "    \"key\": \"value\"\n"
-            + "  }\n"
+            + "  },\n"
+            + "  \"fixes\": [\n"
+            + "    {\n"
+            + "      \"name\": \"Clear the prompt text\",\n"
+            + "      \"instructions\": \"Ask the person whether to clear the unused prompt text on the agent. If they agree, call `agents.patch` with `\\\"additionalPromptText\\\": null`.\"\n"
+            + "    }\n"
+            + "  ]\n"
             + "}";
         JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
         JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);
@@ -649,7 +655,7 @@ public class InboxWireTest {
     public void testPatch() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"type\":\"custom\",\"id\":{\"referenceId\":\"todo-item-1\",\"appId\":\"myapp\",\"organizationId\":\"acme\",\"agentId\":\"support\",\"type\":\"INBOX_ITEM\"},\"status\":\"OPEN\",\"severity\":\"HIGH\",\"createdAt\":\"2025-01-01T00:00:00Z\",\"updatedAt\":\"2025-02-01T00:00:00Z\",\"metadata\":{\"key\":\"value\"}}"));
+            .setBody("{\"type\":\"custom\",\"id\":{\"referenceId\":\"todo-item-1\",\"appId\":\"myapp\",\"organizationId\":\"acme\",\"agentId\":\"support\",\"type\":\"INBOX_ITEM\"},\"status\":\"OPEN\",\"severity\":\"HIGH\",\"createdAt\":\"2025-01-01T00:00:00Z\",\"updatedAt\":\"2025-02-01T00:00:00Z\",\"metadata\":{\"key\":\"value\"},\"fixes\":[{\"name\":\"Clear the prompt text\",\"instructions\":\"Ask the person whether to clear the unused prompt text on the agent. If they agree, call `agents.patch` with `\\\"additionalPromptText\\\": null`.\"}]}"));
         InboxItem response = client.inbox().patch(
             "custom-item-1",
             InboxItemPatchRequest
@@ -716,7 +722,13 @@ public class InboxWireTest {
             + "  \"updatedAt\": \"2025-02-01T00:00:00Z\",\n"
             + "  \"metadata\": {\n"
             + "    \"key\": \"value\"\n"
-            + "  }\n"
+            + "  },\n"
+            + "  \"fixes\": [\n"
+            + "    {\n"
+            + "      \"name\": \"Clear the prompt text\",\n"
+            + "      \"instructions\": \"Ask the person whether to clear the unused prompt text on the agent. If they agree, call `agents.patch` with `\\\"additionalPromptText\\\": null`.\"\n"
+            + "    }\n"
+            + "  ]\n"
             + "}";
         JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
         JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);
@@ -745,7 +757,7 @@ public class InboxWireTest {
     public void testApplyTags() throws Exception {
         server.enqueue(new MockResponse()
             .setResponseCode(200)
-            .setBody("{\"type\":\"custom\",\"id\":{\"referenceId\":\"todo-item-1\",\"appId\":\"myapp\",\"organizationId\":\"acme\",\"agentId\":\"support\",\"type\":\"INBOX_ITEM\"},\"status\":\"OPEN\",\"severity\":\"HIGH\",\"createdAt\":\"2025-01-01T00:00:00Z\",\"updatedAt\":\"2025-02-01T00:00:00Z\",\"metadata\":{\"key\":\"value\"}}"));
+            .setBody("{\"type\":\"custom\",\"id\":{\"referenceId\":\"todo-item-1\",\"appId\":\"myapp\",\"organizationId\":\"acme\",\"agentId\":\"support\",\"type\":\"INBOX_ITEM\"},\"status\":\"OPEN\",\"severity\":\"HIGH\",\"createdAt\":\"2025-01-01T00:00:00Z\",\"updatedAt\":\"2025-02-01T00:00:00Z\",\"metadata\":{\"key\":\"value\"},\"fixes\":[{\"name\":\"Clear the prompt text\",\"instructions\":\"Ask the person whether to clear the unused prompt text on the agent. If they agree, call `agents.patch` with `\\\"additionalPromptText\\\": null`.\"}]}"));
         InboxItem response = client.inbox().applyTags(
             "custom-item-1",
             InboxItemApplyTagsRequest
@@ -811,7 +823,13 @@ public class InboxWireTest {
             + "  \"updatedAt\": \"2025-02-01T00:00:00Z\",\n"
             + "  \"metadata\": {\n"
             + "    \"key\": \"value\"\n"
-            + "  }\n"
+            + "  },\n"
+            + "  \"fixes\": [\n"
+            + "    {\n"
+            + "      \"name\": \"Clear the prompt text\",\n"
+            + "      \"instructions\": \"Ask the person whether to clear the unused prompt text on the agent. If they agree, call `agents.patch` with `\\\"additionalPromptText\\\": null`.\"\n"
+            + "    }\n"
+            + "  ]\n"
             + "}";
         JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
         JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);

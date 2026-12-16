@@ -24,6 +24,7 @@ import com.mavenagi.resources.inbox.AsyncInboxClient;
 import com.mavenagi.resources.integrations.AsyncIntegrationsClient;
 import com.mavenagi.resources.intelligentfields.AsyncIntelligentFieldsClient;
 import com.mavenagi.resources.knowledge.AsyncKnowledgeClient;
+import com.mavenagi.resources.magi.AsyncMagiClient;
 import com.mavenagi.resources.organizations.AsyncOrganizationsClient;
 import com.mavenagi.resources.scenarios.AsyncScenariosClient;
 import com.mavenagi.resources.segments.AsyncSegmentsClient;
@@ -74,6 +75,8 @@ public class AsyncMavenAGI {
 
     protected final Supplier<AsyncKnowledgeClient> knowledgeClient;
 
+    protected final Supplier<AsyncMagiClient> magiClient;
+
     protected final Supplier<AsyncOrganizationsClient> organizationsClient;
 
     protected final Supplier<AsyncScenariosClient> scenariosClient;
@@ -109,6 +112,7 @@ public class AsyncMavenAGI {
         this.integrationsClient = Suppliers.memoize(() -> new AsyncIntegrationsClient(clientOptions));
         this.intelligentFieldsClient = Suppliers.memoize(() -> new AsyncIntelligentFieldsClient(clientOptions));
         this.knowledgeClient = Suppliers.memoize(() -> new AsyncKnowledgeClient(clientOptions));
+        this.magiClient = Suppliers.memoize(() -> new AsyncMagiClient(clientOptions));
         this.organizationsClient = Suppliers.memoize(() -> new AsyncOrganizationsClient(clientOptions));
         this.scenariosClient = Suppliers.memoize(() -> new AsyncScenariosClient(clientOptions));
         this.segmentsClient = Suppliers.memoize(() -> new AsyncSegmentsClient(clientOptions));
@@ -192,6 +196,10 @@ public class AsyncMavenAGI {
 
     public AsyncKnowledgeClient knowledge() {
         return this.knowledgeClient.get();
+    }
+
+    public AsyncMagiClient magi() {
+        return this.magiClient.get();
     }
 
     public AsyncOrganizationsClient organizations() {

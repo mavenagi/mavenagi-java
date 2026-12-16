@@ -36,6 +36,8 @@ public final class BotLogicActionExecutedDetail
 
     private final Optional<Long> durationMs;
 
+    private final Optional<MockOutcome> mockOutcome;
+
     private final EntityIdWithoutAgent actionId;
 
     private final String actionName;
@@ -49,6 +51,7 @@ public final class BotLogicActionExecutedDetail
             Optional<Map<String, Object>> data,
             Optional<OffsetDateTime> startedAt,
             Optional<Long> durationMs,
+            Optional<MockOutcome> mockOutcome,
             EntityIdWithoutAgent actionId,
             String actionName,
             Map<String, Object> additionalProperties) {
@@ -58,6 +61,7 @@ public final class BotLogicActionExecutedDetail
         this.data = data;
         this.startedAt = startedAt;
         this.durationMs = durationMs;
+        this.mockOutcome = mockOutcome;
         this.actionId = actionId;
         this.actionName = actionName;
         this.additionalProperties = additionalProperties;
@@ -109,6 +113,15 @@ public final class BotLogicActionExecutedDetail
         return durationMs;
     }
 
+    /**
+     * @return How the conversation's <code>simulationContext</code> mocks handled this action, including when a fixed response was a failure. Absent outside a simulation that sets <code>actionMocks</code> or <code>defaultActionBehavior</code>, on actions recorded before this was tracked, and on an action the agent ran by itself that timed out or threw before returning a result.
+     */
+    @JsonProperty("mockOutcome")
+    @java.lang.Override
+    public Optional<MockOutcome> getMockOutcome() {
+        return mockOutcome;
+    }
+
     @JsonProperty("actionId")
     @java.lang.Override
     public EntityIdWithoutAgent getActionId() {
@@ -139,6 +152,7 @@ public final class BotLogicActionExecutedDetail
                 && data.equals(other.data)
                 && startedAt.equals(other.startedAt)
                 && durationMs.equals(other.durationMs)
+                && mockOutcome.equals(other.mockOutcome)
                 && actionId.equals(other.actionId)
                 && actionName.equals(other.actionName);
     }
@@ -152,6 +166,7 @@ public final class BotLogicActionExecutedDetail
                 this.data,
                 this.startedAt,
                 this.durationMs,
+                this.mockOutcome,
                 this.actionId,
                 this.actionName);
     }
@@ -213,6 +228,13 @@ public final class BotLogicActionExecutedDetail
         _FinalStage durationMs(Optional<Long> durationMs);
 
         _FinalStage durationMs(Long durationMs);
+
+        /**
+         * <p>How the conversation's <code>simulationContext</code> mocks handled this action, including when a fixed response was a failure. Absent outside a simulation that sets <code>actionMocks</code> or <code>defaultActionBehavior</code>, on actions recorded before this was tracked, and on an action the agent ran by itself that timed out or threw before returning a result.</p>
+         */
+        _FinalStage mockOutcome(Optional<MockOutcome> mockOutcome);
+
+        _FinalStage mockOutcome(MockOutcome mockOutcome);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -220,6 +242,8 @@ public final class BotLogicActionExecutedDetail
         private EntityIdWithoutAgent actionId;
 
         private String actionName;
+
+        private Optional<MockOutcome> mockOutcome = Optional.empty();
 
         private Optional<Long> durationMs = Optional.empty();
 
@@ -246,6 +270,7 @@ public final class BotLogicActionExecutedDetail
             data(other.getData());
             startedAt(other.getStartedAt());
             durationMs(other.getDurationMs());
+            mockOutcome(other.getMockOutcome());
             actionId(other.getActionId());
             actionName(other.getActionName());
             return this;
@@ -262,6 +287,26 @@ public final class BotLogicActionExecutedDetail
         @JsonSetter("actionName")
         public _FinalStage actionName(@NotNull String actionName) {
             this.actionName = Objects.requireNonNull(actionName, "actionName must not be null");
+            return this;
+        }
+
+        /**
+         * <p>How the conversation's <code>simulationContext</code> mocks handled this action, including when a fixed response was a failure. Absent outside a simulation that sets <code>actionMocks</code> or <code>defaultActionBehavior</code>, on actions recorded before this was tracked, and on an action the agent ran by itself that timed out or threw before returning a result.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage mockOutcome(MockOutcome mockOutcome) {
+            this.mockOutcome = Optional.ofNullable(mockOutcome);
+            return this;
+        }
+
+        /**
+         * <p>How the conversation's <code>simulationContext</code> mocks handled this action, including when a fixed response was a failure. Absent outside a simulation that sets <code>actionMocks</code> or <code>defaultActionBehavior</code>, on actions recorded before this was tracked, and on an action the agent ran by itself that timed out or threw before returning a result.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "mockOutcome", nulls = Nulls.SKIP)
+        public _FinalStage mockOutcome(Optional<MockOutcome> mockOutcome) {
+            this.mockOutcome = mockOutcome;
             return this;
         }
 
@@ -386,6 +431,7 @@ public final class BotLogicActionExecutedDetail
                     data,
                     startedAt,
                     durationMs,
+                    mockOutcome,
                     actionId,
                     actionName,
                     additionalProperties);

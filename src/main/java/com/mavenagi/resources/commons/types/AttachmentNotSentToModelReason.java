@@ -7,6 +7,9 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class AttachmentNotSentToModelReason {
+    public static final AttachmentNotSentToModelReason TOTAL_SIZE_EXCEEDED =
+            new AttachmentNotSentToModelReason(Value.TOTAL_SIZE_EXCEEDED, "TOTAL_SIZE_EXCEEDED");
+
     public static final AttachmentNotSentToModelReason UNSUPPORTED_TYPE =
             new AttachmentNotSentToModelReason(Value.UNSUPPORTED_TYPE, "UNSUPPORTED_TYPE");
 
@@ -46,6 +49,8 @@ public final class AttachmentNotSentToModelReason {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
+            case TOTAL_SIZE_EXCEEDED:
+                return visitor.visitTotalSizeExceeded();
             case UNSUPPORTED_TYPE:
                 return visitor.visitUnsupportedType();
             case TOO_LARGE:
@@ -59,6 +64,8 @@ public final class AttachmentNotSentToModelReason {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static AttachmentNotSentToModelReason valueOf(String value) {
         switch (value) {
+            case "TOTAL_SIZE_EXCEEDED":
+                return TOTAL_SIZE_EXCEEDED;
             case "UNSUPPORTED_TYPE":
                 return UNSUPPORTED_TYPE;
             case "TOO_LARGE":
@@ -73,6 +80,8 @@ public final class AttachmentNotSentToModelReason {
 
         TOO_LARGE,
 
+        TOTAL_SIZE_EXCEEDED,
+
         UNKNOWN
     }
 
@@ -80,6 +89,8 @@ public final class AttachmentNotSentToModelReason {
         T visitUnsupportedType();
 
         T visitTooLarge();
+
+        T visitTotalSizeExceeded();
 
         T visitUnknown(String unknownType);
     }

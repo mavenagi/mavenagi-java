@@ -52,6 +52,7 @@ public class AsyncAgentVariantsClient {
 
     /**
      * Creates a new agent variant, optionally based on an existing variant, or updates it if it already exists.
+     * <p>Fork one working variant for each change. Before you fork, search for a variant with no traffic that already holds the change, and stage edits there.</p>
      * <p>If a baseVariantId is provided, the new variant is forked from the specified base variant: it shares the base's configuration and starts with an empty working set. A variant's base is fixed when it is created: an update must pass the same baseVariantId (or omit it, if the variant has no base), and is otherwise rejected.</p>
      * <p>Updating an existing agent variant sets its title and description, clearing the description if the request omits it, and leaves its status unchanged. Updating a deleted one resurrects it in place as an ACTIVE variant, keeping its original ID, creation metadata, and configuration. Creating or resurrecting a variant needs an ACTIVE base (reason <code>VARIANT_NOT_ACTIVE</code> otherwise), so resurrect a deleted base variant before its children. Updating an existing variant doesn't, so a retried create still succeeds after its base is archived.</p>
      * <p>Creating or resurrecting a variant is rejected with reason <code>VARIANT_LIMIT_REACHED</code> while the agent is at its limit of ACTIVE variants (25 by default; the error message gives the agent's limit). Archived and deleted variants don't count, so archive one to make room. Updating an existing ACTIVE variant isn't limited.</p>
@@ -64,6 +65,7 @@ public class AsyncAgentVariantsClient {
 
     /**
      * Creates a new agent variant, optionally based on an existing variant, or updates it if it already exists.
+     * <p>Fork one working variant for each change. Before you fork, search for a variant with no traffic that already holds the change, and stage edits there.</p>
      * <p>If a baseVariantId is provided, the new variant is forked from the specified base variant: it shares the base's configuration and starts with an empty working set. A variant's base is fixed when it is created: an update must pass the same baseVariantId (or omit it, if the variant has no base), and is otherwise rejected.</p>
      * <p>Updating an existing agent variant sets its title and description, clearing the description if the request omits it, and leaves its status unchanged. Updating a deleted one resurrects it in place as an ACTIVE variant, keeping its original ID, creation metadata, and configuration. Creating or resurrecting a variant needs an ACTIVE base (reason <code>VARIANT_NOT_ACTIVE</code> otherwise), so resurrect a deleted base variant before its children. Updating an existing variant doesn't, so a retried create still succeeds after its base is archived.</p>
      * <p>Creating or resurrecting a variant is rejected with reason <code>VARIANT_LIMIT_REACHED</code> while the agent is at its limit of ACTIVE variants (25 by default; the error message gives the agent's limit). Archived and deleted variants don't count, so archive one to make room. Updating an existing ACTIVE variant isn't limited.</p>
@@ -464,6 +466,7 @@ public class AsyncAgentVariantsClient {
      * Commits the source variant's staged edits: creates a new agent variant, named by <code>newVariantId</code>, whose configuration is the source's plus the edits staged in its working set. The source keeps its own configuration. The response describes the new variant.
      * <p>The new variant's base is the source's base, even if that base has since been archived, so it takes the source's place next to the same variants. Its <code>committedFromVariantId</code> names the source. It's created in the calling app. By default the source's working set is cleared; pass <code>clearWorkingSet: false</code> to keep it.</p>
      * <p>Pass <code>archiveSource: true</code> to replace the source: the source is archived in the same transaction that creates the new variant, so either both happen or neither does. The source then no longer counts toward the agent's limit of ACTIVE variants, so a replace succeeds at the limit.</p>
+     * <p>To test staged edits, commit with <code>archiveSource: true</code> and test the new variant. It has no traffic, so you can stage fixes on it and commit again. Each round then replaces the variant instead of adding one.</p>
      * <p>Mint a new <code>newVariantId</code> for each commit. A request naming a variant that already exists, deleted ones included, is rejected, so a resend after a lost response fails with <code>VARIANT_ALREADY_EXISTS</code>: read the variant by <code>newVariantId</code> to see what the first attempt committed.</p>
      * <p>Rejections:</p>
      * <ul>
@@ -488,6 +491,7 @@ public class AsyncAgentVariantsClient {
      * Commits the source variant's staged edits: creates a new agent variant, named by <code>newVariantId</code>, whose configuration is the source's plus the edits staged in its working set. The source keeps its own configuration. The response describes the new variant.
      * <p>The new variant's base is the source's base, even if that base has since been archived, so it takes the source's place next to the same variants. Its <code>committedFromVariantId</code> names the source. It's created in the calling app. By default the source's working set is cleared; pass <code>clearWorkingSet: false</code> to keep it.</p>
      * <p>Pass <code>archiveSource: true</code> to replace the source: the source is archived in the same transaction that creates the new variant, so either both happen or neither does. The source then no longer counts toward the agent's limit of ACTIVE variants, so a replace succeeds at the limit.</p>
+     * <p>To test staged edits, commit with <code>archiveSource: true</code> and test the new variant. It has no traffic, so you can stage fixes on it and commit again. Each round then replaces the variant instead of adding one.</p>
      * <p>Mint a new <code>newVariantId</code> for each commit. A request naming a variant that already exists, deleted ones included, is rejected, so a resend after a lost response fails with <code>VARIANT_ALREADY_EXISTS</code>: read the variant by <code>newVariantId</code> to see what the first attempt committed.</p>
      * <p>Rejections:</p>
      * <ul>

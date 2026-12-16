@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
+import com.mavenagi.resources.commons.types.ChangeAuthor;
 import com.mavenagi.resources.commons.types.EntityId;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -47,6 +48,8 @@ public final class ScenarioRun {
 
     private final OffsetDateTime updatedAt;
 
+    private final Optional<ChangeAuthor> createdBy;
+
     private final Map<String, Object> additionalProperties;
 
     private ScenarioRun(
@@ -61,6 +64,7 @@ public final class ScenarioRun {
             Optional<String> summary,
             OffsetDateTime createdAt,
             OffsetDateTime updatedAt,
+            Optional<ChangeAuthor> createdBy,
             Map<String, Object> additionalProperties) {
         this.runId = runId;
         this.suiteIds = suiteIds;
@@ -73,6 +77,7 @@ public final class ScenarioRun {
         this.summary = summary;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.createdBy = createdBy;
         this.additionalProperties = additionalProperties;
     }
 
@@ -167,6 +172,16 @@ public final class ScenarioRun {
         return updatedAt;
     }
 
+    /**
+     * @return Who started the run. <code>mavenUserId</code> names the person when an app started it for someone
+     * signed in to Maven, such as a person in Agent Designer; <code>actingAppId</code> names the app. Absent
+     * when no one was recorded.
+     */
+    @JsonProperty("createdBy")
+    public Optional<ChangeAuthor> getCreatedBy() {
+        return createdBy;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -189,7 +204,8 @@ public final class ScenarioRun {
                 && completedAt.equals(other.completedAt)
                 && summary.equals(other.summary)
                 && createdAt.equals(other.createdAt)
-                && updatedAt.equals(other.updatedAt);
+                && updatedAt.equals(other.updatedAt)
+                && createdBy.equals(other.createdBy);
     }
 
     @java.lang.Override
@@ -205,7 +221,8 @@ public final class ScenarioRun {
                 this.completedAt,
                 this.summary,
                 this.createdAt,
-                this.updatedAt);
+                this.updatedAt,
+                this.createdBy);
     }
 
     @java.lang.Override
@@ -303,6 +320,15 @@ public final class ScenarioRun {
         _FinalStage summary(Optional<String> summary);
 
         _FinalStage summary(String summary);
+
+        /**
+         * <p>Who started the run. <code>mavenUserId</code> names the person when an app started it for someone
+         * signed in to Maven, such as a person in Agent Designer; <code>actingAppId</code> names the app. Absent
+         * when no one was recorded.</p>
+         */
+        _FinalStage createdBy(Optional<ChangeAuthor> createdBy);
+
+        _FinalStage createdBy(ChangeAuthor createdBy);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -325,6 +351,8 @@ public final class ScenarioRun {
         private OffsetDateTime createdAt;
 
         private OffsetDateTime updatedAt;
+
+        private Optional<ChangeAuthor> createdBy = Optional.empty();
 
         private Optional<String> summary = Optional.empty();
 
@@ -354,6 +382,7 @@ public final class ScenarioRun {
             summary(other.getSummary());
             createdAt(other.getCreatedAt());
             updatedAt(other.getUpdatedAt());
+            createdBy(other.getCreatedBy());
             return this;
         }
 
@@ -426,6 +455,30 @@ public final class ScenarioRun {
         @JsonSetter("updatedAt")
         public _FinalStage updatedAt(@NotNull OffsetDateTime updatedAt) {
             this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Who started the run. <code>mavenUserId</code> names the person when an app started it for someone
+         * signed in to Maven, such as a person in Agent Designer; <code>actingAppId</code> names the app. Absent
+         * when no one was recorded.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage createdBy(ChangeAuthor createdBy) {
+            this.createdBy = Optional.ofNullable(createdBy);
+            return this;
+        }
+
+        /**
+         * <p>Who started the run. <code>mavenUserId</code> names the person when an app started it for someone
+         * signed in to Maven, such as a person in Agent Designer; <code>actingAppId</code> names the app. Absent
+         * when no one was recorded.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "createdBy", nulls = Nulls.SKIP)
+        public _FinalStage createdBy(Optional<ChangeAuthor> createdBy) {
+            this.createdBy = createdBy;
             return this;
         }
 
@@ -564,6 +617,7 @@ public final class ScenarioRun {
                     summary,
                     createdAt,
                     updatedAt,
+                    createdBy,
                     additionalProperties);
         }
     }
