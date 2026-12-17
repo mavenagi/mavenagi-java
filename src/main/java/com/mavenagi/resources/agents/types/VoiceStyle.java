@@ -7,21 +7,21 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class VoiceStyle {
+    public static final VoiceStyle STEADY = new VoiceStyle(Value.STEADY, "STEADY");
+
     public static final VoiceStyle DEEP = new VoiceStyle(Value.DEEP, "DEEP");
 
     public static final VoiceStyle CLEAR = new VoiceStyle(Value.CLEAR, "CLEAR");
 
-    public static final VoiceStyle CASUAL = new VoiceStyle(Value.CASUAL, "CASUAL");
-
-    public static final VoiceStyle STEADY = new VoiceStyle(Value.STEADY, "STEADY");
+    public static final VoiceStyle WARM = new VoiceStyle(Value.WARM, "WARM");
 
     public static final VoiceStyle CALM = new VoiceStyle(Value.CALM, "CALM");
 
+    public static final VoiceStyle FRIENDLY = new VoiceStyle(Value.FRIENDLY, "FRIENDLY");
+
     public static final VoiceStyle BRIGHT = new VoiceStyle(Value.BRIGHT, "BRIGHT");
 
-    public static final VoiceStyle WARM = new VoiceStyle(Value.WARM, "WARM");
-
-    public static final VoiceStyle FRIENDLY = new VoiceStyle(Value.FRIENDLY, "FRIENDLY");
+    public static final VoiceStyle CASUAL = new VoiceStyle(Value.CASUAL, "CASUAL");
 
     private final Value value;
 
@@ -54,22 +54,22 @@ public final class VoiceStyle {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
+            case STEADY:
+                return visitor.visitSteady();
             case DEEP:
                 return visitor.visitDeep();
             case CLEAR:
                 return visitor.visitClear();
-            case CASUAL:
-                return visitor.visitCasual();
-            case STEADY:
-                return visitor.visitSteady();
-            case CALM:
-                return visitor.visitCalm();
-            case BRIGHT:
-                return visitor.visitBright();
             case WARM:
                 return visitor.visitWarm();
+            case CALM:
+                return visitor.visitCalm();
             case FRIENDLY:
                 return visitor.visitFriendly();
+            case BRIGHT:
+                return visitor.visitBright();
+            case CASUAL:
+                return visitor.visitCasual();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -79,22 +79,22 @@ public final class VoiceStyle {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static VoiceStyle valueOf(String value) {
         switch (value) {
+            case "STEADY":
+                return STEADY;
             case "DEEP":
                 return DEEP;
             case "CLEAR":
                 return CLEAR;
-            case "CASUAL":
-                return CASUAL;
-            case "STEADY":
-                return STEADY;
-            case "CALM":
-                return CALM;
-            case "BRIGHT":
-                return BRIGHT;
             case "WARM":
                 return WARM;
+            case "CALM":
+                return CALM;
             case "FRIENDLY":
                 return FRIENDLY;
+            case "BRIGHT":
+                return BRIGHT;
+            case "CASUAL":
+                return CASUAL;
             default:
                 return new VoiceStyle(Value.UNKNOWN, value);
         }

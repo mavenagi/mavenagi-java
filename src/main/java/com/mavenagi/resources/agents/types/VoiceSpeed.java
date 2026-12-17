@@ -7,11 +7,11 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class VoiceSpeed {
+    public static final VoiceSpeed NORMAL = new VoiceSpeed(Value.NORMAL, "NORMAL");
+
     public static final VoiceSpeed FASTER = new VoiceSpeed(Value.FASTER, "FASTER");
 
     public static final VoiceSpeed SLOWER = new VoiceSpeed(Value.SLOWER, "SLOWER");
-
-    public static final VoiceSpeed NORMAL = new VoiceSpeed(Value.NORMAL, "NORMAL");
 
     private final Value value;
 
@@ -44,12 +44,12 @@ public final class VoiceSpeed {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
+            case NORMAL:
+                return visitor.visitNormal();
             case FASTER:
                 return visitor.visitFaster();
             case SLOWER:
                 return visitor.visitSlower();
-            case NORMAL:
-                return visitor.visitNormal();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -59,12 +59,12 @@ public final class VoiceSpeed {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static VoiceSpeed valueOf(String value) {
         switch (value) {
+            case "NORMAL":
+                return NORMAL;
             case "FASTER":
                 return FASTER;
             case "SLOWER":
                 return SLOWER;
-            case "NORMAL":
-                return NORMAL;
             default:
                 return new VoiceSpeed(Value.UNKNOWN, value);
         }
