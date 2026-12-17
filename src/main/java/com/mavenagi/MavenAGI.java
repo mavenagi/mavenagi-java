@@ -27,6 +27,7 @@ import com.mavenagi.resources.knowledge.KnowledgeClient;
 import com.mavenagi.resources.magi.MagiClient;
 import com.mavenagi.resources.organizations.OrganizationsClient;
 import com.mavenagi.resources.scenarios.ScenariosClient;
+import com.mavenagi.resources.scimprovisioning.ScimProvisioningClient;
 import com.mavenagi.resources.segments.SegmentsClient;
 import com.mavenagi.resources.translations.TranslationsClient;
 import com.mavenagi.resources.triggers.TriggersClient;
@@ -81,6 +82,8 @@ public class MavenAGI {
 
     protected final Supplier<ScenariosClient> scenariosClient;
 
+    protected final Supplier<ScimProvisioningClient> scimProvisioningClient;
+
     protected final Supplier<SegmentsClient> segmentsClient;
 
     protected final Supplier<TranslationsClient> translationsClient;
@@ -115,6 +118,7 @@ public class MavenAGI {
         this.magiClient = Suppliers.memoize(() -> new MagiClient(clientOptions));
         this.organizationsClient = Suppliers.memoize(() -> new OrganizationsClient(clientOptions));
         this.scenariosClient = Suppliers.memoize(() -> new ScenariosClient(clientOptions));
+        this.scimProvisioningClient = Suppliers.memoize(() -> new ScimProvisioningClient(clientOptions));
         this.segmentsClient = Suppliers.memoize(() -> new SegmentsClient(clientOptions));
         this.translationsClient = Suppliers.memoize(() -> new TranslationsClient(clientOptions));
         this.triggersClient = Suppliers.memoize(() -> new TriggersClient(clientOptions));
@@ -208,6 +212,10 @@ public class MavenAGI {
 
     public ScenariosClient scenarios() {
         return this.scenariosClient.get();
+    }
+
+    public ScimProvisioningClient scimProvisioning() {
+        return this.scimProvisioningClient.get();
     }
 
     public SegmentsClient segments() {

@@ -31,6 +31,8 @@ import com.mavenagi.resources.conversation.requests.ConversationGetRequest;
 import com.mavenagi.resources.conversation.requests.SimulationImportRequest;
 import com.mavenagi.resources.conversation.types.AskRequest;
 import com.mavenagi.resources.conversation.types.CategorizationResponse;
+import com.mavenagi.resources.conversation.types.ConnectVoiceRequest;
+import com.mavenagi.resources.conversation.types.ConnectVoiceResponse;
 import com.mavenagi.resources.conversation.types.ConversationMessageRequest;
 import com.mavenagi.resources.conversation.types.ConversationMetadata;
 import com.mavenagi.resources.conversation.types.ConversationPatchRequest;
@@ -1009,6 +1011,163 @@ public class AsyncRawConversationClient {
                     if (response.isSuccessful()) {
                         future.complete(new MavenAGIHttpResponse<>(
                                 Stream.fromSse(StreamResponse.class, new ResponseBodyReader(response)), response));
+                        return;
+                    }
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                    try {
+                        switch (response.code()) {
+                            case 400:
+                                future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 404:
+                                future.completeExceptionally(new NotFoundError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 413:
+                                future.completeExceptionally(new PayloadTooLargeError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 500:
+                                future.completeExceptionally(new ServerError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                        }
+                    } catch (JsonProcessingException ignored) {
+                        // unable to map error response, throwing generic error
+                    }
+                    future.completeExceptionally(new MavenAGIApiException(
+                            "Error with status code " + response.code(),
+                            response.code(),
+                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                            response));
+                    return;
+                } catch (IOException e) {
+                    future.completeExceptionally(new MavenAGIException("Network error executing HTTP request", e));
+                }
+            }
+
+            @Override
+            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                future.completeExceptionally(new MavenAGIException("Network error executing HTTP request", e));
+            }
+        });
+        return future;
+    }
+
+    /**
+     * &lt;Warning&gt;<strong>In development.</strong> Voice calls are an early release. The protocols, limits and
+     * behavior can change before general availability.&lt;/Warning&gt;
+     * <p>For how calls work end to end, see <a href="/docs/api-reference/api-reference/conversation/voice">Voice Calls</a>.</p>
+     * <p>Returns a credential that connects one voice call to a conversation. The caller speaks as <code>userId</code>, and the
+     * agent answers by voice, in the same conversation that <code>ask</code>, <code>askSync</code> and <code>askStream</code> use.</p>
+     * <p>It checks what <code>ask</code> checks. If no conversation with this ID exists for the calling app, <code>connectVoice</code> creates
+     * one, as <code>ask</code> does. A closed conversation (<code>open</code> set to false) returns a 400. Voice and text conversations
+     * stay apart: a call connects only to a new conversation, a conversation with no messages, or a conversation
+     * that already had a call. Any other conversation returns a 400. A conversation with a <code>users</code>
+     * audience takes calls only from its members. With a person's own token, <code>userId</code> is the person's own ID, as in
+     * <code>ask</code>, and the call speaks as them.</p>
+     * <p>Call this endpoint from your server and give <code>token</code> and <code>connectUrl</code> to the client that carries the audio.
+     * Never send your app secret to a browser.</p>
+     * <p>Connect before <code>expiresAt</code>. A token connects one call only. A call that is already connected keeps going
+     * after <code>expiresAt</code>. A client that loses its connection asks your server for a new token and connects again.</p>
+     * <p>Each protocol uses the token in its own way:</p>
+     * <ul>
+     * <li><strong>WEBRTC</strong>: <code>connectUrl</code> is a WHIP endpoint (RFC 9725). POST your SDP offer to it with
+     * <code>Authorization: Bearer &lt;token&gt;</code> and <code>Content-Type: application/sdp</code>. The <code>201</code> response holds
+     * the SDP answer. To hang up, send <code>DELETE</code> to the URL in its <code>Location</code> header. To get the
+     * call's transcript and speech events, open a data channel with the label <code>events</code> in the offer.
+     * It carries the server messages of the realtime conversations WebSocket, except audio and marks.</li>
+     * <li><strong>WEBSOCKET</strong>: <code>connectUrl</code> is a <code>wss://</code> URL. Open a WebSocket to it with the token in the
+     * <code>token</code> query parameter, because a browser cannot set headers on a WebSocket. Then send the
+     * messages of the realtime conversations WebSocket. The token works only once, so a URL that
+     * a log keeps cannot connect another call.</li>
+     * <li><strong>SIP</strong>: <code>connectUrl</code> is a SIP URI. Send an INVITE to it with the token in the <code>X-Maven-Token</code>
+     * header.</li>
+     * </ul>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>ask:agent</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<MavenAGIHttpResponse<ConnectVoiceResponse>> connectVoice(
+            String conversationId, ConnectVoiceRequest request) {
+        return connectVoice(conversationId, request, null);
+    }
+
+    /**
+     * &lt;Warning&gt;<strong>In development.</strong> Voice calls are an early release. The protocols, limits and
+     * behavior can change before general availability.&lt;/Warning&gt;
+     * <p>For how calls work end to end, see <a href="/docs/api-reference/api-reference/conversation/voice">Voice Calls</a>.</p>
+     * <p>Returns a credential that connects one voice call to a conversation. The caller speaks as <code>userId</code>, and the
+     * agent answers by voice, in the same conversation that <code>ask</code>, <code>askSync</code> and <code>askStream</code> use.</p>
+     * <p>It checks what <code>ask</code> checks. If no conversation with this ID exists for the calling app, <code>connectVoice</code> creates
+     * one, as <code>ask</code> does. A closed conversation (<code>open</code> set to false) returns a 400. Voice and text conversations
+     * stay apart: a call connects only to a new conversation, a conversation with no messages, or a conversation
+     * that already had a call. Any other conversation returns a 400. A conversation with a <code>users</code>
+     * audience takes calls only from its members. With a person's own token, <code>userId</code> is the person's own ID, as in
+     * <code>ask</code>, and the call speaks as them.</p>
+     * <p>Call this endpoint from your server and give <code>token</code> and <code>connectUrl</code> to the client that carries the audio.
+     * Never send your app secret to a browser.</p>
+     * <p>Connect before <code>expiresAt</code>. A token connects one call only. A call that is already connected keeps going
+     * after <code>expiresAt</code>. A client that loses its connection asks your server for a new token and connects again.</p>
+     * <p>Each protocol uses the token in its own way:</p>
+     * <ul>
+     * <li><strong>WEBRTC</strong>: <code>connectUrl</code> is a WHIP endpoint (RFC 9725). POST your SDP offer to it with
+     * <code>Authorization: Bearer &lt;token&gt;</code> and <code>Content-Type: application/sdp</code>. The <code>201</code> response holds
+     * the SDP answer. To hang up, send <code>DELETE</code> to the URL in its <code>Location</code> header. To get the
+     * call's transcript and speech events, open a data channel with the label <code>events</code> in the offer.
+     * It carries the server messages of the realtime conversations WebSocket, except audio and marks.</li>
+     * <li><strong>WEBSOCKET</strong>: <code>connectUrl</code> is a <code>wss://</code> URL. Open a WebSocket to it with the token in the
+     * <code>token</code> query parameter, because a browser cannot set headers on a WebSocket. Then send the
+     * messages of the realtime conversations WebSocket. The token works only once, so a URL that
+     * a log keeps cannot connect another call.</li>
+     * <li><strong>SIP</strong>: <code>connectUrl</code> is a SIP URI. Send an INVITE to it with the token in the <code>X-Maven-Token</code>
+     * header.</li>
+     * </ul>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>ask:agent</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<MavenAGIHttpResponse<ConnectVoiceResponse>> connectVoice(
+            String conversationId, ConnectVoiceRequest request, RequestOptions requestOptions) {
+        HttpUrl httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("v1/conversations")
+                .addPathSegment(conversationId)
+                .addPathSegments("voice/connect")
+                .build();
+        RequestBody body;
+        try {
+            body = RequestBody.create(
+                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+        } catch (JsonProcessingException e) {
+            throw new MavenAGIException("Failed to serialize request", e);
+        }
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl)
+                .method("POST", body)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Content-Type", "application/json")
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        CompletableFuture<MavenAGIHttpResponse<ConnectVoiceResponse>> future = new CompletableFuture<>();
+        client.newCall(okhttpRequest).enqueue(new Callback() {
+            @Override
+            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                try (ResponseBody responseBody = response.body()) {
+                    if (response.isSuccessful()) {
+                        future.complete(new MavenAGIHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBody.string(), ConnectVoiceResponse.class),
+                                response));
                         return;
                     }
                     String responseBodyString = responseBody != null ? responseBody.string() : "{}";

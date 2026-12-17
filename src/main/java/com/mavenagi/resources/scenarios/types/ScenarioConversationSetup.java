@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
+import com.mavenagi.resources.commons.types.ConversationMode;
 import com.mavenagi.resources.commons.types.IConversationSetupFields;
 import com.mavenagi.resources.commons.types.ISimulationSetupFields;
 import com.mavenagi.resources.commons.types.ResponseConfig;
@@ -39,6 +40,8 @@ public final class ScenarioConversationSetup implements IConversationSetupFields
 
     private final Optional<SimulationActionBehavior> defaultActionBehavior;
 
+    private final Optional<ConversationMode> conversationMode;
+
     private final Map<String, Object> additionalProperties;
 
     private ScenarioConversationSetup(
@@ -48,6 +51,7 @@ public final class ScenarioConversationSetup implements IConversationSetupFields
             Optional<Boolean> evaluateWithCharters,
             Optional<List<SimulationActionMock>> actionMocks,
             Optional<SimulationActionBehavior> defaultActionBehavior,
+            Optional<ConversationMode> conversationMode,
             Map<String, Object> additionalProperties) {
         this.responseConfig = responseConfig;
         this.tags = tags;
@@ -55,6 +59,7 @@ public final class ScenarioConversationSetup implements IConversationSetupFields
         this.evaluateWithCharters = evaluateWithCharters;
         this.actionMocks = actionMocks;
         this.defaultActionBehavior = defaultActionBehavior;
+        this.conversationMode = conversationMode;
         this.additionalProperties = additionalProperties;
     }
 
@@ -127,6 +132,16 @@ public final class ScenarioConversationSetup implements IConversationSetupFields
         return defaultActionBehavior;
     }
 
+    /**
+     * @return Whether the suite's scenarios run as voice or text conversations. <code>TEXT</code> when not set.
+     * <p>In development: Maven stores this value, but scenario runs don't use it yet. A scenario's
+     * user calls the agent when the scenario's behavior says to call, and types otherwise.</p>
+     */
+    @JsonProperty("conversationMode")
+    public Optional<ConversationMode> getConversationMode() {
+        return conversationMode;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -144,7 +159,8 @@ public final class ScenarioConversationSetup implements IConversationSetupFields
                 && metadata.equals(other.metadata)
                 && evaluateWithCharters.equals(other.evaluateWithCharters)
                 && actionMocks.equals(other.actionMocks)
-                && defaultActionBehavior.equals(other.defaultActionBehavior);
+                && defaultActionBehavior.equals(other.defaultActionBehavior)
+                && conversationMode.equals(other.conversationMode);
     }
 
     @java.lang.Override
@@ -155,7 +171,8 @@ public final class ScenarioConversationSetup implements IConversationSetupFields
                 this.metadata,
                 this.evaluateWithCharters,
                 this.actionMocks,
-                this.defaultActionBehavior);
+                this.defaultActionBehavior,
+                this.conversationMode);
     }
 
     @java.lang.Override
@@ -181,6 +198,8 @@ public final class ScenarioConversationSetup implements IConversationSetupFields
 
         private Optional<SimulationActionBehavior> defaultActionBehavior = Optional.empty();
 
+        private Optional<ConversationMode> conversationMode = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -193,6 +212,7 @@ public final class ScenarioConversationSetup implements IConversationSetupFields
             evaluateWithCharters(other.getEvaluateWithCharters());
             actionMocks(other.getActionMocks());
             defaultActionBehavior(other.getDefaultActionBehavior());
+            conversationMode(other.getConversationMode());
             return this;
         }
 
@@ -295,6 +315,22 @@ public final class ScenarioConversationSetup implements IConversationSetupFields
             return this;
         }
 
+        /**
+         * <p>Whether the suite's scenarios run as voice or text conversations. <code>TEXT</code> when not set.</p>
+         * <p>In development: Maven stores this value, but scenario runs don't use it yet. A scenario's
+         * user calls the agent when the scenario's behavior says to call, and types otherwise.</p>
+         */
+        @JsonSetter(value = "conversationMode", nulls = Nulls.SKIP)
+        public Builder conversationMode(Optional<ConversationMode> conversationMode) {
+            this.conversationMode = conversationMode;
+            return this;
+        }
+
+        public Builder conversationMode(ConversationMode conversationMode) {
+            this.conversationMode = Optional.ofNullable(conversationMode);
+            return this;
+        }
+
         public ScenarioConversationSetup build() {
             return new ScenarioConversationSetup(
                     responseConfig,
@@ -303,6 +339,7 @@ public final class ScenarioConversationSetup implements IConversationSetupFields
                     evaluateWithCharters,
                     actionMocks,
                     defaultActionBehavior,
+                    conversationMode,
                     additionalProperties);
         }
     }
