@@ -26,16 +26,20 @@ public final class VoiceSettingsPatch {
 
     private final Optional<VoiceCallRecording> recording;
 
+    private final Optional<VoiceThinkingAudio> thinkingAudio;
+
     private final Map<String, Object> additionalProperties;
 
     private VoiceSettingsPatch(
             Optional<VoiceStyle> style,
             Optional<VoiceSpeed> speed,
             Optional<VoiceCallRecording> recording,
+            Optional<VoiceThinkingAudio> thinkingAudio,
             Map<String, Object> additionalProperties) {
         this.style = style;
         this.speed = speed;
         this.recording = recording;
+        this.thinkingAudio = thinkingAudio;
         this.additionalProperties = additionalProperties;
     }
 
@@ -63,6 +67,14 @@ public final class VoiceSettingsPatch {
         return recording;
     }
 
+    /**
+     * @return What the caller hears while the agent looks something up. See <code>VoiceSettings.thinkingAudio</code>.
+     */
+    @JsonProperty("thinkingAudio")
+    public Optional<VoiceThinkingAudio> getThinkingAudio() {
+        return thinkingAudio;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -75,12 +87,15 @@ public final class VoiceSettingsPatch {
     }
 
     private boolean equalTo(VoiceSettingsPatch other) {
-        return style.equals(other.style) && speed.equals(other.speed) && recording.equals(other.recording);
+        return style.equals(other.style)
+                && speed.equals(other.speed)
+                && recording.equals(other.recording)
+                && thinkingAudio.equals(other.thinkingAudio);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.style, this.speed, this.recording);
+        return Objects.hash(this.style, this.speed, this.recording, this.thinkingAudio);
     }
 
     @java.lang.Override
@@ -100,6 +115,8 @@ public final class VoiceSettingsPatch {
 
         private Optional<VoiceCallRecording> recording = Optional.empty();
 
+        private Optional<VoiceThinkingAudio> thinkingAudio = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -109,6 +126,7 @@ public final class VoiceSettingsPatch {
             style(other.getStyle());
             speed(other.getSpeed());
             recording(other.getRecording());
+            thinkingAudio(other.getThinkingAudio());
             return this;
         }
 
@@ -154,8 +172,22 @@ public final class VoiceSettingsPatch {
             return this;
         }
 
+        /**
+         * <p>What the caller hears while the agent looks something up. See <code>VoiceSettings.thinkingAudio</code>.</p>
+         */
+        @JsonSetter(value = "thinkingAudio", nulls = Nulls.SKIP)
+        public Builder thinkingAudio(Optional<VoiceThinkingAudio> thinkingAudio) {
+            this.thinkingAudio = thinkingAudio;
+            return this;
+        }
+
+        public Builder thinkingAudio(VoiceThinkingAudio thinkingAudio) {
+            this.thinkingAudio = Optional.ofNullable(thinkingAudio);
+            return this;
+        }
+
         public VoiceSettingsPatch build() {
-            return new VoiceSettingsPatch(style, speed, recording, additionalProperties);
+            return new VoiceSettingsPatch(style, speed, recording, thinkingAudio, additionalProperties);
         }
     }
 }

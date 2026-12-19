@@ -40,6 +40,8 @@ public class AsyncChartersClient {
      * documents that combine a precondition (when the charter applies), a manual
      * (what the LLM should do), and the knowledge bases and actions the charter
      * makes available.
+     * <p>The response is the saved charter. Report its ID and <code>status</code> to whoever asked for the
+     * change: the ID names the charter in later calls, and only an active charter applies.</p>
      * <p>All charters in an agent form a tree (forest / multi-roots). When a
      * charter is matched on a round, all its ancestor charters will be
      * incorporated. Non-leaf charters are referred to as a charter group.</p>
@@ -64,6 +66,8 @@ public class AsyncChartersClient {
      * documents that combine a precondition (when the charter applies), a manual
      * (what the LLM should do), and the knowledge bases and actions the charter
      * makes available.
+     * <p>The response is the saved charter. Report its ID and <code>status</code> to whoever asked for the
+     * change: the ID names the charter in later calls, and only an active charter applies.</p>
      * <p>All charters in an agent form a tree (forest / multi-roots). When a
      * charter is matched on a round, all its ancestor charters will be
      * incorporated. Non-leaf charters are referred to as a charter group.</p>

@@ -898,6 +898,7 @@ public class AsyncRawCapabilitiesClient {
      * <p>Pagination is limited to the first 10,000 matching executions: <code>(page + 1) * size</code> must not
      * exceed 10,000, and a request beyond that is rejected with a 400. Narrow <code>createdAfter</code> and
      * <code>createdBefore</code> to reach later results.</p>
+     * <p>Each execution includes <code>message</code> only when the caller also has <code>read:conversations</code>.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<CapabilityExecutionsSearchResponse>> searchCapabilityExecutions() {
@@ -916,6 +917,7 @@ public class AsyncRawCapabilitiesClient {
      * <p>Pagination is limited to the first 10,000 matching executions: <code>(page + 1) * size</code> must not
      * exceed 10,000, and a request beyond that is rejected with a 400. Narrow <code>createdAfter</code> and
      * <code>createdBefore</code> to reach later results.</p>
+     * <p>Each execution includes <code>message</code> only when the caller also has <code>read:conversations</code>.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<CapabilityExecutionsSearchResponse>> searchCapabilityExecutions(
@@ -934,6 +936,7 @@ public class AsyncRawCapabilitiesClient {
      * <p>Pagination is limited to the first 10,000 matching executions: <code>(page + 1) * size</code> must not
      * exceed 10,000, and a request beyond that is rejected with a 400. Narrow <code>createdAfter</code> and
      * <code>createdBefore</code> to reach later results.</p>
+     * <p>Each execution includes <code>message</code> only when the caller also has <code>read:conversations</code>.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<CapabilityExecutionsSearchResponse>> searchCapabilityExecutions(

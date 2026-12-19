@@ -64,6 +64,8 @@ public class AsyncRawIntelligentFieldsClient {
      * recreated with any type (for a variant write, one deleted in that variant), but the
      * values it computed before the delete keep their old type and drop out of analytics for
      * the new one. A replace may change the field's <code>name</code>.</p>
+     * <p>The response is the saved field. Report its <code>fieldId</code> to whoever asked for the field: a
+     * charter precondition, a patch, or a later read names the field by that ID.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<IntelligentFieldResponse>> createOrUpdate(
@@ -88,6 +90,8 @@ public class AsyncRawIntelligentFieldsClient {
      * recreated with any type (for a variant write, one deleted in that variant), but the
      * values it computed before the delete keep their old type and drop out of analytics for
      * the new one. A replace may change the field's <code>name</code>.</p>
+     * <p>The response is the saved field. Report its <code>fieldId</code> to whoever asked for the field: a
+     * charter precondition, a patch, or a later read names the field by that ID.</p>
      * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>edit:agents</code>&lt;/Note&gt;</p>
      */
     public CompletableFuture<MavenAGIHttpResponse<IntelligentFieldResponse>> createOrUpdate(

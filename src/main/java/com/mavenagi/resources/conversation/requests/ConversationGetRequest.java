@@ -56,7 +56,7 @@ public final class ConversationGetRequest {
     }
 
     /**
-     * @return Whether to return <code>logic</code> on each message. Defaults to <code>true</code>. Pass <code>false</code> to leave it out, which makes the response much smaller. On a bot message, its <code>knowledge</code> item lists the documents the agent reviewed and used, including ones without a URL that <code>metadata.sources</code> leaves out.
+     * @return Whether to return <code>logic</code> on each message. Defaults to <code>true</code>. Pass <code>false</code> to leave it out, which makes the response much smaller. On a bot message, its <code>knowledge</code> item lists the documents the agent reviewed and used, including ones without a URL that <code>metadata.sources</code> leaves out. On a user message, its <code>piiRedactions</code> lists the parts of the text that PII redaction masked and the category that matched each, so keep the default when you need to say why a message shows as masked.
      */
     @JsonProperty("includeLogic")
     public Optional<Boolean> getIncludeLogic() {
@@ -143,7 +143,7 @@ public final class ConversationGetRequest {
         }
 
         /**
-         * <p>Whether to return <code>logic</code> on each message. Defaults to <code>true</code>. Pass <code>false</code> to leave it out, which makes the response much smaller. On a bot message, its <code>knowledge</code> item lists the documents the agent reviewed and used, including ones without a URL that <code>metadata.sources</code> leaves out.</p>
+         * <p>Whether to return <code>logic</code> on each message. Defaults to <code>true</code>. Pass <code>false</code> to leave it out, which makes the response much smaller. On a bot message, its <code>knowledge</code> item lists the documents the agent reviewed and used, including ones without a URL that <code>metadata.sources</code> leaves out. On a user message, its <code>piiRedactions</code> lists the parts of the text that PII redaction masked and the category that matched each, so keep the default when you need to say why a message shows as masked.</p>
          */
         @JsonSetter(value = "includeLogic", nulls = Nulls.SKIP)
         public Builder includeLogic(Optional<Boolean> includeLogic) {

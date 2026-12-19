@@ -40,7 +40,7 @@ public final class ActionEnumOption {
     }
 
     /**
-     * @return A valid value for the field.
+     * @return A valid value for the field. For a <code>NUMBER</code> parameter it must be a JSON number (<code>30</code>, not <code>&quot;30&quot;</code>), and for a <code>BOOLEAN</code> parameter a JSON boolean; any other type is rejected with a 400.
      */
     @JsonProperty("value")
     public Object getValue() {
@@ -87,7 +87,7 @@ public final class ActionEnumOption {
 
     public interface ValueStage {
         /**
-         * <p>A valid value for the field.</p>
+         * <p>A valid value for the field. For a <code>NUMBER</code> parameter it must be a JSON number (<code>30</code>, not <code>&quot;30&quot;</code>), and for a <code>BOOLEAN</code> parameter a JSON boolean; any other type is rejected with a 400.</p>
          */
         _FinalStage value(Object value);
     }
@@ -127,8 +127,8 @@ public final class ActionEnumOption {
         }
 
         /**
-         * <p>A valid value for the field.</p>
-         * <p>A valid value for the field.</p>
+         * <p>A valid value for the field. For a <code>NUMBER</code> parameter it must be a JSON number (<code>30</code>, not <code>&quot;30&quot;</code>), and for a <code>BOOLEAN</code> parameter a JSON boolean; any other type is rejected with a 400.</p>
+         * <p>A valid value for the field. For a <code>NUMBER</code> parameter it must be a JSON number (<code>30</code>, not <code>&quot;30&quot;</code>), and for a <code>BOOLEAN</code> parameter a JSON boolean; any other type is rejected with a 400.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

@@ -134,8 +134,10 @@ public final class ScenarioConversationSetup implements IConversationSetupFields
 
     /**
      * @return Whether the suite's scenarios run as voice or text conversations. <code>TEXT</code> when not set.
-     * <p>In development: Maven stores this value, but scenario runs don't use it yet. A scenario's
-     * user calls the agent when the scenario's behavior says to call, and types otherwise.</p>
+     * <p>In a suite with <code>appId</code> <code>magi</code>, <code>VOICE</code> makes the simulated user call the agent with
+     * <code>connectVoice</code> and speak each message. With <code>TEXT</code>, the user types each message.</p>
+     * <p>A scenario with its own <code>conversationSetup</code> uses that setup's <code>conversationMode</code>, not
+     * the suite's.</p>
      */
     @JsonProperty("conversationMode")
     public Optional<ConversationMode> getConversationMode() {
@@ -317,8 +319,10 @@ public final class ScenarioConversationSetup implements IConversationSetupFields
 
         /**
          * <p>Whether the suite's scenarios run as voice or text conversations. <code>TEXT</code> when not set.</p>
-         * <p>In development: Maven stores this value, but scenario runs don't use it yet. A scenario's
-         * user calls the agent when the scenario's behavior says to call, and types otherwise.</p>
+         * <p>In a suite with <code>appId</code> <code>magi</code>, <code>VOICE</code> makes the simulated user call the agent with
+         * <code>connectVoice</code> and speak each message. With <code>TEXT</code>, the user types each message.</p>
+         * <p>A scenario with its own <code>conversationSetup</code> uses that setup's <code>conversationMode</code>, not
+         * the suite's.</p>
          */
         @JsonSetter(value = "conversationMode", nulls = Nulls.SKIP)
         public Builder conversationMode(Optional<ConversationMode> conversationMode) {

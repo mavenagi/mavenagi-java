@@ -9,11 +9,13 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mavenagi.core.ObjectMappers;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import org.jetbrains.annotations.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
@@ -25,16 +27,20 @@ public final class VoiceSettings {
 
     private final VoiceCallRecording recording;
 
+    private final Optional<VoiceThinkingAudio> thinkingAudio;
+
     private final Map<String, Object> additionalProperties;
 
     private VoiceSettings(
             VoiceStyle style,
             VoiceSpeed speed,
             VoiceCallRecording recording,
+            Optional<VoiceThinkingAudio> thinkingAudio,
             Map<String, Object> additionalProperties) {
         this.style = style;
         this.speed = speed;
         this.recording = recording;
+        this.thinkingAudio = thinkingAudio;
         this.additionalProperties = additionalProperties;
     }
 
@@ -57,11 +63,21 @@ public final class VoiceSettings {
     /**
      * @return Whether Maven may record the agent's voice calls. <code>ON</code> by default.
      * <p>With <code>ON</code>, Maven may record the agent's calls. With <code>OFF</code>, Maven may not record them.</p>
-     * <p>In development: Maven doesn't apply this setting yet, and no call can opt out of recording.</p>
+     * <p>Shown in Agent Designer as &quot;Record calls&quot;.</p>
+     * <p>In development: only calls that <code>connectVoice</code> starts apply this setting. Other calls ignore it.</p>
      */
     @JsonProperty("recording")
     public VoiceCallRecording getRecording() {
         return recording;
+    }
+
+    /**
+     * @return What the caller hears while the agent looks something up during a call. Absent means <code>OFF</code>.
+     * <p>In development: only some voice calls play it, and Maven can turn it off for every agent.</p>
+     */
+    @JsonProperty("thinkingAudio")
+    public Optional<VoiceThinkingAudio> getThinkingAudio() {
+        return thinkingAudio;
     }
 
     @java.lang.Override
@@ -76,12 +92,15 @@ public final class VoiceSettings {
     }
 
     private boolean equalTo(VoiceSettings other) {
-        return style.equals(other.style) && speed.equals(other.speed) && recording.equals(other.recording);
+        return style.equals(other.style)
+                && speed.equals(other.speed)
+                && recording.equals(other.recording)
+                && thinkingAudio.equals(other.thinkingAudio);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.style, this.speed, this.recording);
+        return Objects.hash(this.style, this.speed, this.recording, this.thinkingAudio);
     }
 
     @java.lang.Override
@@ -113,13 +132,22 @@ public final class VoiceSettings {
         /**
          * <p>Whether Maven may record the agent's voice calls. <code>ON</code> by default.</p>
          * <p>With <code>ON</code>, Maven may record the agent's calls. With <code>OFF</code>, Maven may not record them.</p>
-         * <p>In development: Maven doesn't apply this setting yet, and no call can opt out of recording.</p>
+         * <p>Shown in Agent Designer as &quot;Record calls&quot;.</p>
+         * <p>In development: only calls that <code>connectVoice</code> starts apply this setting. Other calls ignore it.</p>
          */
         _FinalStage recording(@NotNull VoiceCallRecording recording);
     }
 
     public interface _FinalStage {
         VoiceSettings build();
+
+        /**
+         * <p>What the caller hears while the agent looks something up during a call. Absent means <code>OFF</code>.</p>
+         * <p>In development: only some voice calls play it, and Maven can turn it off for every agent.</p>
+         */
+        _FinalStage thinkingAudio(Optional<VoiceThinkingAudio> thinkingAudio);
+
+        _FinalStage thinkingAudio(VoiceThinkingAudio thinkingAudio);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -129,6 +157,8 @@ public final class VoiceSettings {
         private VoiceSpeed speed;
 
         private VoiceCallRecording recording;
+
+        private Optional<VoiceThinkingAudio> thinkingAudio = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -140,6 +170,7 @@ public final class VoiceSettings {
             style(other.getStyle());
             speed(other.getSpeed());
             recording(other.getRecording());
+            thinkingAudio(other.getThinkingAudio());
             return this;
         }
 
@@ -170,10 +201,12 @@ public final class VoiceSettings {
         /**
          * <p>Whether Maven may record the agent's voice calls. <code>ON</code> by default.</p>
          * <p>With <code>ON</code>, Maven may record the agent's calls. With <code>OFF</code>, Maven may not record them.</p>
-         * <p>In development: Maven doesn't apply this setting yet, and no call can opt out of recording.</p>
+         * <p>Shown in Agent Designer as &quot;Record calls&quot;.</p>
+         * <p>In development: only calls that <code>connectVoice</code> starts apply this setting. Other calls ignore it.</p>
          * <p>Whether Maven may record the agent's voice calls. <code>ON</code> by default.</p>
          * <p>With <code>ON</code>, Maven may record the agent's calls. With <code>OFF</code>, Maven may not record them.</p>
-         * <p>In development: Maven doesn't apply this setting yet, and no call can opt out of recording.</p>
+         * <p>Shown in Agent Designer as &quot;Record calls&quot;.</p>
+         * <p>In development: only calls that <code>connectVoice</code> starts apply this setting. Other calls ignore it.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -183,9 +216,31 @@ public final class VoiceSettings {
             return this;
         }
 
+        /**
+         * <p>What the caller hears while the agent looks something up during a call. Absent means <code>OFF</code>.</p>
+         * <p>In development: only some voice calls play it, and Maven can turn it off for every agent.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage thinkingAudio(VoiceThinkingAudio thinkingAudio) {
+            this.thinkingAudio = Optional.ofNullable(thinkingAudio);
+            return this;
+        }
+
+        /**
+         * <p>What the caller hears while the agent looks something up during a call. Absent means <code>OFF</code>.</p>
+         * <p>In development: only some voice calls play it, and Maven can turn it off for every agent.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "thinkingAudio", nulls = Nulls.SKIP)
+        public _FinalStage thinkingAudio(Optional<VoiceThinkingAudio> thinkingAudio) {
+            this.thinkingAudio = thinkingAudio;
+            return this;
+        }
+
         @java.lang.Override
         public VoiceSettings build() {
-            return new VoiceSettings(style, speed, recording, additionalProperties);
+            return new VoiceSettings(style, speed, recording, thinkingAudio, additionalProperties);
         }
     }
 }

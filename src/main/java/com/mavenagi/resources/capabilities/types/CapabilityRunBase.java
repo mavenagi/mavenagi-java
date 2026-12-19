@@ -89,7 +89,8 @@ public final class CapabilityRunBase implements ICapabilityRunBase {
 
     /**
      * @return Detail from the app, truncated. Cleared when the subject conversation is
-     * wiped.
+     * wiped. Search returns it only when the caller has the <code>read:conversations</code>
+     * permission, because it can contain conversation content.
      */
     @JsonProperty("message")
     @java.lang.Override
@@ -219,7 +220,8 @@ public final class CapabilityRunBase implements ICapabilityRunBase {
 
         /**
          * <p>Detail from the app, truncated. Cleared when the subject conversation is
-         * wiped.</p>
+         * wiped. Search returns it only when the caller has the <code>read:conversations</code>
+         * permission, because it can contain conversation content.</p>
          */
         _FinalStage message(Optional<String> message);
 
@@ -367,7 +369,8 @@ public final class CapabilityRunBase implements ICapabilityRunBase {
 
         /**
          * <p>Detail from the app, truncated. Cleared when the subject conversation is
-         * wiped.</p>
+         * wiped. Search returns it only when the caller has the <code>read:conversations</code>
+         * permission, because it can contain conversation content.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -378,7 +381,8 @@ public final class CapabilityRunBase implements ICapabilityRunBase {
 
         /**
          * <p>Detail from the app, truncated. Cleared when the subject conversation is
-         * wiped.</p>
+         * wiped. Search returns it only when the caller has the <code>read:conversations</code>
+         * permission, because it can contain conversation content.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "message", nulls = Nulls.SKIP)
