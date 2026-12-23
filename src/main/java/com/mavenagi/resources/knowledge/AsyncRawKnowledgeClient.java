@@ -39,6 +39,8 @@ import com.mavenagi.resources.knowledge.types.KnowledgeDocumentRequest;
 import com.mavenagi.resources.knowledge.types.KnowledgeDocumentResponse;
 import com.mavenagi.resources.knowledge.types.KnowledgeDocumentSearchRequest;
 import com.mavenagi.resources.knowledge.types.KnowledgeDocumentsResponse;
+import com.mavenagi.resources.knowledge.types.RelevantKnowledgeDocumentsRequest;
+import com.mavenagi.resources.knowledge.types.RelevantKnowledgeDocumentsResponse;
 import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
 import okhttp3.Call;
@@ -1374,6 +1376,135 @@ public class AsyncRawKnowledgeClient {
                         future.complete(new MavenAGIHttpResponse<>(
                                 ObjectMappers.JSON_MAPPER.readValue(
                                         responseBody.string(), KnowledgeDocumentsResponse.class),
+                                response));
+                        return;
+                    }
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                    try {
+                        switch (response.code()) {
+                            case 400:
+                                future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 404:
+                                future.completeExceptionally(new NotFoundError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 413:
+                                future.completeExceptionally(new PayloadTooLargeError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 429:
+                                future.completeExceptionally(new TooManyRequestsError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                            case 500:
+                                future.completeExceptionally(new ServerError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ErrorMessage.class),
+                                        response));
+                                return;
+                        }
+                    } catch (JsonProcessingException ignored) {
+                        // unable to map error response, throwing generic error
+                    }
+                    future.completeExceptionally(new MavenAGIApiException(
+                            "Error with status code " + response.code(),
+                            response.code(),
+                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                            response));
+                    return;
+                } catch (IOException e) {
+                    future.completeExceptionally(new MavenAGIException("Network error executing HTTP request", e));
+                }
+            }
+
+            @Override
+            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                future.completeExceptionally(new MavenAGIException("Network error executing HTTP request", e));
+            }
+        });
+        return future;
+    }
+
+    /**
+     * Find the knowledge documents most relevant to a query, such as a user's question.
+     * <p>This runs the similarity search the agent uses to find knowledge when it answers a
+     * question. The query is compared by meaning with each passage of the agent's documents, so a
+     * question in a user's own words finds the document that answers it, even when they share few
+     * words. Each document is ranked by its best-matching passage, best match first. Use
+     * <code>searchKnowledgeDocuments</code> to list or filter documents by their fields instead.</p>
+     * <p>The search covers the active knowledge bases that have finished processing, or only the
+     * ones named in <code>knowledgeBaseIds</code>. It leaves out documents excluded from the agent's
+     * knowledge, documents narrowed to <code>relevantEntities</code>, and documents whose passages are
+     * near-duplicates of a better match, as the agent does when it answers.</p>
+     * <p>The search has no conversation, so it does not choose knowledge bases by conversation tags,
+     * segments or charters, as an answer can. It searches knowledge bases that have tags too,
+     * which an answer for a conversation with no tags leaves out. Pinned documents are ranked
+     * with the others and must match the query to be returned, while an answer always includes
+     * them. The results can therefore differ from the documents an answer uses.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:documents</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<MavenAGIHttpResponse<RelevantKnowledgeDocumentsResponse>> findRelevantKnowledgeDocuments(
+            RelevantKnowledgeDocumentsRequest request) {
+        return findRelevantKnowledgeDocuments(request, null);
+    }
+
+    /**
+     * Find the knowledge documents most relevant to a query, such as a user's question.
+     * <p>This runs the similarity search the agent uses to find knowledge when it answers a
+     * question. The query is compared by meaning with each passage of the agent's documents, so a
+     * question in a user's own words finds the document that answers it, even when they share few
+     * words. Each document is ranked by its best-matching passage, best match first. Use
+     * <code>searchKnowledgeDocuments</code> to list or filter documents by their fields instead.</p>
+     * <p>The search covers the active knowledge bases that have finished processing, or only the
+     * ones named in <code>knowledgeBaseIds</code>. It leaves out documents excluded from the agent's
+     * knowledge, documents narrowed to <code>relevantEntities</code>, and documents whose passages are
+     * near-duplicates of a better match, as the agent does when it answers.</p>
+     * <p>The search has no conversation, so it does not choose knowledge bases by conversation tags,
+     * segments or charters, as an answer can. It searches knowledge bases that have tags too,
+     * which an answer for a conversation with no tags leaves out. Pinned documents are ranked
+     * with the others and must match the query to be returned, while an answer always includes
+     * them. The results can therefore differ from the documents an answer uses.</p>
+     * <p>&lt;Note&gt;<strong>Required permission:</strong> <code>read:documents</code>&lt;/Note&gt;</p>
+     */
+    public CompletableFuture<MavenAGIHttpResponse<RelevantKnowledgeDocumentsResponse>> findRelevantKnowledgeDocuments(
+            RelevantKnowledgeDocumentsRequest request, RequestOptions requestOptions) {
+        HttpUrl httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("v1/knowledge")
+                .addPathSegments("documents/relevant")
+                .build();
+        RequestBody body;
+        try {
+            body = RequestBody.create(
+                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+        } catch (JsonProcessingException e) {
+            throw new MavenAGIException("Failed to serialize request", e);
+        }
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl)
+                .method("POST", body)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Content-Type", "application/json")
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        CompletableFuture<MavenAGIHttpResponse<RelevantKnowledgeDocumentsResponse>> future = new CompletableFuture<>();
+        client.newCall(okhttpRequest).enqueue(new Callback() {
+            @Override
+            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                try (ResponseBody responseBody = response.body()) {
+                    if (response.isSuccessful()) {
+                        future.complete(new MavenAGIHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBody.string(), RelevantKnowledgeDocumentsResponse.class),
                                 response));
                         return;
                     }

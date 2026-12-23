@@ -113,6 +113,7 @@ public final class AgentPatchRequest {
     /**
      * @return Archive the agent with <code>INACTIVE</code>, or bring an archived agent back with <code>ACTIVE</code>. See <code>Agent.status</code>.
      * While the agent is archived, its scheduled triggers don't run. Unarchiving starts each one again from its next scheduled time; a run missed while archived is skipped.
+     * A patch that unarchives the agent can change other fields too.
      */
     @JsonProperty("status")
     public Optional<AgentStatus> getStatus() {
@@ -399,7 +400,8 @@ public final class AgentPatchRequest {
 
         /**
          * <p>Archive the agent with <code>INACTIVE</code>, or bring an archived agent back with <code>ACTIVE</code>. See <code>Agent.status</code>.
-         * While the agent is archived, its scheduled triggers don't run. Unarchiving starts each one again from its next scheduled time; a run missed while archived is skipped.</p>
+         * While the agent is archived, its scheduled triggers don't run. Unarchiving starts each one again from its next scheduled time; a run missed while archived is skipped.
+         * A patch that unarchives the agent can change other fields too.</p>
          */
         @JsonSetter(value = "status", nulls = Nulls.SKIP)
         public Builder status(Optional<AgentStatus> status) {

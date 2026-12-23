@@ -99,8 +99,8 @@ public final class ScenarioConversationSetup implements IConversationSetupFields
      * @return When true, the simulation evaluates the agent's charters even if charter evaluation is
      * turned off for the agent. When absent or false, the simulation follows the agent's own
      * charter evaluation setting, like any other conversation. While charters are evaluated,
-     * <code>additionalPromptText</code> has no effect. A conversation that already exists keeps the value
-     * it was created with.
+     * <code>additionalPromptText</code> and <code>availableKnowledgeBases</code> have no effect. A conversation that
+     * already exists keeps the value it was created with.
      */
     @JsonProperty("evaluateWithCharters")
     @java.lang.Override
@@ -134,8 +134,11 @@ public final class ScenarioConversationSetup implements IConversationSetupFields
 
     /**
      * @return Whether the suite's scenarios run as voice or text conversations. <code>TEXT</code> when not set.
-     * <p>In a suite with <code>appId</code> <code>magi</code>, <code>VOICE</code> makes the simulated user call the agent with
-     * <code>connectVoice</code> and speak each message. With <code>TEXT</code>, the user types each message.</p>
+     * <p>In a suite with <code>appId</code> <code>magi</code>, a <code>VOICE</code> scenario is one call: the simulated user calls
+     * the agent, hears its greeting, and then speaks or presses keypad keys. An outside system
+     * can send the call a message, as <code>deliverMessage</code> does. The user can't type or have the
+     * agent speak first, and the agent asks for a form's values out loud. The conversation ends
+     * when the call does. In a <code>TEXT</code> scenario, the user types.</p>
      * <p>A scenario with its own <code>conversationSetup</code> uses that setup's <code>conversationMode</code>, not
      * the suite's.</p>
      */
@@ -269,8 +272,8 @@ public final class ScenarioConversationSetup implements IConversationSetupFields
          * <p>When true, the simulation evaluates the agent's charters even if charter evaluation is
          * turned off for the agent. When absent or false, the simulation follows the agent's own
          * charter evaluation setting, like any other conversation. While charters are evaluated,
-         * <code>additionalPromptText</code> has no effect. A conversation that already exists keeps the value
-         * it was created with.</p>
+         * <code>additionalPromptText</code> and <code>availableKnowledgeBases</code> have no effect. A conversation that
+         * already exists keeps the value it was created with.</p>
          */
         @JsonSetter(value = "evaluateWithCharters", nulls = Nulls.SKIP)
         public Builder evaluateWithCharters(Optional<Boolean> evaluateWithCharters) {
@@ -319,8 +322,11 @@ public final class ScenarioConversationSetup implements IConversationSetupFields
 
         /**
          * <p>Whether the suite's scenarios run as voice or text conversations. <code>TEXT</code> when not set.</p>
-         * <p>In a suite with <code>appId</code> <code>magi</code>, <code>VOICE</code> makes the simulated user call the agent with
-         * <code>connectVoice</code> and speak each message. With <code>TEXT</code>, the user types each message.</p>
+         * <p>In a suite with <code>appId</code> <code>magi</code>, a <code>VOICE</code> scenario is one call: the simulated user calls
+         * the agent, hears its greeting, and then speaks or presses keypad keys. An outside system
+         * can send the call a message, as <code>deliverMessage</code> does. The user can't type or have the
+         * agent speak first, and the agent asks for a form's values out loud. The conversation ends
+         * when the call does. In a <code>TEXT</code> scenario, the user types.</p>
          * <p>A scenario with its own <code>conversationSetup</code> uses that setup's <code>conversationMode</code>, not
          * the suite's.</p>
          */

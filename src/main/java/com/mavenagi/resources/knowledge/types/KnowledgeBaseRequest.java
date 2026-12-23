@@ -31,6 +31,8 @@ public final class KnowledgeBaseRequest implements IKnowledgeBaseProperties {
 
     private final Optional<Map<String, String>> metadata;
 
+    private final Optional<KnowledgeBaseFunctionBindings> functionBindings;
+
     private final Map<String, Object> additionalProperties;
 
     private KnowledgeBaseRequest(
@@ -38,11 +40,13 @@ public final class KnowledgeBaseRequest implements IKnowledgeBaseProperties {
             Optional<Precondition> precondition,
             EntityIdBase knowledgeBaseId,
             Optional<Map<String, String>> metadata,
+            Optional<KnowledgeBaseFunctionBindings> functionBindings,
             Map<String, Object> additionalProperties) {
         this.name = name;
         this.precondition = precondition;
         this.knowledgeBaseId = knowledgeBaseId;
         this.metadata = metadata;
+        this.functionBindings = functionBindings;
         this.additionalProperties = additionalProperties;
     }
 
@@ -85,6 +89,21 @@ public final class KnowledgeBaseRequest implements IKnowledgeBaseProperties {
         return metadata;
     }
 
+    /**
+     * @return The Function versions that sync this knowledge base. Leave this out, or send null, to
+     * keep the bindings that the knowledge base has. To unbind it, call <code>patchKnowledgeBase</code>
+     * with a null value.
+     * Saving never starts a sync. Call <code>refreshKnowledgeBase</code> to start one. A new knowledge
+     * base starts with a pending placeholder version, and <code>refreshKnowledgeBase</code> returns a 409
+     * while that version is pending. Call <code>cancelKnowledgeBaseVersion</code> before the first
+     * refresh. A knowledge base that is not of type <code>API</code> rejects bindings with a 400. A legacy knowledge base also
+     * rejects them.
+     */
+    @JsonProperty("functionBindings")
+    public Optional<KnowledgeBaseFunctionBindings> getFunctionBindings() {
+        return functionBindings;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -100,12 +119,13 @@ public final class KnowledgeBaseRequest implements IKnowledgeBaseProperties {
         return name.equals(other.name)
                 && precondition.equals(other.precondition)
                 && knowledgeBaseId.equals(other.knowledgeBaseId)
-                && metadata.equals(other.metadata);
+                && metadata.equals(other.metadata)
+                && functionBindings.equals(other.functionBindings);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.name, this.precondition, this.knowledgeBaseId, this.metadata);
+        return Objects.hash(this.name, this.precondition, this.knowledgeBaseId, this.metadata, this.functionBindings);
     }
 
     @java.lang.Override
@@ -154,6 +174,20 @@ public final class KnowledgeBaseRequest implements IKnowledgeBaseProperties {
         _FinalStage metadata(Optional<Map<String, String>> metadata);
 
         _FinalStage metadata(Map<String, String> metadata);
+
+        /**
+         * <p>The Function versions that sync this knowledge base. Leave this out, or send null, to
+         * keep the bindings that the knowledge base has. To unbind it, call <code>patchKnowledgeBase</code>
+         * with a null value.
+         * Saving never starts a sync. Call <code>refreshKnowledgeBase</code> to start one. A new knowledge
+         * base starts with a pending placeholder version, and <code>refreshKnowledgeBase</code> returns a 409
+         * while that version is pending. Call <code>cancelKnowledgeBaseVersion</code> before the first
+         * refresh. A knowledge base that is not of type <code>API</code> rejects bindings with a 400. A legacy knowledge base also
+         * rejects them.</p>
+         */
+        _FinalStage functionBindings(Optional<KnowledgeBaseFunctionBindings> functionBindings);
+
+        _FinalStage functionBindings(KnowledgeBaseFunctionBindings functionBindings);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -161,6 +195,8 @@ public final class KnowledgeBaseRequest implements IKnowledgeBaseProperties {
         private String name;
 
         private EntityIdBase knowledgeBaseId;
+
+        private Optional<KnowledgeBaseFunctionBindings> functionBindings = Optional.empty();
 
         private Optional<Map<String, String>> metadata = Optional.empty();
 
@@ -177,6 +213,7 @@ public final class KnowledgeBaseRequest implements IKnowledgeBaseProperties {
             precondition(other.getPrecondition());
             knowledgeBaseId(other.getKnowledgeBaseId());
             metadata(other.getMetadata());
+            functionBindings(other.getFunctionBindings());
             return this;
         }
 
@@ -201,6 +238,40 @@ public final class KnowledgeBaseRequest implements IKnowledgeBaseProperties {
         @JsonSetter("knowledgeBaseId")
         public _FinalStage knowledgeBaseId(@NotNull EntityIdBase knowledgeBaseId) {
             this.knowledgeBaseId = Objects.requireNonNull(knowledgeBaseId, "knowledgeBaseId must not be null");
+            return this;
+        }
+
+        /**
+         * <p>The Function versions that sync this knowledge base. Leave this out, or send null, to
+         * keep the bindings that the knowledge base has. To unbind it, call <code>patchKnowledgeBase</code>
+         * with a null value.
+         * Saving never starts a sync. Call <code>refreshKnowledgeBase</code> to start one. A new knowledge
+         * base starts with a pending placeholder version, and <code>refreshKnowledgeBase</code> returns a 409
+         * while that version is pending. Call <code>cancelKnowledgeBaseVersion</code> before the first
+         * refresh. A knowledge base that is not of type <code>API</code> rejects bindings with a 400. A legacy knowledge base also
+         * rejects them.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage functionBindings(KnowledgeBaseFunctionBindings functionBindings) {
+            this.functionBindings = Optional.ofNullable(functionBindings);
+            return this;
+        }
+
+        /**
+         * <p>The Function versions that sync this knowledge base. Leave this out, or send null, to
+         * keep the bindings that the knowledge base has. To unbind it, call <code>patchKnowledgeBase</code>
+         * with a null value.
+         * Saving never starts a sync. Call <code>refreshKnowledgeBase</code> to start one. A new knowledge
+         * base starts with a pending placeholder version, and <code>refreshKnowledgeBase</code> returns a 409
+         * while that version is pending. Call <code>cancelKnowledgeBaseVersion</code> before the first
+         * refresh. A knowledge base that is not of type <code>API</code> rejects bindings with a 400. A legacy knowledge base also
+         * rejects them.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "functionBindings", nulls = Nulls.SKIP)
+        public _FinalStage functionBindings(Optional<KnowledgeBaseFunctionBindings> functionBindings) {
+            this.functionBindings = functionBindings;
             return this;
         }
 
@@ -256,7 +327,8 @@ public final class KnowledgeBaseRequest implements IKnowledgeBaseProperties {
 
         @java.lang.Override
         public KnowledgeBaseRequest build() {
-            return new KnowledgeBaseRequest(name, precondition, knowledgeBaseId, metadata, additionalProperties);
+            return new KnowledgeBaseRequest(
+                    name, precondition, knowledgeBaseId, metadata, functionBindings, additionalProperties);
         }
     }
 }

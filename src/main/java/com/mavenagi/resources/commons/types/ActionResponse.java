@@ -266,6 +266,7 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
      * <li><code>WHEN_RELEVANT</code>: The action is available only in conversations where the action is determined to be relevant to the user's question.</li>
      * <li><code>NEVER</code>: The action is not available for use in conversations.</li>
      * </ul>
+     * <p>For agents using charters, <code>ALWAYS</code> and <code>WHEN_RELEVANT</code> do the same thing: the action is available when a matched charter references it. <code>NEVER</code> still makes it unavailable.</p>
      */
     @JsonProperty("llmInclusionStatus")
     public LlmInclusionStatus getLlmInclusionStatus() {
@@ -420,6 +421,7 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
          * <li><code>WHEN_RELEVANT</code>: The action is available only in conversations where the action is determined to be relevant to the user's question.</li>
          * <li><code>NEVER</code>: The action is not available for use in conversations.</li>
          * </ul>
+         * <p>For agents using charters, <code>ALWAYS</code> and <code>WHEN_RELEVANT</code> do the same thing: the action is available when a matched charter references it. <code>NEVER</code> still makes it unavailable.</p>
          */
         DeletedStage llmInclusionStatus(@NotNull LlmInclusionStatus llmInclusionStatus);
     }
@@ -691,6 +693,7 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
          * <li><code>WHEN_RELEVANT</code>: The action is available only in conversations where the action is determined to be relevant to the user's question.</li>
          * <li><code>NEVER</code>: The action is not available for use in conversations.</li>
          * </ul>
+         * <p>For agents using charters, <code>ALWAYS</code> and <code>WHEN_RELEVANT</code> do the same thing: the action is available when a matched charter references it. <code>NEVER</code> still makes it unavailable.</p>
          * <p>Deprecated. Superseded by <code>status</code>, which says the same thing for every capability type.</p>
          * <p>Determines whether the action is sent to the LLM as part of a conversation.</p>
          * <ul>
@@ -698,6 +701,7 @@ public final class ActionResponse implements IActionProperties, ICapabilityBase 
          * <li><code>WHEN_RELEVANT</code>: The action is available only in conversations where the action is determined to be relevant to the user's question.</li>
          * <li><code>NEVER</code>: The action is not available for use in conversations.</li>
          * </ul>
+         * <p>For agents using charters, <code>ALWAYS</code> and <code>WHEN_RELEVANT</code> do the same thing: the action is available when a matched charter references it. <code>NEVER</code> still makes it unavailable.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

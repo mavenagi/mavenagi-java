@@ -62,6 +62,10 @@ public final class BotLogicItem {
         return new BotLogicItem(new SteeringValue(value));
     }
 
+    public static BotLogicItem voice(BotLogicVoiceItem value) {
+        return new BotLogicItem(new VoiceValue(value));
+    }
+
     public boolean isKnowledge() {
         return value instanceof KnowledgeValue;
     }
@@ -96,6 +100,10 @@ public final class BotLogicItem {
 
     public boolean isSteering() {
         return value instanceof SteeringValue;
+    }
+
+    public boolean isVoice() {
+        return value instanceof VoiceValue;
     }
 
     public boolean _isUnknown() {
@@ -165,6 +173,13 @@ public final class BotLogicItem {
         return Optional.empty();
     }
 
+    public Optional<BotLogicVoiceItem> getVoice() {
+        if (isVoice()) {
+            return Optional.of(((VoiceValue) value).value);
+        }
+        return Optional.empty();
+    }
+
     public Optional<Object> _getUnknown() {
         if (_isUnknown()) {
             return Optional.of(((_UnknownValue) value).value);
@@ -196,6 +211,8 @@ public final class BotLogicItem {
 
         T visitSteering(BotLogicSteeringItem steering);
 
+        T visitVoice(BotLogicVoiceItem voice);
+
         T _visitUnknown(Object unknownType);
     }
 
@@ -209,7 +226,8 @@ public final class BotLogicItem {
         @JsonSubTypes.Type(SegmentsValue.class),
         @JsonSubTypes.Type(IntelligentFieldsValue.class),
         @JsonSubTypes.Type(ChartersValue.class),
-        @JsonSubTypes.Type(SteeringValue.class)
+        @JsonSubTypes.Type(SteeringValue.class),
+        @JsonSubTypes.Type(VoiceValue.class)
     })
     @JsonIgnoreProperties(ignoreUnknown = true)
     private interface Value {
@@ -553,6 +571,45 @@ public final class BotLogicItem {
         }
 
         private boolean equalTo(SteeringValue other) {
+            return value.equals(other.value);
+        }
+
+        @java.lang.Override
+        public int hashCode() {
+            return Objects.hash(this.value);
+        }
+
+        @java.lang.Override
+        public String toString() {
+            return "BotLogicItem{" + "value: " + value + "}";
+        }
+    }
+
+    @JsonTypeName("voice")
+    @JsonIgnoreProperties("type")
+    private static final class VoiceValue implements Value {
+        @JsonUnwrapped
+        private BotLogicVoiceItem value;
+
+        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
+        private VoiceValue() {}
+
+        private VoiceValue(BotLogicVoiceItem value) {
+            this.value = value;
+        }
+
+        @java.lang.Override
+        public <T> T visit(Visitor<T> visitor) {
+            return visitor.visitVoice(value);
+        }
+
+        @java.lang.Override
+        public boolean equals(Object other) {
+            if (this == other) return true;
+            return other instanceof VoiceValue && equalTo((VoiceValue) other);
+        }
+
+        private boolean equalTo(VoiceValue other) {
             return value.equals(other.value);
         }
 

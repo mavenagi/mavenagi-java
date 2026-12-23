@@ -29,6 +29,8 @@ public final class ResponseConfig {
 
     private final ResponseLength responseLength;
 
+    private final Optional<String> preferredLanguage;
+
     private final Optional<KnowledgeContextFilter> contextFilter;
 
     private final Map<String, Object> additionalProperties;
@@ -37,11 +39,13 @@ public final class ResponseConfig {
             List<Capability> capabilities,
             boolean isCopilot,
             ResponseLength responseLength,
+            Optional<String> preferredLanguage,
             Optional<KnowledgeContextFilter> contextFilter,
             Map<String, Object> additionalProperties) {
         this.capabilities = capabilities;
         this.isCopilot = isCopilot;
         this.responseLength = responseLength;
+        this.preferredLanguage = preferredLanguage;
         this.contextFilter = contextFilter;
         this.additionalProperties = additionalProperties;
     }
@@ -80,6 +84,19 @@ public final class ResponseConfig {
     }
 
     /**
+     * @return The user's preferred language, in ISO 639-1 code format. The agent uses it before the
+     * user says anything, such as in a welcome message or at the start of a voice call, and
+     * keeps it until the user writes or speaks in another language. The language Maven detects
+     * in the conversation is <code>analysis.primaryLanguage</code>.
+     * <p>Omit it and the agent answers in the user's language. A voice call starts in the
+     * organization's default language.</p>
+     */
+    @JsonProperty("preferredLanguage")
+    public Optional<String> getPreferredLanguage() {
+        return preferredLanguage;
+    }
+
+    /**
      * @return Widens the knowledge retrieval candidate pool to include documents scoped to the given
      * entities, in addition to the agent's own knowledge.
      * <p>Knowledge documents are scoped by setting <code>relevantEntities</code> on the document. A document
@@ -108,12 +125,14 @@ public final class ResponseConfig {
         return capabilities.equals(other.capabilities)
                 && isCopilot == other.isCopilot
                 && responseLength.equals(other.responseLength)
+                && preferredLanguage.equals(other.preferredLanguage)
                 && contextFilter.equals(other.contextFilter);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.capabilities, this.isCopilot, this.responseLength, this.contextFilter);
+        return Objects.hash(
+                this.capabilities, this.isCopilot, this.responseLength, this.preferredLanguage, this.contextFilter);
     }
 
     @java.lang.Override
@@ -163,6 +182,18 @@ public final class ResponseConfig {
         _FinalStage addAllCapabilities(List<Capability> capabilities);
 
         /**
+         * <p>The user's preferred language, in ISO 639-1 code format. The agent uses it before the
+         * user says anything, such as in a welcome message or at the start of a voice call, and
+         * keeps it until the user writes or speaks in another language. The language Maven detects
+         * in the conversation is <code>analysis.primaryLanguage</code>.</p>
+         * <p>Omit it and the agent answers in the user's language. A voice call starts in the
+         * organization's default language.</p>
+         */
+        _FinalStage preferredLanguage(Optional<String> preferredLanguage);
+
+        _FinalStage preferredLanguage(String preferredLanguage);
+
+        /**
          * <p>Widens the knowledge retrieval candidate pool to include documents scoped to the given
          * entities, in addition to the agent's own knowledge.</p>
          * <p>Knowledge documents are scoped by setting <code>relevantEntities</code> on the document. A document
@@ -184,6 +215,8 @@ public final class ResponseConfig {
 
         private Optional<KnowledgeContextFilter> contextFilter = Optional.empty();
 
+        private Optional<String> preferredLanguage = Optional.empty();
+
         private List<Capability> capabilities = new ArrayList<>();
 
         @JsonAnySetter
@@ -196,6 +229,7 @@ public final class ResponseConfig {
             capabilities(other.getCapabilities());
             isCopilot(other.getIsCopilot());
             responseLength(other.getResponseLength());
+            preferredLanguage(other.getPreferredLanguage());
             contextFilter(other.getContextFilter());
             return this;
         }
@@ -253,6 +287,36 @@ public final class ResponseConfig {
         @JsonSetter(value = "contextFilter", nulls = Nulls.SKIP)
         public _FinalStage contextFilter(Optional<KnowledgeContextFilter> contextFilter) {
             this.contextFilter = contextFilter;
+            return this;
+        }
+
+        /**
+         * <p>The user's preferred language, in ISO 639-1 code format. The agent uses it before the
+         * user says anything, such as in a welcome message or at the start of a voice call, and
+         * keeps it until the user writes or speaks in another language. The language Maven detects
+         * in the conversation is <code>analysis.primaryLanguage</code>.</p>
+         * <p>Omit it and the agent answers in the user's language. A voice call starts in the
+         * organization's default language.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage preferredLanguage(String preferredLanguage) {
+            this.preferredLanguage = Optional.ofNullable(preferredLanguage);
+            return this;
+        }
+
+        /**
+         * <p>The user's preferred language, in ISO 639-1 code format. The agent uses it before the
+         * user says anything, such as in a welcome message or at the start of a voice call, and
+         * keeps it until the user writes or speaks in another language. The language Maven detects
+         * in the conversation is <code>analysis.primaryLanguage</code>.</p>
+         * <p>Omit it and the agent answers in the user's language. A voice call starts in the
+         * organization's default language.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "preferredLanguage", nulls = Nulls.SKIP)
+        public _FinalStage preferredLanguage(Optional<String> preferredLanguage) {
+            this.preferredLanguage = preferredLanguage;
             return this;
         }
 
@@ -320,7 +384,8 @@ public final class ResponseConfig {
 
         @java.lang.Override
         public ResponseConfig build() {
-            return new ResponseConfig(capabilities, isCopilot, responseLength, contextFilter, additionalProperties);
+            return new ResponseConfig(
+                    capabilities, isCopilot, responseLength, preferredLanguage, contextFilter, additionalProperties);
         }
     }
 }

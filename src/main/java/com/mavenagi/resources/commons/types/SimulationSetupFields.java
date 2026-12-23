@@ -44,8 +44,8 @@ public final class SimulationSetupFields implements ISimulationSetupFields {
      * @return When true, the simulation evaluates the agent's charters even if charter evaluation is
      * turned off for the agent. When absent or false, the simulation follows the agent's own
      * charter evaluation setting, like any other conversation. While charters are evaluated,
-     * <code>additionalPromptText</code> has no effect. A conversation that already exists keeps the value
-     * it was created with.
+     * <code>additionalPromptText</code> and <code>availableKnowledgeBases</code> have no effect. A conversation that
+     * already exists keeps the value it was created with.
      */
     @JsonProperty("evaluateWithCharters")
     @java.lang.Override
@@ -132,8 +132,8 @@ public final class SimulationSetupFields implements ISimulationSetupFields {
          * <p>When true, the simulation evaluates the agent's charters even if charter evaluation is
          * turned off for the agent. When absent or false, the simulation follows the agent's own
          * charter evaluation setting, like any other conversation. While charters are evaluated,
-         * <code>additionalPromptText</code> has no effect. A conversation that already exists keeps the value
-         * it was created with.</p>
+         * <code>additionalPromptText</code> and <code>availableKnowledgeBases</code> have no effect. A conversation that
+         * already exists keeps the value it was created with.</p>
          */
         @JsonSetter(value = "evaluateWithCharters", nulls = Nulls.SKIP)
         public Builder evaluateWithCharters(Optional<Boolean> evaluateWithCharters) {

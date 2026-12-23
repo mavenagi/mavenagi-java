@@ -230,6 +230,7 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
 
     /**
      * @return Determines whether documents in the knowledge base are sent to the LLM as part of a conversation.
+     * <p>For agents using charters, the knowledge base is searched only when a matched charter references it. <code>NEVER</code> still excludes it.</p>
      */
     @JsonProperty("llmInclusionStatus")
     public LlmInclusionStatus getLlmInclusionStatus() {
@@ -412,6 +413,7 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
     public interface LlmInclusionStatusStage {
         /**
          * <p>Determines whether documents in the knowledge base are sent to the LLM as part of a conversation.</p>
+         * <p>For agents using charters, the knowledge base is searched only when a matched charter references it. <code>NEVER</code> still excludes it.</p>
          */
         RefreshFrequencyStage llmInclusionStatus(@NotNull LlmInclusionStatus llmInclusionStatus);
     }
@@ -692,7 +694,9 @@ public final class KnowledgeBaseResponse implements IKnowledgeBaseProperties {
 
         /**
          * <p>Determines whether documents in the knowledge base are sent to the LLM as part of a conversation.</p>
+         * <p>For agents using charters, the knowledge base is searched only when a matched charter references it. <code>NEVER</code> still excludes it.</p>
          * <p>Determines whether documents in the knowledge base are sent to the LLM as part of a conversation.</p>
+         * <p>For agents using charters, the knowledge base is searched only when a matched charter references it. <code>NEVER</code> still excludes it.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

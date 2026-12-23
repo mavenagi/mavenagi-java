@@ -36,6 +36,10 @@ public class AsyncAppsClient {
      * Create an app your organization owns, or replace one it already owns: every field the request
      * leaves out is cleared. To change only some fields, use <code>patch</code>. Send <code>categories</code>,
      * <code>capabilities</code>, <code>links</code> and <code>settingsSchema</code> every time, as <code>[]</code> when the app has none.
+     * <p>In <code>settingsSchema</code>, give each value its own typed entry, and use a <code>complexarray</code> for a list of
+     * items. Do not make a person paste JSON into a <code>text</code> or <code>multiline</code> entry, and do not use the
+     * deprecated <code>jsonSchema</code> type. See
+     * <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/installation-settings#choose-a-field-type">Choose a field type</a>.</p>
      * <p>App IDs are unique across Maven, so an ID another organization uses, or a deleted app used, is a
      * 409. Requesting a permission you don't hold is a 403.</p>
      * <p>A new app is in development: only your organization can see it in the app directory, and install
@@ -55,6 +59,10 @@ public class AsyncAppsClient {
      * Create an app your organization owns, or replace one it already owns: every field the request
      * leaves out is cleared. To change only some fields, use <code>patch</code>. Send <code>categories</code>,
      * <code>capabilities</code>, <code>links</code> and <code>settingsSchema</code> every time, as <code>[]</code> when the app has none.
+     * <p>In <code>settingsSchema</code>, give each value its own typed entry, and use a <code>complexarray</code> for a list of
+     * items. Do not make a person paste JSON into a <code>text</code> or <code>multiline</code> entry, and do not use the
+     * deprecated <code>jsonSchema</code> type. See
+     * <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/installation-settings#choose-a-field-type">Choose a field type</a>.</p>
      * <p>App IDs are unique across Maven, so an ID another organization uses, or a deleted app used, is a
      * 409. Requesting a permission you don't hold is a 403.</p>
      * <p>A new app is in development: only your organization can see it in the app directory, and install

@@ -28,6 +28,8 @@ public final class VoiceSettingsPatch {
 
     private final Optional<VoiceThinkingAudio> thinkingAudio;
 
+    private final Optional<VoiceEndCall> endCall;
+
     private final Map<String, Object> additionalProperties;
 
     private VoiceSettingsPatch(
@@ -35,11 +37,13 @@ public final class VoiceSettingsPatch {
             Optional<VoiceSpeed> speed,
             Optional<VoiceCallRecording> recording,
             Optional<VoiceThinkingAudio> thinkingAudio,
+            Optional<VoiceEndCall> endCall,
             Map<String, Object> additionalProperties) {
         this.style = style;
         this.speed = speed;
         this.recording = recording;
         this.thinkingAudio = thinkingAudio;
+        this.endCall = endCall;
         this.additionalProperties = additionalProperties;
     }
 
@@ -75,6 +79,14 @@ public final class VoiceSettingsPatch {
         return thinkingAudio;
     }
 
+    /**
+     * @return Whether the agent can end a call itself. See <code>VoiceSettings.endCall</code>.
+     */
+    @JsonProperty("endCall")
+    public Optional<VoiceEndCall> getEndCall() {
+        return endCall;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -90,12 +102,13 @@ public final class VoiceSettingsPatch {
         return style.equals(other.style)
                 && speed.equals(other.speed)
                 && recording.equals(other.recording)
-                && thinkingAudio.equals(other.thinkingAudio);
+                && thinkingAudio.equals(other.thinkingAudio)
+                && endCall.equals(other.endCall);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.style, this.speed, this.recording, this.thinkingAudio);
+        return Objects.hash(this.style, this.speed, this.recording, this.thinkingAudio, this.endCall);
     }
 
     @java.lang.Override
@@ -117,6 +130,8 @@ public final class VoiceSettingsPatch {
 
         private Optional<VoiceThinkingAudio> thinkingAudio = Optional.empty();
 
+        private Optional<VoiceEndCall> endCall = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -127,6 +142,7 @@ public final class VoiceSettingsPatch {
             speed(other.getSpeed());
             recording(other.getRecording());
             thinkingAudio(other.getThinkingAudio());
+            endCall(other.getEndCall());
             return this;
         }
 
@@ -186,8 +202,22 @@ public final class VoiceSettingsPatch {
             return this;
         }
 
+        /**
+         * <p>Whether the agent can end a call itself. See <code>VoiceSettings.endCall</code>.</p>
+         */
+        @JsonSetter(value = "endCall", nulls = Nulls.SKIP)
+        public Builder endCall(Optional<VoiceEndCall> endCall) {
+            this.endCall = endCall;
+            return this;
+        }
+
+        public Builder endCall(VoiceEndCall endCall) {
+            this.endCall = Optional.ofNullable(endCall);
+            return this;
+        }
+
         public VoiceSettingsPatch build() {
-            return new VoiceSettingsPatch(style, speed, recording, thinkingAudio, additionalProperties);
+            return new VoiceSettingsPatch(style, speed, recording, thinkingAudio, endCall, additionalProperties);
         }
     }
 }

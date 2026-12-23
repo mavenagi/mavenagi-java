@@ -152,7 +152,10 @@ public final class AppPatchRequest {
     }
 
     /**
-     * @return The settings the app accepts, which the person installing it fills in.
+     * @return The settings the app accepts, which the person installing it fills in. Give each value its own
+     * typed entry, and use a <code>complexarray</code> for a list of items. Do not make a person paste JSON into
+     * a <code>text</code> or <code>multiline</code> entry, and do not use the deprecated <code>jsonSchema</code> type. See
+     * <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/installation-settings#choose-a-field-type">Choose a field type</a>.
      */
     @JsonProperty("settingsSchema")
     public Optional<SettingsSchema> getSettingsSchema() {
@@ -437,7 +440,10 @@ public final class AppPatchRequest {
         }
 
         /**
-         * <p>The settings the app accepts, which the person installing it fills in.</p>
+         * <p>The settings the app accepts, which the person installing it fills in. Give each value its own
+         * typed entry, and use a <code>complexarray</code> for a list of items. Do not make a person paste JSON into
+         * a <code>text</code> or <code>multiline</code> entry, and do not use the deprecated <code>jsonSchema</code> type. See
+         * <a href="https://developers.mavenagi.com/docs/documentation/configuration-and-integration/installation-settings#choose-a-field-type">Choose a field type</a>.</p>
          */
         @JsonSetter(value = "settingsSchema", nulls = Nulls.SKIP)
         public Builder settingsSchema(Optional<SettingsSchema> settingsSchema) {

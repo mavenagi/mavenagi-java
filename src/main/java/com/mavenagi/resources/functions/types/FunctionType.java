@@ -7,21 +7,21 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public final class FunctionType {
-    public static final FunctionType KNOWLEDGE_FETCH_DOCUMENTS =
-            new FunctionType(Value.KNOWLEDGE_FETCH_DOCUMENTS, "KNOWLEDGE_FETCH_DOCUMENTS");
-
     public static final FunctionType TRIGGER = new FunctionType(Value.TRIGGER, "TRIGGER");
-
-    public static final FunctionType ACTION = new FunctionType(Value.ACTION, "ACTION");
 
     public static final FunctionType CONVERSATION_KICKOFF =
             new FunctionType(Value.CONVERSATION_KICKOFF, "CONVERSATION_KICKOFF");
+
+    public static final FunctionType ACTION = new FunctionType(Value.ACTION, "ACTION");
 
     public static final FunctionType KNOWLEDGE_CONVERT_DOCUMENTS =
             new FunctionType(Value.KNOWLEDGE_CONVERT_DOCUMENTS, "KNOWLEDGE_CONVERT_DOCUMENTS");
 
     public static final FunctionType KNOWLEDGE_FETCH_METADATA =
             new FunctionType(Value.KNOWLEDGE_FETCH_METADATA, "KNOWLEDGE_FETCH_METADATA");
+
+    public static final FunctionType KNOWLEDGE_FETCH_DOCUMENTS =
+            new FunctionType(Value.KNOWLEDGE_FETCH_DOCUMENTS, "KNOWLEDGE_FETCH_DOCUMENTS");
 
     private final Value value;
 
@@ -54,18 +54,18 @@ public final class FunctionType {
 
     public <T> T visit(Visitor<T> visitor) {
         switch (value) {
-            case KNOWLEDGE_FETCH_DOCUMENTS:
-                return visitor.visitKnowledgeFetchDocuments();
             case TRIGGER:
                 return visitor.visitTrigger();
-            case ACTION:
-                return visitor.visitAction();
             case CONVERSATION_KICKOFF:
                 return visitor.visitConversationKickoff();
+            case ACTION:
+                return visitor.visitAction();
             case KNOWLEDGE_CONVERT_DOCUMENTS:
                 return visitor.visitKnowledgeConvertDocuments();
             case KNOWLEDGE_FETCH_METADATA:
                 return visitor.visitKnowledgeFetchMetadata();
+            case KNOWLEDGE_FETCH_DOCUMENTS:
+                return visitor.visitKnowledgeFetchDocuments();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -75,18 +75,18 @@ public final class FunctionType {
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static FunctionType valueOf(String value) {
         switch (value) {
-            case "KNOWLEDGE_FETCH_DOCUMENTS":
-                return KNOWLEDGE_FETCH_DOCUMENTS;
             case "TRIGGER":
                 return TRIGGER;
-            case "ACTION":
-                return ACTION;
             case "CONVERSATION_KICKOFF":
                 return CONVERSATION_KICKOFF;
+            case "ACTION":
+                return ACTION;
             case "KNOWLEDGE_CONVERT_DOCUMENTS":
                 return KNOWLEDGE_CONVERT_DOCUMENTS;
             case "KNOWLEDGE_FETCH_METADATA":
                 return KNOWLEDGE_FETCH_METADATA;
+            case "KNOWLEDGE_FETCH_DOCUMENTS":
+                return KNOWLEDGE_FETCH_DOCUMENTS;
             default:
                 return new FunctionType(Value.UNKNOWN, value);
         }

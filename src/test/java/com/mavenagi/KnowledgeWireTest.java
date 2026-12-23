@@ -35,6 +35,8 @@ import com.mavenagi.resources.knowledge.types.KnowledgeDocumentRequest;
 import com.mavenagi.resources.knowledge.types.KnowledgeDocumentResponse;
 import com.mavenagi.resources.knowledge.types.KnowledgeDocumentSearchRequest;
 import com.mavenagi.resources.knowledge.types.KnowledgeDocumentsResponse;
+import com.mavenagi.resources.knowledge.types.RelevantKnowledgeDocumentsRequest;
+import com.mavenagi.resources.knowledge.types.RelevantKnowledgeDocumentsResponse;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -1613,6 +1615,226 @@ public class KnowledgeWireTest {
             + "  \"size\": 1,\n"
             + "  \"totalElements\": 1000000,\n"
             + "  \"totalPages\": 1\n"
+            + "}";
+        JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
+        JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);
+        Assertions.assertEquals(expectedResponseNode, actualResponseNode, "Response body structure does not match expected");
+        if (actualResponseNode.has("type") || actualResponseNode.has("_type") || actualResponseNode.has("kind")) {
+            String discriminator = null;
+            if (actualResponseNode.has("type")) discriminator = actualResponseNode.get("type").asText();
+            else if (actualResponseNode.has("_type")) discriminator = actualResponseNode.get("_type").asText();
+            else if (actualResponseNode.has("kind")) discriminator = actualResponseNode.get("kind").asText();
+            Assertions.assertNotNull(discriminator, "Union type should have a discriminator field");
+            Assertions.assertFalse(discriminator.isEmpty(), "Union discriminator should not be empty");
+        }
+        
+        if (!actualResponseNode.isNull()) {
+            Assertions.assertTrue(actualResponseNode.isObject() || actualResponseNode.isArray() || actualResponseNode.isValueNode(), "response should be a valid JSON value");
+        }
+        
+        if (actualResponseNode.isArray()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Array should have valid size");
+        }
+        if (actualResponseNode.isObject()) {
+            Assertions.assertTrue(actualResponseNode.size() >= 0, "Object should have valid field count");
+        }
+    }
+    @Test
+    public void testFindRelevantKnowledgeDocuments() throws Exception {
+        server.enqueue(new MockResponse()
+            .setResponseCode(200)
+            .setBody("{\"knowledgeDocuments\":[{\"knowledgeDocumentId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"knowledgeBaseVersionId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"knowledgeBaseId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"title\":\"title\",\"llmInclusionStatus\":\"ALWAYS\",\"knowledgeBaseLlmInclusionStatus\":\"ALWAYS\",\"createdAt\":\"2024-01-15T09:30:00Z\",\"updatedAt\":\"2024-01-15T09:30:00Z\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"relevantEntities\":[{\"entityId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"scopeEntityId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"}}],\"url\":\"url\",\"language\":\"language\",\"author\":\"author\"},{\"knowledgeDocumentId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"knowledgeBaseVersionId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"knowledgeBaseId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"title\":\"title\",\"llmInclusionStatus\":\"ALWAYS\",\"knowledgeBaseLlmInclusionStatus\":\"ALWAYS\",\"createdAt\":\"2024-01-15T09:30:00Z\",\"updatedAt\":\"2024-01-15T09:30:00Z\",\"createdBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"updatedBy\":{\"mavenUserId\":{\"level\":\"AGENT\",\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"name\":\"name\",\"actingAppId\":\"actingAppId\"},\"relevantEntities\":[{\"entityId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"},\"scopeEntityId\":{\"organizationId\":\"organizationId\",\"agentId\":\"agentId\",\"type\":\"AGENT\",\"appId\":\"appId\",\"referenceId\":\"x\"}}],\"url\":\"url\",\"language\":\"language\",\"author\":\"author\"}]}"));
+        RelevantKnowledgeDocumentsResponse response = client.knowledge().findRelevantKnowledgeDocuments(
+            RelevantKnowledgeDocumentsRequest
+                .builder()
+                .query("x")
+                .build()
+        );
+        RecordedRequest request = server.takeRequest();
+        Assertions.assertNotNull(request);
+        Assertions.assertEquals("POST", request.getMethod());
+        // Validate request body
+        String actualRequestBody = request.getBody().readUtf8();
+        String expectedRequestBody = ""
+            + "{\n"
+            + "  \"query\": \"x\"\n"
+            + "}";
+        JsonNode actualJson = objectMapper.readTree(actualRequestBody);
+        JsonNode expectedJson = objectMapper.readTree(expectedRequestBody);
+        Assertions.assertEquals(expectedJson, actualJson, "Request body structure does not match expected");
+        if (actualJson.has("type") || actualJson.has("_type") || actualJson.has("kind")) {
+            String discriminator = null;
+            if (actualJson.has("type")) discriminator = actualJson.get("type").asText();
+            else if (actualJson.has("_type")) discriminator = actualJson.get("_type").asText();
+            else if (actualJson.has("kind")) discriminator = actualJson.get("kind").asText();
+            Assertions.assertNotNull(discriminator, "Union type should have a discriminator field");
+            Assertions.assertFalse(discriminator.isEmpty(), "Union discriminator should not be empty");
+        }
+        
+        if (!actualJson.isNull()) {
+            Assertions.assertTrue(actualJson.isObject() || actualJson.isArray() || actualJson.isValueNode(), "request should be a valid JSON value");
+        }
+        
+        if (actualJson.isArray()) {
+            Assertions.assertTrue(actualJson.size() >= 0, "Array should have valid size");
+        }
+        if (actualJson.isObject()) {
+            Assertions.assertTrue(actualJson.size() >= 0, "Object should have valid field count");
+        }
+        
+        // Validate response body
+        Assertions.assertNotNull(response, "Response should not be null");
+        String actualResponseJson = objectMapper.writeValueAsString(response);
+        String expectedResponseBody = ""
+            + "{\n"
+            + "  \"knowledgeDocuments\": [\n"
+            + "    {\n"
+            + "      \"knowledgeDocumentId\": {\n"
+            + "        \"organizationId\": \"organizationId\",\n"
+            + "        \"agentId\": \"agentId\",\n"
+            + "        \"type\": \"AGENT\",\n"
+            + "        \"appId\": \"appId\",\n"
+            + "        \"referenceId\": \"x\"\n"
+            + "      },\n"
+            + "      \"knowledgeBaseVersionId\": {\n"
+            + "        \"organizationId\": \"organizationId\",\n"
+            + "        \"agentId\": \"agentId\",\n"
+            + "        \"type\": \"AGENT\",\n"
+            + "        \"appId\": \"appId\",\n"
+            + "        \"referenceId\": \"x\"\n"
+            + "      },\n"
+            + "      \"knowledgeBaseId\": {\n"
+            + "        \"organizationId\": \"organizationId\",\n"
+            + "        \"agentId\": \"agentId\",\n"
+            + "        \"type\": \"AGENT\",\n"
+            + "        \"appId\": \"appId\",\n"
+            + "        \"referenceId\": \"x\"\n"
+            + "      },\n"
+            + "      \"title\": \"title\",\n"
+            + "      \"llmInclusionStatus\": \"ALWAYS\",\n"
+            + "      \"knowledgeBaseLlmInclusionStatus\": \"ALWAYS\",\n"
+            + "      \"createdAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "      \"updatedAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "      \"createdBy\": {\n"
+            + "        \"mavenUserId\": {\n"
+            + "          \"level\": \"AGENT\",\n"
+            + "          \"organizationId\": \"organizationId\",\n"
+            + "          \"agentId\": \"agentId\",\n"
+            + "          \"type\": \"AGENT\",\n"
+            + "          \"appId\": \"appId\",\n"
+            + "          \"referenceId\": \"x\"\n"
+            + "        },\n"
+            + "        \"name\": \"name\",\n"
+            + "        \"actingAppId\": \"actingAppId\"\n"
+            + "      },\n"
+            + "      \"updatedBy\": {\n"
+            + "        \"mavenUserId\": {\n"
+            + "          \"level\": \"AGENT\",\n"
+            + "          \"organizationId\": \"organizationId\",\n"
+            + "          \"agentId\": \"agentId\",\n"
+            + "          \"type\": \"AGENT\",\n"
+            + "          \"appId\": \"appId\",\n"
+            + "          \"referenceId\": \"x\"\n"
+            + "        },\n"
+            + "        \"name\": \"name\",\n"
+            + "        \"actingAppId\": \"actingAppId\"\n"
+            + "      },\n"
+            + "      \"relevantEntities\": [\n"
+            + "        {\n"
+            + "          \"entityId\": {\n"
+            + "            \"organizationId\": \"organizationId\",\n"
+            + "            \"agentId\": \"agentId\",\n"
+            + "            \"type\": \"AGENT\",\n"
+            + "            \"appId\": \"appId\",\n"
+            + "            \"referenceId\": \"x\"\n"
+            + "          },\n"
+            + "          \"scopeEntityId\": {\n"
+            + "            \"organizationId\": \"organizationId\",\n"
+            + "            \"agentId\": \"agentId\",\n"
+            + "            \"type\": \"AGENT\",\n"
+            + "            \"appId\": \"appId\",\n"
+            + "            \"referenceId\": \"x\"\n"
+            + "          }\n"
+            + "        }\n"
+            + "      ],\n"
+            + "      \"url\": \"url\",\n"
+            + "      \"language\": \"language\",\n"
+            + "      \"author\": \"author\"\n"
+            + "    },\n"
+            + "    {\n"
+            + "      \"knowledgeDocumentId\": {\n"
+            + "        \"organizationId\": \"organizationId\",\n"
+            + "        \"agentId\": \"agentId\",\n"
+            + "        \"type\": \"AGENT\",\n"
+            + "        \"appId\": \"appId\",\n"
+            + "        \"referenceId\": \"x\"\n"
+            + "      },\n"
+            + "      \"knowledgeBaseVersionId\": {\n"
+            + "        \"organizationId\": \"organizationId\",\n"
+            + "        \"agentId\": \"agentId\",\n"
+            + "        \"type\": \"AGENT\",\n"
+            + "        \"appId\": \"appId\",\n"
+            + "        \"referenceId\": \"x\"\n"
+            + "      },\n"
+            + "      \"knowledgeBaseId\": {\n"
+            + "        \"organizationId\": \"organizationId\",\n"
+            + "        \"agentId\": \"agentId\",\n"
+            + "        \"type\": \"AGENT\",\n"
+            + "        \"appId\": \"appId\",\n"
+            + "        \"referenceId\": \"x\"\n"
+            + "      },\n"
+            + "      \"title\": \"title\",\n"
+            + "      \"llmInclusionStatus\": \"ALWAYS\",\n"
+            + "      \"knowledgeBaseLlmInclusionStatus\": \"ALWAYS\",\n"
+            + "      \"createdAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "      \"updatedAt\": \"2024-01-15T09:30:00Z\",\n"
+            + "      \"createdBy\": {\n"
+            + "        \"mavenUserId\": {\n"
+            + "          \"level\": \"AGENT\",\n"
+            + "          \"organizationId\": \"organizationId\",\n"
+            + "          \"agentId\": \"agentId\",\n"
+            + "          \"type\": \"AGENT\",\n"
+            + "          \"appId\": \"appId\",\n"
+            + "          \"referenceId\": \"x\"\n"
+            + "        },\n"
+            + "        \"name\": \"name\",\n"
+            + "        \"actingAppId\": \"actingAppId\"\n"
+            + "      },\n"
+            + "      \"updatedBy\": {\n"
+            + "        \"mavenUserId\": {\n"
+            + "          \"level\": \"AGENT\",\n"
+            + "          \"organizationId\": \"organizationId\",\n"
+            + "          \"agentId\": \"agentId\",\n"
+            + "          \"type\": \"AGENT\",\n"
+            + "          \"appId\": \"appId\",\n"
+            + "          \"referenceId\": \"x\"\n"
+            + "        },\n"
+            + "        \"name\": \"name\",\n"
+            + "        \"actingAppId\": \"actingAppId\"\n"
+            + "      },\n"
+            + "      \"relevantEntities\": [\n"
+            + "        {\n"
+            + "          \"entityId\": {\n"
+            + "            \"organizationId\": \"organizationId\",\n"
+            + "            \"agentId\": \"agentId\",\n"
+            + "            \"type\": \"AGENT\",\n"
+            + "            \"appId\": \"appId\",\n"
+            + "            \"referenceId\": \"x\"\n"
+            + "          },\n"
+            + "          \"scopeEntityId\": {\n"
+            + "            \"organizationId\": \"organizationId\",\n"
+            + "            \"agentId\": \"agentId\",\n"
+            + "            \"type\": \"AGENT\",\n"
+            + "            \"appId\": \"appId\",\n"
+            + "            \"referenceId\": \"x\"\n"
+            + "          }\n"
+            + "        }\n"
+            + "      ],\n"
+            + "      \"url\": \"url\",\n"
+            + "      \"language\": \"language\",\n"
+            + "      \"author\": \"author\"\n"
+            + "    }\n"
+            + "  ]\n"
             + "}";
         JsonNode actualResponseNode = objectMapper.readTree(actualResponseJson);
         JsonNode expectedResponseNode = objectMapper.readTree(expectedResponseBody);

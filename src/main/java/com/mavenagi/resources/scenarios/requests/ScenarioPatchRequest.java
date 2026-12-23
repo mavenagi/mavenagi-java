@@ -110,10 +110,10 @@ public final class ScenarioPatchRequest {
      * <code>appId</code> <code>magi</code>, a simulated user reads it and writes each user message. The
      * simulated user sees only <code>behavior</code> and the conversation, not <code>expectedOutcome</code>
      * or the actions the agent ran. It sends at most 10 messages, and it stops when
-     * its goal is met or the agent can't help further. It fills in and submits forms
-     * the agent shows, unless <code>behavior</code> says not to, but it can't sign in. Write who
-     * the user is, what they want, and how they react, such as &quot;Ask for a $500 refund
-     * on order 1234, and push back once if refused.&quot;</p>
+     * its goal is met or the agent can't help further. In a typed conversation, it fills
+     * in and submits forms the agent shows, unless <code>behavior</code> says not to, but it can't
+     * sign in. Write who the user is, what they want, and how they react, such as &quot;Ask
+     * for a $500 refund on order 1234, and push back once if refused.&quot;</p>
      */
     @JsonIgnore
     public Optional<String> getBehavior() {
@@ -396,10 +396,10 @@ public final class ScenarioPatchRequest {
          * <code>appId</code> <code>magi</code>, a simulated user reads it and writes each user message. The
          * simulated user sees only <code>behavior</code> and the conversation, not <code>expectedOutcome</code>
          * or the actions the agent ran. It sends at most 10 messages, and it stops when
-         * its goal is met or the agent can't help further. It fills in and submits forms
-         * the agent shows, unless <code>behavior</code> says not to, but it can't sign in. Write who
-         * the user is, what they want, and how they react, such as &quot;Ask for a $500 refund
-         * on order 1234, and push back once if refused.&quot;</p>
+         * its goal is met or the agent can't help further. In a typed conversation, it fills
+         * in and submits forms the agent shows, unless <code>behavior</code> says not to, but it can't
+         * sign in. Write who the user is, what they want, and how they react, such as &quot;Ask
+         * for a $500 refund on order 1234, and push back once if refused.&quot;</p>
          */
         @JsonSetter(value = "behavior", nulls = Nulls.SKIP)
         public Builder behavior(Optional<String> behavior) {

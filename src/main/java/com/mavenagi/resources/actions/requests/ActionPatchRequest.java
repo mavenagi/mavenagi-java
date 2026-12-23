@@ -97,6 +97,7 @@ public final class ActionPatchRequest {
 
     /**
      * @return Determines whether the action is sent to the LLM as part of a conversation.
+     * <p>For agents using charters, <code>ALWAYS</code> and <code>WHEN_RELEVANT</code> do the same thing: the action is available when a matched charter references it. <code>NEVER</code> still makes it unavailable.</p>
      */
     @JsonProperty("llmInclusionStatus")
     public Optional<LlmInclusionStatus> getLlmInclusionStatus() {
@@ -302,6 +303,7 @@ public final class ActionPatchRequest {
 
         /**
          * <p>Determines whether the action is sent to the LLM as part of a conversation.</p>
+         * <p>For agents using charters, <code>ALWAYS</code> and <code>WHEN_RELEVANT</code> do the same thing: the action is available when a matched charter references it. <code>NEVER</code> still makes it unavailable.</p>
          */
         @JsonSetter(value = "llmInclusionStatus", nulls = Nulls.SKIP)
         public Builder llmInclusionStatus(Optional<LlmInclusionStatus> llmInclusionStatus) {

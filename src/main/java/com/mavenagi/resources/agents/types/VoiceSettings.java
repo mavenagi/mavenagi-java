@@ -29,6 +29,8 @@ public final class VoiceSettings {
 
     private final Optional<VoiceThinkingAudio> thinkingAudio;
 
+    private final Optional<VoiceEndCall> endCall;
+
     private final Map<String, Object> additionalProperties;
 
     private VoiceSettings(
@@ -36,11 +38,13 @@ public final class VoiceSettings {
             VoiceSpeed speed,
             VoiceCallRecording recording,
             Optional<VoiceThinkingAudio> thinkingAudio,
+            Optional<VoiceEndCall> endCall,
             Map<String, Object> additionalProperties) {
         this.style = style;
         this.speed = speed;
         this.recording = recording;
         this.thinkingAudio = thinkingAudio;
+        this.endCall = endCall;
         this.additionalProperties = additionalProperties;
     }
 
@@ -80,6 +84,16 @@ public final class VoiceSettings {
         return thinkingAudio;
     }
 
+    /**
+     * @return Whether the agent can end a call itself after its goodbye. Absent means <code>ON</code>.
+     * <p>With <code>ON</code>, the agent ends the call when the caller asks to hang up, says goodbye, or needs nothing else. With <code>OFF</code>, it never ends a call itself: an action of the agent's own can still end it, and otherwise the call ends when the caller hangs up or stays silent. Use <code>OFF</code> when the agent has its own action that ends calls by other rules.</p>
+     * <p>In development: only calls that <code>connectVoice</code> starts apply this setting. Other calls ignore it.</p>
+     */
+    @JsonProperty("endCall")
+    public Optional<VoiceEndCall> getEndCall() {
+        return endCall;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -95,12 +109,13 @@ public final class VoiceSettings {
         return style.equals(other.style)
                 && speed.equals(other.speed)
                 && recording.equals(other.recording)
-                && thinkingAudio.equals(other.thinkingAudio);
+                && thinkingAudio.equals(other.thinkingAudio)
+                && endCall.equals(other.endCall);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.style, this.speed, this.recording, this.thinkingAudio);
+        return Objects.hash(this.style, this.speed, this.recording, this.thinkingAudio, this.endCall);
     }
 
     @java.lang.Override
@@ -148,6 +163,15 @@ public final class VoiceSettings {
         _FinalStage thinkingAudio(Optional<VoiceThinkingAudio> thinkingAudio);
 
         _FinalStage thinkingAudio(VoiceThinkingAudio thinkingAudio);
+
+        /**
+         * <p>Whether the agent can end a call itself after its goodbye. Absent means <code>ON</code>.</p>
+         * <p>With <code>ON</code>, the agent ends the call when the caller asks to hang up, says goodbye, or needs nothing else. With <code>OFF</code>, it never ends a call itself: an action of the agent's own can still end it, and otherwise the call ends when the caller hangs up or stays silent. Use <code>OFF</code> when the agent has its own action that ends calls by other rules.</p>
+         * <p>In development: only calls that <code>connectVoice</code> starts apply this setting. Other calls ignore it.</p>
+         */
+        _FinalStage endCall(Optional<VoiceEndCall> endCall);
+
+        _FinalStage endCall(VoiceEndCall endCall);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -157,6 +181,8 @@ public final class VoiceSettings {
         private VoiceSpeed speed;
 
         private VoiceCallRecording recording;
+
+        private Optional<VoiceEndCall> endCall = Optional.empty();
 
         private Optional<VoiceThinkingAudio> thinkingAudio = Optional.empty();
 
@@ -171,6 +197,7 @@ public final class VoiceSettings {
             speed(other.getSpeed());
             recording(other.getRecording());
             thinkingAudio(other.getThinkingAudio());
+            endCall(other.getEndCall());
             return this;
         }
 
@@ -217,6 +244,30 @@ public final class VoiceSettings {
         }
 
         /**
+         * <p>Whether the agent can end a call itself after its goodbye. Absent means <code>ON</code>.</p>
+         * <p>With <code>ON</code>, the agent ends the call when the caller asks to hang up, says goodbye, or needs nothing else. With <code>OFF</code>, it never ends a call itself: an action of the agent's own can still end it, and otherwise the call ends when the caller hangs up or stays silent. Use <code>OFF</code> when the agent has its own action that ends calls by other rules.</p>
+         * <p>In development: only calls that <code>connectVoice</code> starts apply this setting. Other calls ignore it.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage endCall(VoiceEndCall endCall) {
+            this.endCall = Optional.ofNullable(endCall);
+            return this;
+        }
+
+        /**
+         * <p>Whether the agent can end a call itself after its goodbye. Absent means <code>ON</code>.</p>
+         * <p>With <code>ON</code>, the agent ends the call when the caller asks to hang up, says goodbye, or needs nothing else. With <code>OFF</code>, it never ends a call itself: an action of the agent's own can still end it, and otherwise the call ends when the caller hangs up or stays silent. Use <code>OFF</code> when the agent has its own action that ends calls by other rules.</p>
+         * <p>In development: only calls that <code>connectVoice</code> starts apply this setting. Other calls ignore it.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "endCall", nulls = Nulls.SKIP)
+        public _FinalStage endCall(Optional<VoiceEndCall> endCall) {
+            this.endCall = endCall;
+            return this;
+        }
+
+        /**
          * <p>What the caller hears while the agent looks something up during a call. Absent means <code>OFF</code>.</p>
          * <p>In development: only some voice calls play it, and Maven can turn it off for every agent.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
@@ -240,7 +291,7 @@ public final class VoiceSettings {
 
         @java.lang.Override
         public VoiceSettings build() {
-            return new VoiceSettings(style, speed, recording, thinkingAudio, additionalProperties);
+            return new VoiceSettings(style, speed, recording, thinkingAudio, endCall, additionalProperties);
         }
     }
 }

@@ -90,7 +90,8 @@ public final class JsonSchemaSettingsSchemaEntry implements ISettingsSchemaEntry
     }
 
     /**
-     * @return JSON Schema (as a JSON string) describing the expected shape of this setting's value.
+     * @return Use typed entries instead of the <code>jsonSchema</code> type. A JSON Schema, as a JSON string, for the
+     * shape of this setting's value.
      */
     @JsonProperty("jsonSchema")
     public String getJsonSchema() {
@@ -156,7 +157,8 @@ public final class JsonSchemaSettingsSchemaEntry implements ISettingsSchemaEntry
 
     public interface JsonSchemaStage {
         /**
-         * <p>JSON Schema (as a JSON string) describing the expected shape of this setting's value.</p>
+         * <p>Use typed entries instead of the <code>jsonSchema</code> type. A JSON Schema, as a JSON string, for the
+         * shape of this setting's value.</p>
          */
         _FinalStage jsonSchema(@NotNull String jsonSchema);
     }
@@ -232,8 +234,10 @@ public final class JsonSchemaSettingsSchemaEntry implements ISettingsSchemaEntry
         }
 
         /**
-         * <p>JSON Schema (as a JSON string) describing the expected shape of this setting's value.</p>
-         * <p>JSON Schema (as a JSON string) describing the expected shape of this setting's value.</p>
+         * <p>Use typed entries instead of the <code>jsonSchema</code> type. A JSON Schema, as a JSON string, for the
+         * shape of this setting's value.</p>
+         * <p>Use typed entries instead of the <code>jsonSchema</code> type. A JSON Schema, as a JSON string, for the
+         * shape of this setting's value.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

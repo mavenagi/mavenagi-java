@@ -10,6 +10,8 @@ public final class ErrorReason {
     public static final ErrorReason WORKING_SET_HAS_UNVERSIONED_EDITS =
             new ErrorReason(Value.WORKING_SET_HAS_UNVERSIONED_EDITS, "WORKING_SET_HAS_UNVERSIONED_EDITS");
 
+    public static final ErrorReason AGENT_ARCHIVED = new ErrorReason(Value.AGENT_ARCHIVED, "AGENT_ARCHIVED");
+
     public static final ErrorReason CHARTER_MODE_REQUIRED =
             new ErrorReason(Value.CHARTER_MODE_REQUIRED, "CHARTER_MODE_REQUIRED");
 
@@ -34,6 +36,9 @@ public final class ErrorReason {
 
     public static final ErrorReason INTELLIGENT_FIELD_TYPE_CHANGED =
             new ErrorReason(Value.INTELLIGENT_FIELD_TYPE_CHANGED, "INTELLIGENT_FIELD_TYPE_CHANGED");
+
+    public static final ErrorReason ORGANIZATION_ARCHIVED =
+            new ErrorReason(Value.ORGANIZATION_ARCHIVED, "ORGANIZATION_ARCHIVED");
 
     public static final ErrorReason VARIANT_ALREADY_EXISTS =
             new ErrorReason(Value.VARIANT_ALREADY_EXISTS, "VARIANT_ALREADY_EXISTS");
@@ -77,6 +82,8 @@ public final class ErrorReason {
         switch (value) {
             case WORKING_SET_HAS_UNVERSIONED_EDITS:
                 return visitor.visitWorkingSetHasUnversionedEdits();
+            case AGENT_ARCHIVED:
+                return visitor.visitAgentArchived();
             case CHARTER_MODE_REQUIRED:
                 return visitor.visitCharterModeRequired();
             case VARIANT_LIVE:
@@ -97,6 +104,8 @@ public final class ErrorReason {
                 return visitor.visitStaleTrafficRevision();
             case INTELLIGENT_FIELD_TYPE_CHANGED:
                 return visitor.visitIntelligentFieldTypeChanged();
+            case ORGANIZATION_ARCHIVED:
+                return visitor.visitOrganizationArchived();
             case VARIANT_ALREADY_EXISTS:
                 return visitor.visitVariantAlreadyExists();
             case VARIANT_LIMIT_REACHED:
@@ -114,6 +123,8 @@ public final class ErrorReason {
         switch (value) {
             case "WORKING_SET_HAS_UNVERSIONED_EDITS":
                 return WORKING_SET_HAS_UNVERSIONED_EDITS;
+            case "AGENT_ARCHIVED":
+                return AGENT_ARCHIVED;
             case "CHARTER_MODE_REQUIRED":
                 return CHARTER_MODE_REQUIRED;
             case "VARIANT_LIVE":
@@ -134,6 +145,8 @@ public final class ErrorReason {
                 return STALE_TRAFFIC_REVISION;
             case "INTELLIGENT_FIELD_TYPE_CHANGED":
                 return INTELLIGENT_FIELD_TYPE_CHANGED;
+            case "ORGANIZATION_ARCHIVED":
+                return ORGANIZATION_ARCHIVED;
             case "VARIANT_ALREADY_EXISTS":
                 return VARIANT_ALREADY_EXISTS;
             case "VARIANT_LIMIT_REACHED":
@@ -172,6 +185,10 @@ public final class ErrorReason {
 
         WORKING_SET_HAS_UNVERSIONED_EDITS,
 
+        AGENT_ARCHIVED,
+
+        ORGANIZATION_ARCHIVED,
+
         INVALID_SETTINGS,
 
         UNKNOWN
@@ -203,6 +220,10 @@ public final class ErrorReason {
         T visitIntelligentFieldTypeChanged();
 
         T visitWorkingSetHasUnversionedEdits();
+
+        T visitAgentArchived();
+
+        T visitOrganizationArchived();
 
         T visitInvalidSettings();
 

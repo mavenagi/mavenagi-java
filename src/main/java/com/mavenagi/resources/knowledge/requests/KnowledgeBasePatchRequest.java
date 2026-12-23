@@ -100,6 +100,7 @@ public final class KnowledgeBasePatchRequest {
 
     /**
      * @return Determines whether documents in the knowledge base are sent to the LLM as part of a conversation. Note that at this time knowledge bases can not be set to <code>ALWAYS</code>.
+     * <p>For agents using charters, the knowledge base is searched only when a matched charter references it. <code>NEVER</code> still excludes it.</p>
      */
     @JsonProperty("llmInclusionStatus")
     public Optional<LlmInclusionStatus> getLlmInclusionStatus() {
@@ -153,8 +154,7 @@ public final class KnowledgeBasePatchRequest {
 
     /**
      * @return The Function versions that sync this knowledge base. A null value unbinds it, so the
-     * app's own handler syncs it again. Only this request sets them: <code>createOrUpdateKnowledgeBase</code>
-     * does not take them. Then call <code>refreshKnowledgeBase</code> to start a sync. See
+     * app's own handler syncs it again. Then call <code>refreshKnowledgeBase</code> to start a sync. See
      * <a href="/docs/api-reference/api-reference/apps/functions#syncing-a-knowledge-base">Syncing a knowledge base</a>.
      */
     @JsonIgnore
@@ -312,6 +312,7 @@ public final class KnowledgeBasePatchRequest {
 
         /**
          * <p>Determines whether documents in the knowledge base are sent to the LLM as part of a conversation. Note that at this time knowledge bases can not be set to <code>ALWAYS</code>.</p>
+         * <p>For agents using charters, the knowledge base is searched only when a matched charter references it. <code>NEVER</code> still excludes it.</p>
          */
         @JsonSetter(value = "llmInclusionStatus", nulls = Nulls.SKIP)
         public Builder llmInclusionStatus(Optional<LlmInclusionStatus> llmInclusionStatus) {
@@ -411,8 +412,7 @@ public final class KnowledgeBasePatchRequest {
 
         /**
          * <p>The Function versions that sync this knowledge base. A null value unbinds it, so the
-         * app's own handler syncs it again. Only this request sets them: <code>createOrUpdateKnowledgeBase</code>
-         * does not take them. Then call <code>refreshKnowledgeBase</code> to start a sync. See
+         * app's own handler syncs it again. Then call <code>refreshKnowledgeBase</code> to start a sync. See
          * <a href="/docs/api-reference/api-reference/apps/functions#syncing-a-knowledge-base">Syncing a knowledge base</a>.</p>
          */
         @JsonSetter(value = "functionBindings", nulls = Nulls.SKIP)

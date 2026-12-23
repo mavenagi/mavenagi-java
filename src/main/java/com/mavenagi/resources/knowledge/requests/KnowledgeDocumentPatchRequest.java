@@ -46,6 +46,7 @@ public final class KnowledgeDocumentPatchRequest {
 
     /**
      * @return Determines whether this document is sent to the LLM as part of a conversation.
+     * <p>For agents using charters, <code>ALWAYS</code> and <code>WHEN_RELEVANT</code> do the same thing: the document is searched when a matched charter references its knowledge base. <code>NEVER</code> still excludes it.</p>
      */
     @JsonProperty("llmInclusionStatus")
     public Optional<LlmInclusionStatus> getLlmInclusionStatus() {
@@ -115,6 +116,7 @@ public final class KnowledgeDocumentPatchRequest {
 
         /**
          * <p>Determines whether this document is sent to the LLM as part of a conversation.</p>
+         * <p>For agents using charters, <code>ALWAYS</code> and <code>WHEN_RELEVANT</code> do the same thing: the document is searched when a matched charter references its knowledge base. <code>NEVER</code> still excludes it.</p>
          */
         @JsonSetter(value = "llmInclusionStatus", nulls = Nulls.SKIP)
         public Builder llmInclusionStatus(Optional<LlmInclusionStatus> llmInclusionStatus) {

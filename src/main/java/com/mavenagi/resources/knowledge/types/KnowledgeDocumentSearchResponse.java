@@ -130,6 +130,7 @@ public final class KnowledgeDocumentSearchResponse implements IKnowledgeDocument
 
     /**
      * @return Whether the document is included in the agent's knowledge.
+     * <p>For agents using charters, <code>ALWAYS</code> and <code>WHEN_RELEVANT</code> do the same thing: the document is searched when a matched charter references its knowledge base. <code>NEVER</code> still excludes it.</p>
      */
     @JsonProperty("llmInclusionStatus")
     @java.lang.Override
@@ -139,6 +140,7 @@ public final class KnowledgeDocumentSearchResponse implements IKnowledgeDocument
 
     /**
      * @return Whether the knowledge base is included in the agent's knowledge.
+     * <p>For agents using charters, the knowledge base is searched only when a matched charter references it. <code>NEVER</code> still excludes it.</p>
      */
     @JsonProperty("knowledgeBaseLlmInclusionStatus")
     @java.lang.Override
@@ -294,6 +296,7 @@ public final class KnowledgeDocumentSearchResponse implements IKnowledgeDocument
     public interface LlmInclusionStatusStage {
         /**
          * <p>Whether the document is included in the agent's knowledge.</p>
+         * <p>For agents using charters, <code>ALWAYS</code> and <code>WHEN_RELEVANT</code> do the same thing: the document is searched when a matched charter references its knowledge base. <code>NEVER</code> still excludes it.</p>
          */
         KnowledgeBaseLlmInclusionStatusStage llmInclusionStatus(@NotNull LlmInclusionStatus llmInclusionStatus);
     }
@@ -301,6 +304,7 @@ public final class KnowledgeDocumentSearchResponse implements IKnowledgeDocument
     public interface KnowledgeBaseLlmInclusionStatusStage {
         /**
          * <p>Whether the knowledge base is included in the agent's knowledge.</p>
+         * <p>For agents using charters, the knowledge base is searched only when a matched charter references it. <code>NEVER</code> still excludes it.</p>
          */
         CreatedAtStage knowledgeBaseLlmInclusionStatus(@NotNull LlmInclusionStatus knowledgeBaseLlmInclusionStatus);
     }
@@ -471,7 +475,9 @@ public final class KnowledgeDocumentSearchResponse implements IKnowledgeDocument
 
         /**
          * <p>Whether the document is included in the agent's knowledge.</p>
+         * <p>For agents using charters, <code>ALWAYS</code> and <code>WHEN_RELEVANT</code> do the same thing: the document is searched when a matched charter references its knowledge base. <code>NEVER</code> still excludes it.</p>
          * <p>Whether the document is included in the agent's knowledge.</p>
+         * <p>For agents using charters, <code>ALWAYS</code> and <code>WHEN_RELEVANT</code> do the same thing: the document is searched when a matched charter references its knowledge base. <code>NEVER</code> still excludes it.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -483,7 +489,9 @@ public final class KnowledgeDocumentSearchResponse implements IKnowledgeDocument
 
         /**
          * <p>Whether the knowledge base is included in the agent's knowledge.</p>
+         * <p>For agents using charters, the knowledge base is searched only when a matched charter references it. <code>NEVER</code> still excludes it.</p>
          * <p>Whether the knowledge base is included in the agent's knowledge.</p>
+         * <p>For agents using charters, the knowledge base is searched only when a matched charter references it. <code>NEVER</code> still excludes it.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

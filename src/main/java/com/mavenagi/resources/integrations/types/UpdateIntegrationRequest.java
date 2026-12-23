@@ -58,8 +58,6 @@ public final class UpdateIntegrationRequest {
 
     private final Optional<List<AppCapability>> capabilities;
 
-    private final Optional<Boolean> preinstalled;
-
     private final Optional<List<String>> whitelistedOrganizations;
 
     private final Optional<List<String>> requestedPermissions;
@@ -81,7 +79,6 @@ public final class UpdateIntegrationRequest {
             Optional<List<Link>> links,
             Optional<List<AppCategory>> categories,
             Optional<List<AppCapability>> capabilities,
-            Optional<Boolean> preinstalled,
             Optional<List<String>> whitelistedOrganizations,
             Optional<List<String>> requestedPermissions,
             Map<String, Object> additionalProperties) {
@@ -99,7 +96,6 @@ public final class UpdateIntegrationRequest {
         this.links = links;
         this.categories = categories;
         this.capabilities = capabilities;
-        this.preinstalled = preinstalled;
         this.whitelistedOrganizations = whitelistedOrganizations;
         this.requestedPermissions = requestedPermissions;
         this.additionalProperties = additionalProperties;
@@ -196,11 +192,6 @@ public final class UpdateIntegrationRequest {
         return capabilities;
     }
 
-    @JsonProperty("preinstalled")
-    public Optional<Boolean> getPreinstalled() {
-        return preinstalled;
-    }
-
     @JsonProperty("whitelistedOrganizations")
     public Optional<List<String>> getWhitelistedOrganizations() {
         return whitelistedOrganizations;
@@ -279,7 +270,6 @@ public final class UpdateIntegrationRequest {
                 && links.equals(other.links)
                 && categories.equals(other.categories)
                 && capabilities.equals(other.capabilities)
-                && preinstalled.equals(other.preinstalled)
                 && whitelistedOrganizations.equals(other.whitelistedOrganizations)
                 && requestedPermissions.equals(other.requestedPermissions);
     }
@@ -301,7 +291,6 @@ public final class UpdateIntegrationRequest {
                 this.links,
                 this.categories,
                 this.capabilities,
-                this.preinstalled,
                 this.whitelistedOrganizations,
                 this.requestedPermissions);
     }
@@ -345,8 +334,6 @@ public final class UpdateIntegrationRequest {
 
         private Optional<List<AppCapability>> capabilities = Optional.empty();
 
-        private Optional<Boolean> preinstalled = Optional.empty();
-
         private Optional<List<String>> whitelistedOrganizations = Optional.empty();
 
         private Optional<List<String>> requestedPermissions = Optional.empty();
@@ -371,7 +358,6 @@ public final class UpdateIntegrationRequest {
             links(other.getLinks());
             categories(other.getCategories());
             capabilities(other.getCapabilities());
-            preinstalled(other.getPreinstalled());
             whitelistedOrganizations(other.getWhitelistedOrganizations());
             requestedPermissions(other.getRequestedPermissions());
             return this;
@@ -608,17 +594,6 @@ public final class UpdateIntegrationRequest {
             return this;
         }
 
-        @JsonSetter(value = "preinstalled", nulls = Nulls.SKIP)
-        public Builder preinstalled(Optional<Boolean> preinstalled) {
-            this.preinstalled = preinstalled;
-            return this;
-        }
-
-        public Builder preinstalled(Boolean preinstalled) {
-            this.preinstalled = Optional.ofNullable(preinstalled);
-            return this;
-        }
-
         @JsonSetter(value = "whitelistedOrganizations", nulls = Nulls.SKIP)
         public Builder whitelistedOrganizations(Optional<List<String>> whitelistedOrganizations) {
             this.whitelistedOrganizations = whitelistedOrganizations;
@@ -657,7 +632,6 @@ public final class UpdateIntegrationRequest {
                     links,
                     categories,
                     capabilities,
-                    preinstalled,
                     whitelistedOrganizations,
                     requestedPermissions,
                     additionalProperties);
